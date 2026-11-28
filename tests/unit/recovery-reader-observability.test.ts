@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RouterContextProvider, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
 const output = vi.hoisted(() => ({ records: [] as unknown[], broken: false }));
-const ports = vi.hoisted(() => ({ owner: vi.fn(), messages: vi.fn(), related: vi.fn(), templates: vi.fn(),
+const ports = vi.hoisted(() => ({ owner: vi.fn(), messages: vi.fn(), related: vi.fn(), delivery: vi.fn(), templates: vi.fn(),
   overview: vi.fn(), list: vi.fn(), exists: vi.fn(), history: vi.fn(), command: vi.fn() }));
 vi.mock("@modainteract/moda-interact-shared/logging", async original => {
   const actual = await original<typeof import("@modainteract/moda-interact-shared/logging")>();
@@ -13,6 +13,7 @@ vi.mock("../../app/routes/app/recoveries/access.server", () => ({requireRecovery
 vi.mock("../../app/services/recoveries/recovery-detail.server", () => ({
   createRecoveryDetailReader: ports.owner, readRecoveryMessages: ports.messages, readRelatedRecoveries: ports.related,
 }));
+vi.mock("../../app/services/recoveries/recovery-delivery.server", () => ({readRecoveryDelivery: ports.delivery}));
 vi.mock("../../app/services/recoveries/recovery-follow-up-catalogue.server", () => ({readCurrentFollowUpTemplates: ports.templates}));
 vi.mock("../../app/services/recoveries/recovery-readers.server", () => ({readRecoveryOverview: ports.overview, readRecoveryPage: ports.list}));
 vi.mock("../../app/services/recoveries/recovery-human-commands.server", () => ({
@@ -46,18 +47,18 @@ beforeEach(() => {
   vi.stubEnv("SHOPIFY_APP_URL", "https://app.test");
   ports.history.mockResolvedValue({shopId: "shop-1", merchantUi: ui, embed: {shop: "fixture.test"}, merchant: {shop: {id: "shop-1"}}});
   ports.owner.mockResolvedValue({detail: {conversation: null}, readMessages: ports.messages, readRelated: ports.related});
-  ports.messages.mockResolvedValue({items: []}); ports.related.mockResolvedValue({items: []});
+  ports.messages.mockResolvedValue({items: []}); ports.related.mockResolvedValue({items: []}); ports.delivery.mockResolvedValue(null);
   ports.templates.mockResolvedValue([]); ports.list.mockResolvedValue({items: []}); ports.exists.mockResolvedValue(null);
 });
 afterEach(() => vi.unstubAllEnvs());
 describe.each([false, true])("actual recovery Shared output, broken sink=%s", broken => {
   beforeEach(() => { output.broken = broken; });
-  it.each(["owner", "messages", "related", "templates"] as const)("preserves %s fallback and source evidence", async stage => {
+  it.each(["owner", "messages", "related", "delivery", "templates"] as const)("preserves %s fallback and source evidence", async stage => {
     if (stage === "templates") ports.owner.mockResolvedValue({detail: {conversation: {languageTag: "en", followUp: {eligible: true, used: false}}}, readMessages: ports.messages, readRelated: ports.related});
     ports[stage].mockRejectedValueOnce(failure());
     const reply = await loadRecoveryDetail(args());
     expect(reply.init?.status ?? 200).toBe(stage === "owner" ? 503 : 200);
-    if (stage === "messages" || stage === "related") expect(reply.data[stage].state).toBe("error");
+    if (stage === "messages" || stage === "related" || stage === "delivery") expect(reply.data[stage].state).toBe("error");
     if (stage === "templates") expect(reply.data.templates).toEqual([]);
     expect(JSON.stringify(reply.data)).not.toContain("original recovery marker"); evidence(broken);
     if (!broken && stage === "owner") process.stdout.write(`RECOVERY_DIAGNOSTIC ${JSON.stringify(output.records[0])}\n`);

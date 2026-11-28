@@ -29,3 +29,11 @@
   .recovery-detail__sidebar { order: -1; }
   .recovery-detail__basket-list li { flex-wrap: wrap; }
 }
+.recovery-detail__delivery-slot { border-top: 1px solid #e3eae6; padding-top: 12px; margin-top: 12px; }
+.recovery-detail__delivery-slot h3 { margin: 0 0 6px; font-size: 14px; }
+.recovery-detail__delivery dl { display: grid; gap: 7px; margin: 10px 0; }
+.recovery-detail__delivery dd { font-size: 13px; }
+.recovery-detail__delivery summary { cursor: pointer; font-weight: 600; }
+.recovery-detail__delivery-history { list-style: none; padding: 0; margin: 8px 0 0; }
+.recovery-detail__delivery-entry { border-top: 1px solid #e3eae6; padding: 10px 0; }
+.recovery-detail__delivery-entry p { font-size: 13px; }

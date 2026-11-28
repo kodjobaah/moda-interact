@@ -14,6 +14,7 @@ import { readCurrentFollowUpTemplates } from "../../../services/recoveries/recov
 import { InvalidRecoveryDetailQuery } from "../../../services/recoveries/detail-cursor.server";
 import { recordRecoveryFailure } from "../../../services/recoveries/recovery-observability.server";
 import type { DetailData, Section } from "./state";
+import { readRecoveryDelivery } from "../../../services/recoveries/recovery-delivery.server";
 
 async function section<T>(read: () => Promise<T | null>, shopId: string, kind: string, recoveryId: string): Promise<Section<T>> {
   try {
@@ -55,6 +56,7 @@ export async function loadRecoveryDetail({
     state: "ready",
     messages: { state: "ready", page: null },
     related: { state: "ready", page: null },
+    delivery: { state: "unavailable", page: null },
   };
   const identity = { shopId, recoveryId: params.recoveryId ?? "" };
   let reader;
@@ -70,9 +72,10 @@ export async function loadRecoveryDetail({
     result.state = "unavailable";
     return data(result, { status: 404 });
   }
-  [result.messages, result.related] = await Promise.all([
+  [result.messages, result.related, result.delivery] = await Promise.all([
     section(() => reader.readMessages(), shopId, "messages", identity.recoveryId),
     section(() => reader.readRelated(), shopId, "related", identity.recoveryId),
+    section(() => readRecoveryDelivery(identity), shopId, "delivery", identity.recoveryId),
   ]);
   if (result.detail.conversation?.followUp.eligible && !result.detail.conversation.followUp.used) {
     try {

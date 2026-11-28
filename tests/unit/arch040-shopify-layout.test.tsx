@@ -46,6 +46,7 @@ function view(patch: Partial<Detail> = {}, templates = [{ id: "approved", name: 
       id: "saved-message", createdAt: now, direction: "INBOUND", sender: "CUSTOMER", moderation: null,
       content: { type: "TEXT", text: recordedMessage, transcriptionStatus: null }, delivery: null,
     }], previousCursor: null, nextCursor: null } },
+    delivery: { state: "unavailable", page: null },
     related: { state: "ready", page: { items: [], previousCursor: null, nextCursor: null } },
   };
   const router = createMemoryRouter([{ path: "/", element: createElement(RecoveryDetail, { data, onRefresh: () => {} }) }]);

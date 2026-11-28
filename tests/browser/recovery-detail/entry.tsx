@@ -216,6 +216,7 @@ const router = createBrowserRouter([
                 ? { items: [], nextCursor: null, previousCursor: null }
                 : messagePage(),
             },
+            delivery: { state: "unavailable", page: null },
             related: { state: "ready", page: relatedPage(id) },
           };
         },

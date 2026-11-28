@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   detail: vi.fn(),
   messages: vi.fn(),
   related: vi.fn(),
+  delivery: vi.fn(),
 }));
 vi.mock("../../app/services/shop/merchant-request-context.server", () => ({
   getMerchantRequestContext: async ({request}: {request: Request}) => {
@@ -50,6 +51,7 @@ vi.mock("../../app/services/recoveries/recovery-detail.server", () => ({
   readRecoveryMessages: mocks.messages,
   readRelatedRecoveries: mocks.related,
 }));
+vi.mock("../../app/services/recoveries/recovery-delivery.server", () => ({ readRecoveryDelivery: mocks.delivery }));
 const { loadRecoveryDetail, loadRecoverySection } =
   await import("../../app/routes/app/recovery-detail/loader.server");
 const args = (search = "", recoveryId = "owned-recovery") =>
@@ -96,6 +98,7 @@ beforeEach(() => {
   mocks.detail.mockResolvedValue(detail);
   mocks.messages.mockResolvedValue(page);
   mocks.related.mockResolvedValue(page);
+  mocks.delivery.mockResolvedValue(null);
 });
 const loaders = [
   loadRecoveryDetail,
@@ -112,7 +115,7 @@ describe.each(loaders)("independent guarded endpoint", (loader) => {
           "shopId=foreign&conversationId=foreign&customerId=foreign&shop=evil",
         ),
       );
-      const called = [mocks.detail, mocks.messages, mocks.related].filter(
+      const called = [mocks.detail, mocks.messages, mocks.related, mocks.delivery].filter(
         (mock) => mock.mock.calls.length,
       );
       for (const mock of called) {
@@ -147,6 +150,7 @@ describe.each(loaders)("independent guarded endpoint", (loader) => {
       expect(mocks.detail).not.toHaveBeenCalled();
       expect(mocks.messages).not.toHaveBeenCalled();
       expect(mocks.related).not.toHaveBeenCalled();
+      expect(mocks.delivery).not.toHaveBeenCalled();
     },
   );
   it("propagates authentication before business data", async () => {
@@ -209,11 +213,12 @@ it("contains section failures and retries with bounded reader input", async () =
     cursor: undefined,
   });
 });
-it("does not query transcript or related for unavailable detail", async () => {
+it("does not query transcript, delivery or related for unavailable detail", async () => {
   mocks.detail.mockResolvedValue(null);
   await loadRecoveryDetail(args());
   expect(mocks.messages).not.toHaveBeenCalled();
   expect(mocks.related).not.toHaveBeenCalled();
+  expect(mocks.delivery).not.toHaveBeenCalled();
 });
 it("escapes markup and only links explicit http(s), without credential URLs", () => {
   const html = renderToStaticMarkup(
@@ -293,4 +298,24 @@ it("registers sibling detail and independently guarded resources without inherit
     "utf8",
   );
   expect(detailSource).not.toContain("readRecoveryPage");
+});
+
+it("loads delivery only for the authenticated recovery and isolates delivery read failures", async () => {
+  mocks.delivery.mockRejectedValue(new Error("PRIVATE PROVIDER DATA"));
+  const result = await loadRecoveryDetail(args("shopId=foreign"));
+  expect(mocks.delivery).toHaveBeenCalledWith({ shopId: "owned-shop", recoveryId: "owned-recovery" });
+  expect(result.data.state).toBe("ready");
+  expect(result.data.delivery).toEqual({ state: "error", page: null });
+  expect(result.data.messages.state).toBe("ready");
+  expect(result.data.related.state).toBe("ready");
+  expect(JSON.stringify(result)).not.toContain("PRIVATE PROVIDER DATA");
+});
+
+it("returns the successful scoped delivery projection as an independent section", async () => {
+  const missing = { state: "MISSING", currentSequence: null, history: [], retryStatus: "NONE", recordedNotBeforeAt: null, additionalAttemptsRecorded: 0, additionalAttemptsRemaining: null };
+  const delivery = { schemaVersion: 1, recoveryId: detail.id, initial: missing, followUp: missing };
+  mocks.delivery.mockResolvedValue(delivery);
+  const result = await loadRecoveryDetail(args());
+  expect(result.data.delivery).toEqual({ state: "ready", page: delivery });
+  expect(result.data.detail).toEqual(detail);
 });

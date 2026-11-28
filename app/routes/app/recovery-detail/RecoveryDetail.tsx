@@ -48,7 +48,7 @@ export default function RecoveryDetail({ data, busy = false, onRefresh }: {
           <RecoverySummaryHeader detail={detail} t={t} money={money} stamp={stamp} status={status} />
           <div className="recovery-detail__layout">
             <RecoveryConversationThread detail={detail} data={data} t={t} i18n={i18n} stamp={stamp} onRefresh={onRefresh} />
-            <RecoverySidebar detail={detail} data={data} t={t} i18n={i18n} money={money} stamp={stamp} status={status} />
+            <RecoverySidebar detail={detail} data={data} t={t} i18n={i18n} money={money} stamp={stamp} status={status} busy={busy} onRefresh={onRefresh} />
           </div>
         </>
       )}

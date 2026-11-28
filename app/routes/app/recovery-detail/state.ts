@@ -1,3 +1,4 @@
+import type { RecoveryDeliveryProjection } from "../../../services/recoveries/delivery-projection";
 import type {
   readRecoveryDetail,
   readRecoveryMessages,
@@ -29,6 +30,7 @@ export type DetailData = {
   state: "ready" | "error" | "unavailable";
   messages: Section<Messages>;
   related: Section<Related>;
+  delivery: Section<RecoveryDeliveryProjection>;
   templates: Array<{ id: string; name: string; language: string; purpose?: "FOLLOW_UP_NO_OFFER" | "FOLLOW_UP_CODE_OFFER" | "FOLLOW_UP_AUTOMATIC_OFFER" }>;
 };
 export function recoveryDetailUrl(
