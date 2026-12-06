@@ -137,6 +137,21 @@ export function createShopifyPlatformConfigurationService(
   }
 
   return Object.freeze({
+    requireGoogleTranslationKey: () =>
+      read(
+        "messaging.translation",
+        "require_translation_key",
+        (_version, value) => {
+          const apiKey = (value as { apiKey?: unknown } | null)?.apiKey;
+          if (
+            typeof apiKey !== "string" ||
+            !apiKey.trim() ||
+            apiKey.length > 4096
+          )
+            configurationFailure("messaging.translation", "INVALID_VALUE");
+          return apiKey;
+        },
+      ),
     requireMerchantKnowledgeR2Configuration: () =>
       read(
         "merchant.knowledge.r2",

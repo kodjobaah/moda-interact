@@ -1,3 +1,9 @@
+import prisma from "../../../db.server";
+import { createDefaultShopifyPlatformConfigurationService } from "../../../services/platform-configuration/composition.server";
+import {
+  readTranslationInput,
+  translateConversationText,
+} from "../../../services/recoveries/recovery-translation.server";
 import { recordRecoveryFailure } from "../../../services/recoveries/recovery-observability.server";
 import { resolveDeploymentEnvironmentName } from "../../../services/otel/otel.runtime";
 import {
@@ -77,6 +83,7 @@ function assertSameOrigin(request: Request) {
 
 async function requestObject(
   request: Request,
+  maxBytes = 8192,
 ): Promise<Record<string, unknown>> {
   if (
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
@@ -84,7 +91,7 @@ async function requestObject(
   ) {
     throw new RecoveryCommandError("invalid_request", 400);
   }
-  if (Number(request.headers.get("content-length") ?? 0) > 8192)
+  if (Number(request.headers.get("content-length") ?? 0) > maxBytes)
     throw new RecoveryCommandError("invalid_request", 400);
   const reader = request.body?.getReader();
   if (!reader) throw new RecoveryCommandError("invalid_request", 400);
@@ -95,7 +102,7 @@ async function requestObject(
       const part = await reader.read();
       if (part.done) break;
       length += part.value.byteLength;
-      if (length > 8192) {
+      if (length > maxBytes) {
         await reader.cancel();
         throw new RecoveryCommandError("invalid_request", 400);
       }
@@ -286,5 +293,40 @@ export async function recoveryCommandStatusLoader({
       "command_status",
       params.recoveryId ?? "",
     );
+  }
+}
+
+export async function recoveryTranslationAction({
+  request,
+  context,
+  params,
+}: ActionFunctionArgs) {
+  const reply = (body: unknown, status = 200) =>
+    Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+  const { shopId } = await requireRecoveryHistory(request, context);
+  try {
+    if (request.method !== "POST")
+      return reply({ error: "invalid_request" }, 400);
+    assertSameOrigin(request);
+    const body = readTranslationInput(await requestObject(request, 24_576));
+    if (!body) return reply({ error: "invalid_request" }, 400);
+    const conversation = await prisma.conversation.findFirst({
+      where: {
+        type: "RECOVERY",
+        checkoutRecovery: { id: params.recoveryId ?? "", shopId },
+        OR: [{ shopId }, { shopId: null }],
+      },
+      select: { id: true },
+    });
+    if (!conversation) return reply({ error: "not_found" }, 404);
+    return reply(
+      await translateConversationText(body, () =>
+        createDefaultShopifyPlatformConfigurationService().requireGoogleTranslationKey(),
+      ),
+    );
+  } catch (error) {
+    if (error instanceof RecoveryCommandError)
+      return reply({ error: error.code }, error.status);
+    return reply({ error: "translation_unavailable" }, 503);
   }
 }

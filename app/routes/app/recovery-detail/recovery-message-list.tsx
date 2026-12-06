@@ -1,3 +1,4 @@
+import { MessageTranslation } from "./message-translation";
 import { Fragment } from "react";
 import type { Messages } from "./state";
 import type { MerchantI18n, Stamp, Translate } from "./recovery-ui-types";
@@ -50,10 +51,14 @@ const transcriptionKeys: Record<string, string> = {
 
 export function RecoveryMessageList({
   items,
+  merchantLocale,
+  translationAction,
   i18n,
   t,
   stamp,
 }: {
+  merchantLocale?: string;
+  translationAction?: string;
   items: Messages["items"];
   i18n: MerchantI18n;
   t: Translate;
@@ -112,6 +117,18 @@ export function RecoveryMessageList({
               ) : (
                 <p>{t("recoveryDetail.unsupported")}</p>
               )}
+              {translationAction &&
+                merchantLocale &&
+                message.sender === "CUSTOMER" &&
+                message.content.type === "TEXT" &&
+                message.content.text && (
+                  <MessageTranslation
+                    action={translationAction}
+                    merchantLocale={merchantLocale}
+                    text={message.content.text}
+                    t={t}
+                  />
+                )}
               {message.sender === "CUSTOMER" &&
               message.moderation === "FLAGGED" ? (
                 <p

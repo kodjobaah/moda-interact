@@ -42,6 +42,8 @@ export function HumanConversationPanel({
   t,
   stamp,
   embed,
+  merchantLocale,
+  translationAction,
   onRefresh,
   onMessagesRefresh,
   children,
@@ -58,6 +60,8 @@ export function HumanConversationPanel({
   }[];
   t: Translate;
   stamp: Stamp;
+  merchantLocale: string;
+  translationAction: string;
   embed: Record<string, string | undefined>;
   onRefresh: () => void;
   onMessagesRefresh: () => void;
@@ -258,6 +262,8 @@ export function HumanConversationPanel({
       <div className="recovery-detail__human-transcript">{children}</div>
       <MerchantReplyComposer
         conversation={conversation}
+        merchantLocale={merchantLocale}
+        translationAction={translationAction}
         terminal={terminal}
         suspended={suspended}
         open={open}

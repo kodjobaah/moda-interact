@@ -1,3 +1,4 @@
+import { suggestedReplyLanguage } from "./recovery-translation.server";
 import { CheckoutRecoveryStatus, Prisma } from "@prisma/client";
 import prisma from "../../db.server";
 import {
@@ -43,6 +44,8 @@ type OwnedRecovery = {
   humanRestriction?: string | null;
   outreachHistory: OutreachHistoryRow[];
   conversationLanguageTag?: string | null;
+  conversationLanguageSource?: string | null;
+  initialTemplateContent?: string | null;
   latestCommandId?: string | null;
   latestCommandState?: string | null;
   latestCommandKind?: string | null;
@@ -94,6 +97,14 @@ async function ownedRecovery(
     SELECT r."id", c."id" AS "customerId", v."id" AS "conversationId",
       c."firstName", c."lastName", c."email", r."status", r."totalPrice", r."currency", r."lineItems",
       v."controlMode"::text AS "controlMode", v."controlRevision", v."languageTag" AS "conversationLanguageTag",
+      v."languageSource"::text AS "conversationLanguageSource",
+      (SELECT m."content" FROM "commerce"."RecoveryOutreachAttempt" a
+        JOIN "whatsapp"."ConversationMessage" m ON m."id"=a."outboundMessageId"
+        WHERE a."checkoutRecoveryId"=r."id" AND a."trigger"='INITIAL'
+          AND m."conversationId"=v."id" AND m."direction"='OUTBOUND'
+          AND m."senderType"='AUTOMATION' AND m."providerMessageId" IS NOT NULL
+          AND m."sentAt" IS NOT NULL AND m."failedAt" IS NULL
+        ORDER BY m."sentAt" DESC, m."id" DESC LIMIT 1) AS "initialTemplateContent",
       restriction."status"::text AS "humanRestriction",
       (SELECT m."createdAt" FROM "whatsapp"."ConversationMessage" m
         WHERE m."conversationId"=v."id" AND m."direction"='INBOUND'
@@ -130,6 +141,11 @@ export async function readRecoveryDetail(
 }
 
 function projectDetail(row: OwnedRecovery, shopId: string, now: Date) {
+  const replyLanguageTag = suggestedReplyLanguage(
+    row.conversationLanguageTag ?? null,
+    row.conversationLanguageSource ?? null,
+    row.initialTemplateContent ?? null,
+  );
   const attempts = decodeOutreachHistory(row.outreachHistory);
   const evidence = row.conversationId
     ? resolveMerchantOutreach(
@@ -189,6 +205,7 @@ function projectDetail(row: OwnedRecovery, shopId: string, now: Date) {
             row.controlMode === "HUMAN" ? ("HUMAN" as const) : ("AI" as const),
           controlRevision: row.controlRevision ?? 0,
           languageTag: row.conversationLanguageTag ?? null,
+          ...(replyLanguageTag ? { replyLanguageTag } : {}),
           lastInboundAt: window.lastInboundAt?.toISOString() ?? null,
           windowExpiresAt: window.expiresAt?.toISOString() ?? null,
           followUp: {

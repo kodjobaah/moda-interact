@@ -44,6 +44,7 @@ export function RecoveryConversationThread({
     sectionUrl(detail.id, "messages", data.embed),
   );
   const page = messages.result.page;
+  const translationAction = `/app/recoveries/${encodeURIComponent(detail.id)}/translation`;
   useEffect(() => {
     if (
       typeof window === "undefined" ||
@@ -85,6 +86,8 @@ export function RecoveryConversationThread({
         t={t}
         stamp={stamp}
         embed={data.embed}
+        merchantLocale={data.merchantUi.locale}
+        translationAction={translationAction}
         onRefresh={onRefresh}
         onMessagesRefresh={() =>
           messages.load(
@@ -117,6 +120,8 @@ export function RecoveryConversationThread({
         ) : (
           <RecoveryMessageList
             items={page.items}
+            merchantLocale={data.merchantUi.locale}
+            translationAction={translationAction}
             i18n={i18n}
             stamp={stamp}
             t={t}

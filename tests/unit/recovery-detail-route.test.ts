@@ -58,7 +58,9 @@ vi.mock("../../app/services/recoveries/recovery-detail.server", () => ({
   readRecoveryMessages: mocks.messages,
   readRelatedRecoveries: mocks.related,
 }));
-vi.mock("../../app/services/recoveries/recovery-delivery.server", () => ({ readRecoveryDelivery: mocks.delivery }));
+vi.mock("../../app/services/recoveries/recovery-delivery.server", () => ({
+  readRecoveryDelivery: mocks.delivery,
+}));
 const { loadRecoveryDetail, loadRecoverySection } =
   await import("../../app/routes/app/recovery-detail/loader.server");
 const args = (search = "", recoveryId = "owned-recovery") =>
@@ -127,9 +129,12 @@ describe.each(loaders)("independent guarded endpoint", (loader) => {
           "shopId=foreign&conversationId=foreign&customerId=foreign&shop=evil",
         ),
       );
-      const called = [mocks.detail, mocks.messages, mocks.related, mocks.delivery].filter(
-        (mock) => mock.mock.calls.length,
-      );
+      const called = [
+        mocks.detail,
+        mocks.messages,
+        mocks.related,
+        mocks.delivery,
+      ].filter((mock) => mock.mock.calls.length);
       for (const mock of called) {
         expect(mock).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -304,7 +309,10 @@ it("renders sender, audio, unknown, receipt, RTL and merchant-local date semanti
 it("registers sibling detail and independently guarded resources without inheriting list loader", () => {
   const source = readFileSync("app/routes.ts", "utf8");
   expect(source).toContain('route("recoveries/:recoveryId",');
-  expect(source).toContain('route("app/recoveries/:recoveryId/messages",');
+  expect(source).toMatch(/route\(\s*"app\/recoveries\/:recoveryId\/messages",/);
+  expect(source).toMatch(
+    /route\(\s*"app\/recoveries\/:recoveryId\/translation",/,
+  );
   const detailSource = readFileSync(
     "app/routes/app/recovery-detail/loader.server.ts",
     "utf8",
@@ -315,7 +323,10 @@ it("registers sibling detail and independently guarded resources without inherit
 it("loads delivery only for the authenticated recovery and isolates delivery read failures", async () => {
   mocks.delivery.mockRejectedValue(new Error("PRIVATE PROVIDER DATA"));
   const result = await loadRecoveryDetail(args("shopId=foreign"));
-  expect(mocks.delivery).toHaveBeenCalledWith({ shopId: "owned-shop", recoveryId: "owned-recovery" });
+  expect(mocks.delivery).toHaveBeenCalledWith({
+    shopId: "owned-shop",
+    recoveryId: "owned-recovery",
+  });
   expect(result.data.state).toBe("ready");
   expect(result.data.delivery).toEqual({ state: "error", page: null });
   expect(result.data.messages.state).toBe("ready");
@@ -324,8 +335,21 @@ it("loads delivery only for the authenticated recovery and isolates delivery rea
 });
 
 it("returns the successful scoped delivery projection as an independent section", async () => {
-  const missing = { state: "MISSING", currentSequence: null, history: [], retryStatus: "NONE", recordedNotBeforeAt: null, additionalAttemptsRecorded: 0, additionalAttemptsRemaining: null };
-  const delivery = { schemaVersion: 1, recoveryId: detail.id, initial: missing, followUp: missing };
+  const missing = {
+    state: "MISSING",
+    currentSequence: null,
+    history: [],
+    retryStatus: "NONE",
+    recordedNotBeforeAt: null,
+    additionalAttemptsRecorded: 0,
+    additionalAttemptsRemaining: null,
+  };
+  const delivery = {
+    schemaVersion: 1,
+    recoveryId: detail.id,
+    initial: missing,
+    followUp: missing,
+  };
   mocks.delivery.mockResolvedValue(delivery);
   const result = await loadRecoveryDetail(args());
   expect(result.data.delivery).toEqual({ state: "ready", page: delivery });

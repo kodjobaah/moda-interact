@@ -75,7 +75,7 @@ function render(
 }
 
 describe("WhatsApp Customer Consent guidance (ARCH-045, superseded placement setup by ARCH-077 S005)", () => {
-  it("is a discoverable, informational section in Recovery Settings, not a consent control", async () => {
+  it("shows consent activation before the recovery settings form", async () => {
     const view = await readFile(
       new URL(
         "../../app/routes/app/recovery-settings/RecoverySettingsView.tsx",
@@ -83,12 +83,14 @@ describe("WhatsApp Customer Consent guidance (ARCH-045, superseded placement set
       ),
       "utf8",
     );
-    expect(view).toContain(
-      "<WhatsAppConsentActivationController t={i18n.t} activation={data.whatsappActivation} />",
+    expect(view).toMatch(
+      /<WhatsAppConsentActivationController\s+t=\{i18n.t\}\s+activation=\{data.whatsappActivation\}\s*\/>/,
     );
-    expect(
-      view.indexOf("<WhatsAppConsentActivationController"),
-    ).toBeGreaterThan(view.indexOf("</SettingsForm>"));
+    const recoveryForm = view.indexOf("<SettingsForm");
+    expect(recoveryForm).toBeGreaterThan(0);
+    expect(view.indexOf("<WhatsAppConsentActivationController")).toBeLessThan(
+      recoveryForm,
+    );
     const html = render("en");
     expect(html).toContain(
       'aria-labelledby="recovery-whatsapp-consent-heading"',

@@ -58,6 +58,10 @@ export default [
     "./routes/app/recovery-detail/commands.ts",
   ),
   route(
+    "app/recoveries/:recoveryId/translation",
+    "./routes/app/recovery-detail/translation.ts",
+  ),
+  route(
     "app/recoveries/:recoveryId/commands/:commandId",
     "./routes/app/recovery-detail/command-status.ts",
   ),

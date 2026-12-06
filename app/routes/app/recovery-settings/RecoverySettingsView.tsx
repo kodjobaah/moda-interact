@@ -116,6 +116,12 @@ export default function RecoverySettingsView({
             <p>{i18n.t("recoverySettings.adminOverride")}</p>
           </div>
         ) : null}
+
+        <WhatsAppConsentActivationController
+          t={i18n.t}
+          activation={data.whatsappActivation}
+        />
+
         <div className="moda-recovery-panel moda-recovery-behaviour-panel">
           <SettingsForm revision={data.revision} intent="recovery" t={i18n.t}>
             <input
@@ -503,10 +509,6 @@ export default function RecoverySettingsView({
             t={i18n.t}
           />
         </div>
-        <WhatsAppConsentActivationController
-          t={i18n.t}
-          activation={data.whatsappActivation}
-        />
         <FeaturePreferences snapshot={data.features} t={i18n.t} />
 
         <section

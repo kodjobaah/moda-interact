@@ -1,3 +1,4 @@
+import { MessageTranslation } from "./message-translation";
 import type { Detail } from "./state";
 import type { Translate } from "./recovery-ui-types";
 import { DisabledMerchantComposer } from "./recovery-message-guidance";
@@ -13,6 +14,8 @@ type Template = {
 /** Presentation only. The owning controller generates idempotency IDs and submits commands. */
 export function MerchantReplyComposer({
   conversation,
+  merchantLocale,
+  translationAction,
   terminal,
   suspended,
   open,
@@ -25,6 +28,8 @@ export function MerchantReplyComposer({
   onReply,
   t,
 }: {
+  merchantLocale?: string;
+  translationAction?: string;
   conversation: NonNullable<Detail["conversation"]>;
   terminal: boolean;
   suspended: boolean;
@@ -78,6 +83,19 @@ export function MerchantReplyComposer({
             disabled={busy}
             onChange={(event) => onBodyChange(event.target.value)}
           />
+          {translationAction && merchantLocale && (
+            <MessageTranslation
+              action={translationAction}
+              text={body}
+              suggestedLanguage={
+                conversation.replyLanguageTag ?? conversation.languageTag
+              }
+              merchantLocale={merchantLocale}
+              onUse={onBodyChange}
+              disabled={!canSend}
+              t={t}
+            />
+          )}
           <div className="recovery-detail__composer-actions">
             <p className="recovery-detail__muted">
               {t("recoveryDetail.queuedNotSent")}

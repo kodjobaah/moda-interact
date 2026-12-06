@@ -3,7 +3,8 @@ export type ShopifyConfigurationKey =
   | "merchant.knowledge.r2"
   | "shopify.oauth"
   | "shopify.partner"
-  | "messaging.sender";
+  | "messaging.sender"
+  | "messaging.translation";
 export type ShopifyConfigurationErrorCode =
   | "INVALID_ENVIRONMENT"
   | "DATABASE_UNAVAILABLE"
@@ -58,6 +59,7 @@ export type ShopifyPartnerCredentials = Readonly<{
 
 export interface ShopifyPlatformConfigurationService {
   requireMerchantKnowledgeR2Configuration(): Promise<MerchantKnowledgeR2Configuration>;
+  requireGoogleTranslationKey(): Promise<string>;
   requireShopifyOAuthCredentials(): Promise<ShopifyOAuthCredentials>;
   requireShopifyPartnerCredentials(): Promise<ShopifyPartnerCredentials>;
 }
