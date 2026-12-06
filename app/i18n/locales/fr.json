@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Défaillance temporaire du service de messagerie.",
   "recoveryDelivery.failure.RATE_LIMITED": "Limite de fréquence des messages atteinte.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Échec définitif de la livraison.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "La récupération de commande était désactivée pour cette boutique.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "La récupération de commande était indisponible pour cette boutique lors de la préparation du message. Vérifiez que la fonctionnalité est activée et comprise dans votre forfait.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Autre échec de livraison.",
   "recoveryDelivery.credit.NOT_RECORDED": "Aucun crédit associé enregistré",
   "recoveryDelivery.credit.UNKNOWN": "État du crédit indisponible",

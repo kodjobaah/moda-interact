@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "消息服务暂时故障。",
   "recoveryDelivery.failure.RATE_LIMITED": "已达到消息发送频率限制。",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "永久性送达失败。",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "此店铺当时未开启结账恢复。",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "准备消息时，此店铺无法使用结账恢复功能。请确认该功能已启用并包含在您的套餐中。",
   "recoveryDelivery.failure.OTHER_FAILURE": "其他送达失败。",
   "recoveryDelivery.credit.NOT_RECORDED": "没有可归属的额度记录",
   "recoveryDelivery.credit.UNKNOWN": "额度状态不可用",

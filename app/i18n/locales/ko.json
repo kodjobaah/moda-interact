@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "메시징 서비스 일시적 오류.",
   "recoveryDelivery.failure.RATE_LIMITED": "메시지 전송 빈도 한도에 도달했습니다.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "영구적인 전달 실패.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "이 스토어에서는 결제 복구가 꺼져 있었습니다.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "메시지 준비 당시 이 스토어에서 결제 복구를 사용할 수 없었습니다. 기능이 활성화되어 있고 요금제에 포함되어 있는지 확인하세요.",
   "recoveryDelivery.failure.OTHER_FAILURE": "기타 전달 실패.",
   "recoveryDelivery.credit.NOT_RECORDED": "관련 크레딧 기록 없음",
   "recoveryDelivery.credit.UNKNOWN": "크레딧 상태를 확인할 수 없음",

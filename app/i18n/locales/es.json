@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Fallo temporal del servicio de mensajería.",
   "recoveryDelivery.failure.RATE_LIMITED": "Se alcanzó el límite de frecuencia de mensajes.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Fallo de entrega permanente.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "La recuperación de pagos estaba desactivada para esta tienda.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "La recuperación de pagos no estaba disponible para esta tienda al preparar el mensaje. Comprueba que esté activada e incluida en tu plan.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Otro fallo de entrega.",
   "recoveryDelivery.credit.NOT_RECORDED": "Sin registro de crédito atribuible",
   "recoveryDelivery.credit.UNKNOWN": "Estado del crédito no disponible",

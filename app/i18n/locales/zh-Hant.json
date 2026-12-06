@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "訊息服務暫時故障。",
   "recoveryDelivery.failure.RATE_LIMITED": "已達訊息傳送頻率限制。",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "永久性送達失敗。",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "此商店當時未開啟結帳復原。",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "準備訊息時，此商店無法使用結帳復原功能。請確認該功能已啟用並包含在您的方案中。",
   "recoveryDelivery.failure.OTHER_FAILURE": "其他送達失敗。",
   "recoveryDelivery.credit.NOT_RECORDED": "沒有可歸屬的額度記錄",
   "recoveryDelivery.credit.UNKNOWN": "額度狀態無法使用",

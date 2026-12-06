@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Tillfälligt fel i meddelandetjänsten.",
   "recoveryDelivery.failure.RATE_LIMITED": "Gränsen för meddelandefrekvens nådd.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Permanent leveransfel.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "Återställning av kassan var avstängd för butiken.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "Återställning av kassan var inte tillgänglig för butiken när meddelandet förbereddes. Kontrollera att funktionen är aktiverad och ingår i din plan.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Annat leveransfel.",
   "recoveryDelivery.credit.NOT_RECORDED": "Ingen hänförlig kreditpost",
   "recoveryDelivery.credit.UNKNOWN": "Kreditstatus otillgänglig",

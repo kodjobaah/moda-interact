@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Falha temporária do serviço de mensagens.",
   "recoveryDelivery.failure.RATE_LIMITED": "Limite de frequência de mensagens atingido.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Falha permanente de entrega.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "A recuperação de checkout estava desativada para esta loja.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "A recuperação de checkout estava indisponível para esta loja durante a preparação da mensagem. Verifique se o recurso está ativado e incluído no seu plano.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Outra falha de entrega.",
   "recoveryDelivery.credit.NOT_RECORDED": "Nenhum registro de crédito atribuível",
   "recoveryDelivery.credit.UNKNOWN": "Situação do crédito indisponível",

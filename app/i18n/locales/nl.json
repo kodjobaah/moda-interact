@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Tijdelijke storing van de berichtendienst.",
   "recoveryDelivery.failure.RATE_LIMITED": "Berichtenlimiet bereikt.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Permanente bezorgfout.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "Het herstellen van afgebroken checkouts stond uit voor deze winkel.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "Afgebroken checkouts herstellen was voor deze winkel niet beschikbaar bij het voorbereiden van het bericht. Controleer of de functie aanstaat en in je abonnement zit.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Andere bezorgfout.",
   "recoveryDelivery.credit.NOT_RECORDED": "Geen toewijsbare tegoedregistratie",
   "recoveryDelivery.credit.UNKNOWN": "Tegoedstatus niet beschikbaar",

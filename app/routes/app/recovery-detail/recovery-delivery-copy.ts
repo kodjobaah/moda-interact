@@ -33,6 +33,8 @@ export const retryStatusKeys = {
 } satisfies Record<DeliverySlot["retryStatus"], string>;
 
 export const failureReasonKeys = {
+  RECOVERY_SETTING_DISABLED: "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED",
+  RECOVERY_ACCESS_UNAVAILABLE: "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE",
   MARKETING_RESTRICTED: "recoveryDelivery.failure.MARKETING_RESTRICTED",
   RECIPIENT_UNDELIVERABLE: "recoveryDelivery.failure.RECIPIENT_UNDELIVERABLE",
   MARKETING_OPT_OUT: "recoveryDelivery.failure.MARKETING_OPT_OUT",

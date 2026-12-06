@@ -41,7 +41,8 @@ function DeliverySlotView({ slot, heading, i18n, stamp }: Presentation & { slot:
           <div><dt>{t("recoveryDelivery.retryStatus")}</dt><dd>{t(retryStatusKeys[slot.retryStatus])}</dd></div>
           {slot.recordedNotBeforeAt && <div><dt>{t("recoveryDelivery.reconsiderAt")}</dt><dd>{stamp(slot.recordedNotBeforeAt)}</dd></div>}
           <div><dt>{t("recoveryDelivery.attemptsRecorded")}</dt><dd>{count(slot.additionalAttemptsRecorded)}</dd></div>
-          <div><dt>{t("recoveryDelivery.attemptsRemaining")}</dt><dd>{count(slot.additionalAttemptsRemaining)}</dd></div>
+          {!(current?.deliveryState === "NO_RECORDED_SUBMISSION" && !current.retry) &&
+            <div><dt>{t("recoveryDelivery.attemptsRemaining")}</dt><dd>{count(slot.additionalAttemptsRemaining)}</dd></div>}
         </dl>
         {slot.state === "CURRENT" && slot.history.length > 0 && <details>
           <summary>{t("recoveryDelivery.history")}</summary>

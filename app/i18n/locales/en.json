@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Temporary messaging service failure.",
   "recoveryDelivery.failure.RATE_LIMITED": "Messaging rate limit reached.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Permanent delivery failure.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "Checkout Recovery was switched off for this store.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "Checkout Recovery was unavailable for this store when Moda tried to prepare the message. Check that it is enabled and included in your plan.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Other delivery failure.",
   "recoveryDelivery.credit.NOT_RECORDED": "No attributable credit record",
   "recoveryDelivery.credit.UNKNOWN": "Credit outcome unavailable",

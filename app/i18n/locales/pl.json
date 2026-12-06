@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Tymczasowy błąd usługi wiadomości.",
   "recoveryDelivery.failure.RATE_LIMITED": "Osiągnięto limit częstotliwości wiadomości.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Trwały błąd dostarczenia.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "Odzyskiwanie porzuconych zamówień było wyłączone dla tego sklepu.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "Odzyskiwanie porzuconych zamówień było niedostępne dla tego sklepu podczas przygotowywania wiadomości. Sprawdź, czy funkcja jest włączona i dostępna w Twoim planie.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Inny błąd dostarczenia.",
   "recoveryDelivery.credit.NOT_RECORDED": "Brak przypisanego zapisu kredytu",
   "recoveryDelivery.credit.UNKNOWN": "Stan kredytu niedostępny",

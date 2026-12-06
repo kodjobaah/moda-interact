@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Vorübergehender Fehler des Nachrichtendienstes.",
   "recoveryDelivery.failure.RATE_LIMITED": "Nachrichtenratenlimit erreicht.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Dauerhafter Zustellfehler.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "Die Checkout-Wiederherstellung war für diesen Shop deaktiviert.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "Die Checkout-Wiederherstellung war für diesen Shop bei der Nachrichtenvorbereitung nicht verfügbar. Prüfen Sie, ob die Funktion aktiviert und in Ihrem Tarif enthalten ist.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Anderer Zustellfehler.",
   "recoveryDelivery.credit.NOT_RECORDED": "Kein zuordenbarer Guthabeneintrag",
   "recoveryDelivery.credit.UNKNOWN": "Guthabenstatus nicht verfügbar",

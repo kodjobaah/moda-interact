@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Midlertidig fejl i beskedtjenesten.",
   "recoveryDelivery.failure.RATE_LIMITED": "Grænse for beskedfrekvens nået.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Permanent leveringsfejl.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "Gendannelse af checkout var slået fra for butikken.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "Gendannelse af checkout var ikke tilgængelig for butikken, da Moda forberedte beskeden. Tjek, at funktionen er slået til og inkluderet i dit abonnement.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Anden leveringsfejl.",
   "recoveryDelivery.credit.NOT_RECORDED": "Ingen tilknyttet kreditregistrering",
   "recoveryDelivery.credit.UNKNOWN": "Kreditstatus utilgængelig",

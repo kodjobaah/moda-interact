@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Dočasná chyba služby zasílání zpráv.",
   "recoveryDelivery.failure.RATE_LIMITED": "Dosažen limit četnosti zpráv.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Trvalá chyba doručení.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "Obnovení pokladny bylo pro tento obchod vypnuté.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "Obnovení pokladny nebylo pro tento obchod při přípravě zprávy dostupné. Ověřte, že je zapnuté a že je součástí vašeho tarifu.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Jiná chyba doručení.",
   "recoveryDelivery.credit.NOT_RECORDED": "Žádný přiřaditelný záznam kreditu",
   "recoveryDelivery.credit.UNKNOWN": "Stav kreditu nedostupný",

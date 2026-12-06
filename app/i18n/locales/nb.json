@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Midlertidig feil i meldingstjenesten.",
   "recoveryDelivery.failure.RATE_LIMITED": "Grense for meldingsfrekvens nådd.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Permanent leveringsfeil.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "Gjenoppretting av kassen var slått av for butikken.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "Gjenoppretting av kassen var utilgjengelig for butikken da meldingen ble klargjort. Sjekk at funksjonen er aktivert og inkludert i abonnementet.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Annen leveringsfeil.",
   "recoveryDelivery.credit.NOT_RECORDED": "Ingen tilknyttet kredittregistrering",
   "recoveryDelivery.credit.UNKNOWN": "Kredittstatus utilgjengelig",

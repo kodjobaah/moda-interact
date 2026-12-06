@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "メッセージングサービスの一時的な障害。",
   "recoveryDelivery.failure.RATE_LIMITED": "メッセージ送信頻度の上限に到達。",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "恒久的な配信エラー。",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "このストアではチェックアウト復元が無効になっていました。",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "メッセージの準備時に、このストアではチェックアウト復元を利用できませんでした。機能が有効で、ご利用のプランに含まれていることをご確認ください。",
   "recoveryDelivery.failure.OTHER_FAILURE": "その他の配信エラー。",
   "recoveryDelivery.credit.NOT_RECORDED": "関連するクレジット記録なし",
   "recoveryDelivery.credit.UNKNOWN": "クレジットの状態を取得できません",

@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Viestipalvelun tilapäinen virhe.",
   "recoveryDelivery.failure.RATE_LIMITED": "Viestien lähetysraja saavutettu.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Pysyvä toimitusvirhe.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "Kassan palautus oli poistettu käytöstä tässä kaupassa.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "Kassan palautus ei ollut kaupan käytettävissä viestiä valmisteltaessa. Tarkista, että toiminto on käytössä ja sisältyy pakettiisi.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Muu toimitusvirhe.",
   "recoveryDelivery.credit.NOT_RECORDED": "Kohdistettavaa krediittimerkintää ei ole",
   "recoveryDelivery.credit.UNKNOWN": "Krediitin tila ei ole käytettävissä",

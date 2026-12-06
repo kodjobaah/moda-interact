@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "บริการส่งข้อความขัดข้องชั่วคราว",
   "recoveryDelivery.failure.RATE_LIMITED": "ถึงขีดจำกัดความถี่ในการส่งข้อความ",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "การส่งข้อความล้มเหลวถาวร",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "ร้านค้านี้ยังไม่ได้เปิดใช้การกู้คืนการชำระเงิน",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "ร้านค้านี้ไม่สามารถใช้การกู้คืนการชำระเงินได้ขณะเตรียมข้อความ โปรดตรวจสอบว่าได้เปิดใช้งานฟีเจอร์นี้และมีอยู่ในแพ็กเกจของคุณ",
   "recoveryDelivery.failure.OTHER_FAILURE": "การส่งข้อความล้มเหลวด้วยเหตุอื่น",
   "recoveryDelivery.credit.NOT_RECORDED": "ไม่มีบันทึกเครดิตที่เกี่ยวข้อง",
   "recoveryDelivery.credit.UNKNOWN": "ไม่สามารถระบุสถานะเครดิตได้",

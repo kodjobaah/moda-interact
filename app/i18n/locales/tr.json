@@ -804,6 +804,8 @@
   "recoveryDelivery.failure.TEMPORARY_SERVICE_FAILURE": "Geçici mesajlaşma hizmeti hatası.",
   "recoveryDelivery.failure.RATE_LIMITED": "Mesaj gönderim sıklığı sınırına ulaşıldı.",
   "recoveryDelivery.failure.PERMANENT_FAILURE": "Kalıcı teslimat hatası.",
+  "recoveryDelivery.failure.RECOVERY_SETTING_DISABLED": "Bu mağazada ödeme kurtarma kapalıydı.",
+  "recoveryDelivery.failure.RECOVERY_ACCESS_UNAVAILABLE": "Mesaj hazırlanırken bu mağazada ödeme kurtarma kullanılamıyordu. Özelliğin etkin olduğunu ve planınıza dahil edildiğini kontrol edin.",
   "recoveryDelivery.failure.OTHER_FAILURE": "Diğer teslimat hatası.",
   "recoveryDelivery.credit.NOT_RECORDED": "İlişkilendirilebilir kredi kaydı yok",
   "recoveryDelivery.credit.UNKNOWN": "Kredi durumu kullanılamıyor",
