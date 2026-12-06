@@ -10,6 +10,7 @@ import {
   type DetailBoundary,
 } from "./detail-cursor.server";
 import { recoveryMessageDto, type RecoveryMessageRow } from "./detail-message";
+import { readConversationTemplatePreviews } from "./conversation-template-preview.server";
 import { projectRecoveryBasket } from "./recovery-basket";
 import {
   configuredFollowUpIsDue,
@@ -316,7 +317,7 @@ export function recoveryMessagePageSql(
   const order = descending ? Prisma.sql`DESC` : Prisma.sql`ASC`;
   return Prisma.sql`SELECT * FROM (
       (SELECT m."id", m."createdAt", m."direction"::text AS "direction", m."senderType"::text AS "senderType",
-        m."status"::text AS "status", m."contentType"::text AS "contentType", m."content",
+        m."status"::text AS "status", m."contentType"::text AS "contentType", m."content", m."dispatchProviderAccountId",
         m."transcriptionStatus"::text AS "transcriptionStatus", m."sentAt", m."deliveredAt", m."readAt",
         (SELECT a."decision"::text FROM "whatsapp"."ConversationModerationAssessment" a
           WHERE a."conversationMessageId"=m."id" ORDER BY a."createdAt" DESC LIMIT 1) AS "moderationDecision",
@@ -333,7 +334,7 @@ export function recoveryMessagePageSql(
       (SELECT cmd."id", cmd."createdAt" AT TIME ZONE 'UTC' AS "createdAt",
         'OUTBOUND'::text AS "direction", 'HUMAN'::text AS "senderType", NULL::text AS "status",
         CASE WHEN cmd."kind"='HUMAN_TEXT' THEN 'TEXT' ELSE 'UNSUPPORTED' END::text AS "contentType",
-        cmd."textBody" AS "content", 'NOT_REQUIRED'::text AS "transcriptionStatus",
+        cmd."textBody" AS "content", NULL::text AS "dispatchProviderAccountId", 'NOT_REQUIRED'::text AS "transcriptionStatus",
         NULL::timestamp AS "sentAt", NULL::timestamp AS "deliveredAt", NULL::timestamp AS "readAt",
         NULL::text AS "moderationDecision", cmd."state"::text AS "humanCommandState",
         TRUE AS "commandOnly", cmd."kind"::text AS "commandKind", cmd."templateName"
@@ -366,9 +367,9 @@ async function messagesForOwner(
 ) {
   if (!owned.conversationId)
     return emptyPage<ReturnType<typeof recoveryMessageDto>>();
-  const fetched = await db.$queryRaw<RecoveryMessageRow[]>(
-    recoveryMessagePageSql(input.shopId, owned.conversationId, nav),
-  );
+  const fetched = await db.$queryRaw<
+    (RecoveryMessageRow & { dispatchProviderAccountId: string | null })[]
+  >(recoveryMessagePageSql(input.shopId, owned.conversationId, nav));
   const rows = fetched.slice(0, 50);
   if (nav.direction === "latest" || nav.direction === "previous")
     rows.reverse();
@@ -393,8 +394,14 @@ async function messagesForOwner(
         AND "outboundMessageId" IS NULL
         AND ("createdAt", "id") > (${new Date(last.at)}::timestamptz, ${last.id}))
     ) AS "after"`);
+  const previews = await readConversationTemplatePreviews(db, rows);
   return {
-    items: rows.map(recoveryMessageDto),
+    items: rows.map((row) => {
+      const text = previews.get(row.id);
+      return recoveryMessageDto(
+        text === undefined ? row : { ...row, content: text },
+      );
+    }),
     previousCursor: edges.before
       ? detailCursor(scope, "previous", first)
       : null,
