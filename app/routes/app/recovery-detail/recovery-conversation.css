@@ -99,6 +99,25 @@
   color: #53665d;
   font-size: 11px;
 }
+.recovery-detail__sent-template {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.recovery-detail__sent-template img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+.recovery-detail__sent-template-button {
+  padding: 0.5rem;
+  border-top: 1px solid currentColor;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .recovery-detail__text {
   white-space: pre-wrap;
   unicode-bidi: plaintext;

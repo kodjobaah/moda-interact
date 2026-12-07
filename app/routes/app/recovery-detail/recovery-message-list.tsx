@@ -89,7 +89,48 @@ export function RecoveryMessageList({
                 </strong>
                 {stamp(message.createdAt)}
               </div>
-              {message.content.type === "TEXT" ? (
+              {message.content.template ? (
+                <div className="recovery-detail__sent-template">
+                  {message.content.template.imageUrl && (
+                    <img
+                      src={message.content.template.imageUrl}
+                      alt=""
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
+                  {message.content.template.headerText && (
+                    <strong dir="auto">
+                      {message.content.template.headerText}
+                    </strong>
+                  )}
+                  <MessageText text={message.content.template.body} />
+                  {message.content.template.footer && (
+                    <MessageText text={message.content.template.footer} />
+                  )}
+                  {message.content.template.buttons.map(
+                    ({ label, url }, buttonIndex) => (
+                      <div
+                        className="recovery-detail__sent-template-button"
+                        dir="auto"
+                        key={buttonIndex}
+                      >
+                        {url ? (
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {label}
+                          </a>
+                        ) : (
+                          label
+                        )}
+                      </div>
+                    ),
+                  )}
+                </div>
+              ) : message.content.type === "TEXT" ? (
                 <MessageText
                   text={message.content.text ?? t("common.unavailable")}
                 />

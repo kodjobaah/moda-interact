@@ -394,12 +394,27 @@ async function messagesForOwner(
         AND "outboundMessageId" IS NULL
         AND ("createdAt", "id") > (${new Date(last.at)}::timestamptz, ${last.id}))
     ) AS "after"`);
-  const previews = await readConversationTemplatePreviews(db, rows);
+  const previews = await readConversationTemplatePreviews(
+    db,
+    rows,
+    input.shopId,
+  );
   return {
     items: rows.map((row) => {
-      const text = previews.get(row.id);
+      const preview = previews.get(row.id);
+      const text = preview
+        ? [
+            preview.headerText,
+            preview.body,
+            preview.footer,
+            ...preview.buttons.map((button) => button.label),
+          ]
+            .filter(Boolean)
+            .join("\n")
+        : preview;
       return recoveryMessageDto(
         text === undefined ? row : { ...row, content: text },
+        preview,
       );
     }),
     previousCursor: edges.before

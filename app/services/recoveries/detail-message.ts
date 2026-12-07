@@ -6,6 +6,7 @@ import {
   MessageTranscriptionStatus,
   MerchantConversationSendState,
 } from "@prisma/client";
+import type { ConversationTemplatePreview } from "./conversation-template-preview.server";
 
 export type RecoveryMessageRow = {
   id: string;
@@ -35,7 +36,10 @@ function known<T extends string>(
 
 // Plain text only. Render text with React text nodes, never innerHTML/Markdown.
 // Labels/localized dates are the consuming UI's responsibility; codes are stable.
-export function recoveryMessageDto(row: RecoveryMessageRow) {
+export function recoveryMessageDto(
+  row: RecoveryMessageRow,
+  template?: ConversationTemplatePreview | null,
+) {
   const direction = known(MessageDirection, row.direction);
   const sender = known(MessageSenderType, row.senderType);
   const type =
@@ -64,6 +68,7 @@ export function recoveryMessageDto(row: RecoveryMessageRow) {
           ? row.content
           : null,
       transcriptionStatus: transcription,
+      ...(template ? { template } : {}),
       ...(row.commandOnly && row.commandKind === "RECOVERY_FOLLOW_UP_TEMPLATE"
         ? { templateName: row.templateName }
         : {}),
