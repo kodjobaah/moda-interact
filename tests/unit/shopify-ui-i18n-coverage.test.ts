@@ -166,8 +166,8 @@ describe("authenticated Shopify UI internationalisation coverage", () => {
     }
     expect(merchantKnowledgeSource).toContain('t("pending.activeStatus")');
     expect(merchantKnowledgeSource).toContain('t("pending.refresh")');
-    expect(merchantKnowledgeSource).toContain(
-      "formatDateTime(source.revision.activeFetchedAt)",
+    expect(merchantKnowledgeSource).toMatch(
+      /formatDateTime\(\s*source\.revision\.activeFetchedAt,?\s*\)/,
     );
 
     for (const key of [

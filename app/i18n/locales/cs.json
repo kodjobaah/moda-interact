@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Odečet kreditu zaznamenán",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Kredit obnoven a k dispozici",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Kredit zadržen pro vrácení peněz",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Pouze historická účetní oprava"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Pouze historická účetní oprava",
+  "recoverySetup.title": "Nastavení",
+  "recoverySetup.intro": "Nastavte souhlas pro WhatsApp a zapněte obnovu pokladny, aby se mohly odesílat připomínky.",
+  "recoverySetup.drawer": "Pokud zákazníci používají podporovaný vysouvací košík, zapněte souhlas ve vysouvacím košíku v části Vložené aplikace a změnu uložte.",
+  "recoverySetup.enable": "Zapněte obnovu pokladny. Projděte funkce konverzací dostupné ve vašem tarifu. Chcete-li používat znalosti obchodníka, zapněte je a přidejte zdroje v kontextu obchodu a asistenta.",
+  "recoverySetup.fixedDiscount": "Vyberte jednu nebo více dostupných slev Shopify. Slevy vytvářejte a spravujte v Shopify → Slevy.",
+  "recoverySetup.messages": "Zprávy o obnově",
+  "recoverySetup.activation": "Aktivace obnovy",
+  "recoverySetup.testTitle": "Otestujte nastavení",
+  "recoverySetup.test": "Zahajte platbu s číslem WhatsApp, které máte pod kontrolou, zaškrtněte souhlas a odejděte před zaplacením. Po nastavené době zkontrolujte připomínku.",
+  "recoverySetup.discountTest": "Otestujte slevové kódy a automatické slevy u pokladny s košíkem, který splňuje jejich podmínky.",
+  "recoverySetup.replyTest": "Pokud jsou zapnuté konverzace s AI, odpovězte na připomínku a konverzaci otestujte."
 }

@@ -21,6 +21,7 @@ export default function MerchantNavigation({
     promotions: "promotions.nav",
     support: "merchantNav.support",
     recoverySettings: "recoverySettings.nav",
+    setup: "recoverySetup.title",
   };
   return createElement(
     "s-app-nav",

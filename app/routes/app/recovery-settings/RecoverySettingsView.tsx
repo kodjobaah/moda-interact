@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import type { loader } from "./route";
 import Breadcrumbs from "@/components/dashboard/Breadcrumbs";
 import { createMerchantI18n } from "@/utils/merchant-i18n";
@@ -43,6 +44,15 @@ export default function RecoverySettingsView({
 }) {
   const i18n = createMerchantI18n(data.merchantUi);
   const effective = data.effective;
+  const activationFeatures = data.features.features.filter(
+    ({ key }) => key === "checkout_recovery",
+  );
+  const knowledgeFeatures = data.features.features.filter(
+    ({ key }) => key === "merchant_knowledge",
+  );
+  const conversationFeatures = data.features.features.filter(
+    ({ key }) => key !== "checkout_recovery" && key !== "merchant_knowledge",
+  );
   const [selectedOfferMode, setSelectedOfferMode] = useState<RecoveryOfferMode>(
     data.merchant.recoveryOfferMode,
   );
@@ -69,6 +79,7 @@ export default function RecoverySettingsView({
               {i18n.t("recoverySettings.nav")}
             </span>
             <h1>{i18n.t("recoverySettings.title")}</h1>
+            <Link to="/app/setup">{i18n.t("recoverySetup.title")}</Link>
           </div>
           <div
             className="moda-recovery-effective-grid"
@@ -117,12 +128,38 @@ export default function RecoverySettingsView({
           </div>
         ) : null}
 
-        <WhatsAppConsentActivationController
-          t={i18n.t}
-          activation={data.whatsappActivation}
-        />
+        <section
+          className="moda-recovery-settings-group"
+          aria-labelledby="recovery-activation-heading"
+        >
+          <h2 id="recovery-activation-heading">
+            {i18n.t("recoverySetup.activation")}
+          </h2>
+          <div className="moda-recovery-activation-grid">
+            <div id="whatsapp-consent">
+              <WhatsAppConsentActivationController
+                t={i18n.t}
+                activation={data.whatsappActivation}
+              />
+            </div>
+            <FeaturePreferences
+              snapshot={{ ...data.features, features: activationFeatures }}
+              sectionId="checkout-recovery"
+              headingKey="merchantFeatures.features.checkout_recovery.name"
+              showDescription={false}
+              t={i18n.t}
+            />
+          </div>
+        </section>
 
-        <div className="moda-recovery-panel moda-recovery-behaviour-panel">
+        <section
+          className="moda-recovery-panel moda-recovery-behaviour-panel"
+          id="recovery-messages"
+          aria-labelledby="recovery-messages-heading"
+        >
+          <h2 id="recovery-messages-heading">
+            {i18n.t("recoverySetup.messages")}
+          </h2>
           <SettingsForm revision={data.revision} intent="recovery" t={i18n.t}>
             <input
               type="hidden"
@@ -500,19 +537,29 @@ export default function RecoverySettingsView({
               </section>
             </section>
           </SettingsForm>
-        </div>
-        <div className="moda-recovery-panel moda-recovery-ai-response-delay-panel">
-          <AiResponseDelaySettings
-            key={data.revision}
-            revision={data.revision}
-            value={data.aiResponseDelayMinutes}
+        </section>
+        <div
+          className="moda-recovery-settings-group"
+          id="conversation-settings"
+        >
+          <FeaturePreferences
+            snapshot={{ ...data.features, features: conversationFeatures }}
+            sectionId="conversation-features"
             t={i18n.t}
           />
+          <div className="moda-recovery-panel moda-recovery-ai-response-delay-panel">
+            <AiResponseDelaySettings
+              key={data.revision}
+              revision={data.revision}
+              value={data.aiResponseDelayMinutes}
+              t={i18n.t}
+            />
+          </div>
         </div>
-        <FeaturePreferences snapshot={data.features} t={i18n.t} />
 
         <section
           className="moda-recovery-panel moda-recovery-context-panel"
+          id="store-assistant-context"
           aria-labelledby="store-assistant-context-heading"
         >
           <div className="moda-recovery-panel-heading moda-recovery-context-heading">
@@ -554,7 +601,16 @@ export default function RecoverySettingsView({
                   })}
                 </small>
               </summary>
-              <div className="moda-settings-disclosure-body moda-recovery-context-body">
+              <div className="moda-settings-disclosure-body moda-recovery-context-body moda-recovery-settings-group">
+                {knowledgeFeatures.length ? (
+                  <FeaturePreferences
+                    snapshot={{ ...data.features, features: knowledgeFeatures }}
+                    sectionId="merchant-knowledge-preference"
+                    headingKey="merchantKnowledge.title"
+                    showDescription={false}
+                    t={i18n.t}
+                  />
+                ) : null}
                 <MerchantKnowledgeSection
                   embedded
                   data={data.merchantKnowledge}

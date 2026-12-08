@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Déduction de crédit enregistrée",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Crédit restauré et utilisable",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Crédit retenu pour remboursement",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Correction comptable historique uniquement"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Correction comptable historique uniquement",
+  "recoverySetup.title": "Configuration",
+  "recoverySetup.intro": "Configurez le consentement WhatsApp et activez la récupération des paiements pour envoyer des rappels.",
+  "recoverySetup.drawer": "Si vos clients utilisent un tiroir de panier compatible, activez son consentement dans les intégrations d’application, puis enregistrez.",
+  "recoverySetup.enable": "Activez la récupération des paiements. Consultez les fonctionnalités de conversation proposées par votre forfait. Pour utiliser les connaissances du marchand, activez la fonctionnalité et ajoutez vos sources dans le contexte de la boutique et de l’assistant.",
+  "recoverySetup.fixedDiscount": "Sélectionnez une ou plusieurs réductions Shopify disponibles. Créez-les et gérez-les dans Shopify → Réductions.",
+  "recoverySetup.messages": "Messages de récupération",
+  "recoverySetup.activation": "Activation de la récupération",
+  "recoverySetup.testTitle": "Testez votre configuration",
+  "recoverySetup.test": "Commencez un paiement avec un numéro WhatsApp que vous contrôlez, cochez la case de consentement et quittez avant de payer. Vérifiez que le rappel arrive après le délai configuré.",
+  "recoverySetup.discountTest": "Testez les codes de réduction et les réductions automatiques au paiement avec un panier qui remplit leurs conditions.",
+  "recoverySetup.replyTest": "Si les conversations IA sont activées, répondez au rappel pour tester la conversation."
 }

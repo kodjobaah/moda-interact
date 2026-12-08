@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Kreditfradrag registreret",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Kredit gendannet og tilgængelig",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Kredit tilbageholdt til refusion",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Kun historisk regnskabskorrektion"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Kun historisk regnskabskorrektion",
+  "recoverySetup.title": "Opsætning",
+  "recoverySetup.intro": "Konfigurer WhatsApp-samtykke, og slå gendannelse af betaling til for at sende påmindelser.",
+  "recoverySetup.drawer": "Hvis kunderne bruger en understøttet kurveskuffe, skal du aktivere samtykke til kurveskuffen under Appintegreringer og gemme.",
+  "recoverySetup.enable": "Slå gendannelse af betaling til. Se de samtalefunktioner, der følger med dit abonnement. For at bruge butiksviden skal du aktivere funktionen og tilføje kilder under kontekst for butik og assistent.",
+  "recoverySetup.fixedDiscount": "Vælg en eller flere af de tilgængelige Shopify-rabatter. Opret og administrer dem i Shopify → Rabatter.",
+  "recoverySetup.messages": "Gendannelsesbeskeder",
+  "recoverySetup.activation": "Aktivering af gendannelse",
+  "recoverySetup.testTitle": "Test din opsætning",
+  "recoverySetup.test": "Start en betaling med et WhatsApp-nummer, du selv styrer, markér samtykkefeltet, og forlad betalingen. Se efter påmindelsen efter den valgte forsinkelse.",
+  "recoverySetup.discountTest": "Test rabatkoder og automatiske rabatter ved betaling med en kurv, der opfylder betingelserne.",
+  "recoverySetup.replyTest": "Hvis AI-samtaler er aktiveret, kan du besvare påmindelsen for at teste samtalen."
 }

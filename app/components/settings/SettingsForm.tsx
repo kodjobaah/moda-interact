@@ -34,6 +34,10 @@ export default function SettingsForm({
   const revalidatorRef = useRef(revalidator);
   revalidatorRef.current = revalidator;
   useEffect(() => {
+    // Feature groups save disjoint preferences under the same server revision.
+    if (intent === "features") setRevision(revision);
+  }, [intent, revision]);
+  useEffect(() => {
     const active = createSettingsSubmission(
       async (body) => {
         const result = await fetch("/app/settings-save", {

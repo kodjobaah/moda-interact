@@ -189,7 +189,7 @@ describe("merchant route access policy", () => {
       { id: "home", href: "/app" },
       { id: "support", href: "/app/merchant-support" },
     ]);
-    expect(getMerchantNavigation("ACTIVE")).toHaveLength(6);
+    expect(getMerchantNavigation("ACTIVE")).toHaveLength(7);
     expect(getMerchantNavigation("SUPPORT_ONLY")).toEqual([
       { id: "support", href: "/app/merchant-support" },
     ]);
@@ -229,6 +229,7 @@ describe("merchant route access policy", () => {
         "/app/promotions",
         "/app/merchant-support",
         "/app/recovery-settings",
+        "/app/setup",
       ],
     ],
     [
@@ -283,7 +284,7 @@ describe("merchant route access policy", () => {
                 ? canAccessMerchantSurface(state, "BILLING_OPTIONS")
                 : item.id === "promotions"
                   ? canAccessMerchantSurface(state, "PROMOTIONS")
-                  : item.id === "recoverySettings"
+                  : item.id === "recoverySettings" || item.id === "setup"
                     ? canAccessMerchantSurface(state, "RECOVERY_SETTINGS")
                     : canAccessMerchantSurface(state, "SUPPORT"),
         ),

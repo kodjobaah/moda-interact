@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Guthabenabzug erfasst",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Guthaben wieder verfügbar",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Guthaben für Rückerstattung zurückgehalten",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Nur historische Buchungskorrektur"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Nur historische Buchungskorrektur",
+  "recoverySetup.title": "Einrichtung",
+  "recoverySetup.intro": "Richten Sie die WhatsApp-Einwilligung ein und aktivieren Sie die Checkout-Wiederherstellung, um Erinnerungen zu versenden.",
+  "recoverySetup.drawer": "Wenn Kunden einen unterstützten Warenkorb-Einschub nutzen, aktivieren Sie die Einwilligung dafür unter App-Einbettungen und speichern Sie.",
+  "recoverySetup.enable": "Aktivieren Sie die Checkout-Wiederherstellung. Prüfen Sie die Gesprächsfunktionen Ihres Tarifs. Für die Nutzung von Händlerwissen aktivieren Sie die Funktion und fügen unter Shop- und Assistentenkontext Quellen hinzu.",
+  "recoverySetup.fixedDiscount": "Wählen Sie einen oder mehrere verfügbare Shopify-Rabatte aus. Erstellen und verwalten Sie sie unter Shopify → Rabatte.",
+  "recoverySetup.messages": "Wiederherstellungsnachrichten",
+  "recoverySetup.activation": "Wiederherstellung aktivieren",
+  "recoverySetup.testTitle": "Einrichtung testen",
+  "recoverySetup.test": "Starten Sie einen Checkout mit einer eigenen WhatsApp-Nummer, erteilen Sie die Einwilligung und verlassen Sie den Checkout vor der Zahlung. Prüfen Sie nach der eingestellten Wartezeit, ob die Erinnerung eingeht.",
+  "recoverySetup.discountTest": "Testen Sie Rabattcodes und automatische Rabatte im Checkout mit einem Warenkorb, der die Bedingungen erfüllt.",
+  "recoverySetup.replyTest": "Wenn KI-Unterhaltungen aktiviert sind, antworten Sie auf die Erinnerung, um die Unterhaltung zu testen."
 }

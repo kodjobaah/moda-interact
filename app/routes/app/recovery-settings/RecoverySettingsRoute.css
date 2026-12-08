@@ -1573,3 +1573,39 @@
 .moda-recovery-consent-guidance p {
   line-height: 1.6;
 }
+.moda-recovery-settings-group,
+.moda-recovery-activation-grid,
+.moda-recovery-setup-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.moda-recovery-settings-group > h2,
+.moda-recovery-behaviour-panel > h2,
+.moda-recovery-setup-card > h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.moda-recovery-behaviour-panel > h2 {
+  padding-top: 20px;
+}
+
+.moda-recovery-setup-card > :is(p, ul) {
+  margin: 0;
+}
+
+.moda-recovery-setup-card > a {
+  justify-self: start;
+}
+
+.moda-recovery-setup-hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 52rem) {
+  .moda-recovery-activation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

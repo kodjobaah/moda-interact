@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Dedução de crédito registada",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Crédito reposto e disponível para utilização",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Crédito retido para reembolso",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Apenas correção contabilística histórica"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Apenas correção contabilística histórica",
+  "recoverySetup.title": "Configuração",
+  "recoverySetup.intro": "Configure o consentimento no WhatsApp e ative a recuperação do checkout para enviar lembretes.",
+  "recoverySetup.drawer": "Se os clientes utilizarem um carrinho lateral compatível, ative o consentimento para esse carrinho nas aplicações incorporadas e guarde.",
+  "recoverySetup.enable": "Ative a recuperação do checkout e consulte as funcionalidades de conversa do seu plano. Para usar o conhecimento da loja, ative a funcionalidade e adicione fontes no contexto da loja e do assistente.",
+  "recoverySetup.fixedDiscount": "Selecione um ou mais descontos disponíveis da Shopify. Crie e gira os descontos em Shopify → Descontos.",
+  "recoverySetup.messages": "Mensagens de recuperação",
+  "recoverySetup.activation": "Ativação da recuperação",
+  "recoverySetup.testTitle": "Teste a configuração",
+  "recoverySetup.test": "Inicie um checkout com um número de WhatsApp que controla, selecione a caixa de consentimento e saia antes de pagar. Verifique se o lembrete chegou após o intervalo configurado.",
+  "recoverySetup.discountTest": "Teste os códigos de desconto e os descontos automáticos no checkout com um carrinho que cumpra as condições.",
+  "recoverySetup.replyTest": "Se as conversas com IA estiverem ativas, responda ao lembrete para testar a conversa."
 }

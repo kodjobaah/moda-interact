@@ -33,6 +33,7 @@ export default [
     route("promotions", "./routes/app/promotions/route.tsx"),
     route("features", "./routes/app/features/route.tsx"),
     route("recovery-settings", "./routes/app/recovery-settings/route.tsx"),
+    route("setup", "./routes/app/setup/route.tsx"),
     route("merchant-support", "./routes/app/merchant-support/route.jsx"),
     route("billing/options", "./routes/app/billing/options/route.tsx"),
     route(

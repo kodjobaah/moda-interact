@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "บันทึกการหักเครดิตแล้ว",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "คืนเครดิตให้ใช้งานได้แล้ว",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "พักเครดิตไว้สำหรับการคืนเงิน",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "แก้ไขรายการบัญชีย้อนหลังเท่านั้น"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "แก้ไขรายการบัญชีย้อนหลังเท่านั้น",
+  "recoverySetup.title": "การตั้งค่า",
+  "recoverySetup.intro": "ตั้งค่าความยินยอมสำหรับ WhatsApp และเปิดการกู้คืนการชำระเงินเพื่อส่งข้อความเตือน",
+  "recoverySetup.drawer": "หากลูกค้าใช้แผงตะกร้าสินค้าที่รองรับ ให้เปิดความยินยอมในแผงตะกร้าสินค้าภายใต้แอปที่ฝังไว้ แล้วบันทึก",
+  "recoverySetup.enable": "เปิดการกู้คืนการชำระเงินและดูฟีเจอร์การสนทนาในแผนของคุณ หากต้องการใช้ข้อมูลร้านค้า ให้เปิดฟีเจอร์และเพิ่มแหล่งข้อมูลในบริบทของร้านค้าและผู้ช่วย",
+  "recoverySetup.fixedDiscount": "เลือกส่วนลด Shopify ที่มีหนึ่งรายการขึ้นไป สร้างและจัดการส่วนลดใน Shopify → ส่วนลด",
+  "recoverySetup.messages": "ข้อความกู้คืนการชำระเงิน",
+  "recoverySetup.activation": "เปิดการกู้คืนการชำระเงิน",
+  "recoverySetup.testTitle": "ทดสอบการตั้งค่า",
+  "recoverySetup.test": "เริ่มชำระเงินด้วยหมายเลข WhatsApp ที่คุณควบคุม เลือกช่องความยินยอม แล้วออกก่อนจ่ายเงิน ตรวจดูข้อความเตือนหลังจากครบเวลาที่ตั้งไว้",
+  "recoverySetup.discountTest": "ทดสอบรหัสส่วนลดและส่วนลดอัตโนมัติในหน้าชำระเงินด้วยตะกร้าที่ตรงตามเงื่อนไข",
+  "recoverySetup.replyTest": "หากเปิดการสนทนาด้วย AI ให้ตอบกลับข้อความเตือนเพื่อทดสอบการสนทนา"
 }

@@ -209,18 +209,25 @@ it("puts recovery behaviour first and progressively discloses lower-frequency co
   const recoverySettings = view.indexOf(
     "<SettingsForm revision={data.revision}",
   );
-  const features = view.indexOf("<FeaturePreferences");
+  const activation = view.indexOf('sectionId="checkout-recovery"');
+  const features = view.indexOf('sectionId="conversation-features"');
   const context = view.indexOf(
     'className="moda-recovery-panel moda-recovery-context-panel"',
   );
   const storeProfile = view.indexOf("<StoreProfileSection");
+  const knowledgePreference = view.indexOf(
+    'sectionId="merchant-knowledge-preference"',
+  );
   const merchantKnowledge = view.indexOf("<MerchantKnowledgeSection");
 
   expect(recoverySettings).toBeGreaterThanOrEqual(0);
+  expect(activation).toBeGreaterThanOrEqual(0);
+  expect(activation).toBeLessThan(recoverySettings);
   expect(recoverySettings).toBeLessThan(features);
   expect(features).toBeLessThan(context);
   expect(context).toBeLessThan(storeProfile);
-  expect(storeProfile).toBeLessThan(merchantKnowledge);
+  expect(storeProfile).toBeLessThan(knowledgePreference);
+  expect(knowledgePreference).toBeLessThan(merchantKnowledge);
   expect(view).toContain('i18n.t("recoverySettings.context.title")');
   expect(view).toContain('i18n.t("recoverySettings.context.description")');
   expect(view).toContain('i18n.t("merchantKnowledge.title")');

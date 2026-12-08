@@ -54,7 +54,8 @@ export type MerchantNavigationItem = {
     | "billing"
     | "support"
     | "promotions"
-    | "recoverySettings";
+    | "recoverySettings"
+    | "setup";
   href: string;
 };
 
@@ -134,6 +135,7 @@ const navigationByState: Record<
     { id: "promotions", href: "/app/promotions" },
     { id: "support", href: "/app/merchant-support" },
     { id: "recoverySettings", href: "/app/recovery-settings" },
+    { id: "setup", href: "/app/setup" },
   ],
   NO_CONTRACT: historyNavigation(),
   POST_CONTRACT: historyNavigation(),

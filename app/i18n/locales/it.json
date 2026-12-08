@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Addebito del credito registrato",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Credito ripristinato e utilizzabile",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Credito trattenuto per il rimborso",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Solo rettifica contabile storica"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Solo rettifica contabile storica",
+  "recoverySetup.title": "Configurazione",
+  "recoverySetup.intro": "Configura il consenso WhatsApp e attiva il recupero dei checkout per inviare promemoria.",
+  "recoverySetup.drawer": "Se i clienti usano un carrello laterale compatibile, attiva il relativo consenso nelle app incorporate e salva.",
+  "recoverySetup.enable": "Attiva il recupero dei checkout. Controlla le funzionalità di conversazione del tuo piano. Per usare le informazioni del negozio, attiva la funzionalità e aggiungi le fonti nel contesto del negozio e dell’assistente.",
+  "recoverySetup.fixedDiscount": "Scegli uno o più sconti Shopify disponibili. Creali e gestiscili in Shopify → Sconti.",
+  "recoverySetup.messages": "Messaggi di recupero",
+  "recoverySetup.activation": "Attivazione del recupero",
+  "recoverySetup.testTitle": "Prova la configurazione",
+  "recoverySetup.test": "Avvia un checkout con un numero WhatsApp che controlli, seleziona la casella del consenso ed esci prima di pagare. Controlla se il promemoria arriva dopo il ritardo impostato.",
+  "recoverySetup.discountTest": "Prova i codici sconto e gli sconti automatici al checkout con un carrello che soddisfa le relative condizioni.",
+  "recoverySetup.replyTest": "Se le conversazioni con IA sono attive, rispondi al promemoria per provare la conversazione."
 }

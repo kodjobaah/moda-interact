@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Kredittrekk registrert",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Kreditt gjenopprettet og tilgjengelig",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Kreditt holdt tilbake for refusjon",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Kun historisk regnskapskorrigering"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Kun historisk regnskapskorrigering",
+  "recoverySetup.title": "Oppsett",
+  "recoverySetup.intro": "Konfigurer WhatsApp-samtykke og slå på gjenoppretting av betaling for å sende påminnelser.",
+  "recoverySetup.drawer": "Hvis kundene bruker en støttet handlekurvskuff, aktiverer du samtykke for handlekurvskuffen under appinnbygginger og lagrer.",
+  "recoverySetup.enable": "Slå på gjenoppretting av betaling. Se hvilke samtalefunksjoner abonnementet ditt gir tilgang til. Aktiver butikkunnskap og legg til kilder under butikk- og assistentkontekst hvis du vil bruke funksjonen.",
+  "recoverySetup.fixedDiscount": "Velg én eller flere tilgjengelige Shopify-rabatter. Opprett og administrer dem i Shopify → Rabatter.",
+  "recoverySetup.messages": "Gjenopprettingsmeldinger",
+  "recoverySetup.activation": "Aktivering av gjenoppretting",
+  "recoverySetup.testTitle": "Test oppsettet",
+  "recoverySetup.test": "Start en betaling med et WhatsApp-nummer du kontrollerer, merk av for samtykke og avslutt før betaling. Se etter påminnelsen etter den valgte ventetiden.",
+  "recoverySetup.discountTest": "Test rabattkoder og automatiske rabatter i kassen med en handlekurv som oppfyller betingelsene.",
+  "recoverySetup.replyTest": "Hvis AI-samtaler er aktivert, kan du svare på påminnelsen for å teste samtalen."
 }

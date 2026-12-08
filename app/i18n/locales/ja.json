@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "クレジットの引き落としを記録済み",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "クレジットを利用可能な状態に復元済み",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "返金用にクレジットを保留中",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "過去の会計記録の訂正のみ"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "過去の会計記録の訂正のみ",
+  "recoverySetup.title": "セットアップ",
+  "recoverySetup.intro": "WhatsApp の同意を設定し、チェックアウト復元を有効にして、リマインダーを送信できるようにします。",
+  "recoverySetup.drawer": "対応するカートドロワーを使用している場合は、アプリ埋め込みでカートドロワーの同意を有効にして保存します。",
+  "recoverySetup.enable": "チェックアウト復元を有効にし、プランで利用できる会話機能を確認します。ストアのナレッジを使うには、この機能を有効にし、ストアとアシスタントのコンテキストに情報源を追加します。",
+  "recoverySetup.fixedDiscount": "利用可能な Shopify ディスカウントを 1 つ以上選択します。作成や管理は Shopify の「ディスカウント」で行います。",
+  "recoverySetup.messages": "復元メッセージ",
+  "recoverySetup.activation": "復元の有効化",
+  "recoverySetup.testTitle": "セットアップをテスト",
+  "recoverySetup.test": "自分で管理する WhatsApp 番号でチェックアウトを開始し、同意にチェックを入れ、支払い前に離脱します。設定した待ち時間の後にリマインダーを確認します。",
+  "recoverySetup.discountTest": "条件を満たすカートを使い、チェックアウトでディスカウントコードと自動ディスカウントをテストします。",
+  "recoverySetup.replyTest": "AI 会話が有効な場合は、リマインダーに返信して会話をテストします。"
 }

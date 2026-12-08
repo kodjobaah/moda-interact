@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Tegoedafschrijving vastgelegd",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Tegoed hersteld en beschikbaar",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Tegoed gereserveerd voor terugbetaling",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Alleen historische boekhoudcorrectie"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Alleen historische boekhoudcorrectie",
+  "recoverySetup.title": "Instellen",
+  "recoverySetup.intro": "Stel WhatsApp-toestemming in en schakel checkoutherstel in om herinneringen te versturen.",
+  "recoverySetup.drawer": "Gebruiken klanten een ondersteunde winkelwagenlade? Schakel de toestemming daarvoor in bij App-insluitingen en sla op.",
+  "recoverySetup.enable": "Schakel checkoutherstel in en bekijk de gespreksfuncties in je abonnement. Schakel winkelkennis in en voeg bronnen toe bij Winkel- en assistentcontext als je die functie wilt gebruiken.",
+  "recoverySetup.fixedDiscount": "Kies een of meer beschikbare Shopify-kortingen. Maak en beheer deze via Shopify → Kortingen.",
+  "recoverySetup.messages": "Herstelberichten",
+  "recoverySetup.activation": "Herstel activeren",
+  "recoverySetup.testTitle": "Test je instellingen",
+  "recoverySetup.test": "Start een checkout met een eigen WhatsApp-nummer, vink het toestemmingsvakje aan en verlaat de checkout vóór betaling. Controleer na de ingestelde wachttijd of de herinnering aankomt.",
+  "recoverySetup.discountTest": "Test kortingscodes en automatische kortingen bij het afrekenen met een winkelwagen die aan de voorwaarden voldoet.",
+  "recoverySetup.replyTest": "Als AI-gesprekken aanstaan, reageer je op de herinnering om het gesprek te testen."
 }

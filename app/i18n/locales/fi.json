@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Krediitin veloitus kirjattu",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Krediitti palautettu käytettäväksi",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Krediitti pidätetty hyvitystä varten",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Vain historiallinen kirjanpitokorjaus"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Vain historiallinen kirjanpitokorjaus",
+  "recoverySetup.title": "Käyttöönotto",
+  "recoverySetup.intro": "Määritä WhatsApp-suostumus ja ota kassan palautus käyttöön muistutusten lähettämistä varten.",
+  "recoverySetup.drawer": "Jos asiakkaat käyttävät tuettua ostoskoripaneelia, ota sen suostumus käyttöön sovellusupotuksissa ja tallenna.",
+  "recoverySetup.enable": "Ota kassan palautus käyttöön. Tarkista tilaukseesi kuuluvat keskustelutoiminnot. Ota kauppiaan tietolähteet käyttöön ja lisää lähteet kaupan ja avustajan tietoihin.",
+  "recoverySetup.fixedDiscount": "Valitse yksi tai useampi käytettävissä oleva Shopify-alennus. Luo ja hallinnoi alennuksia kohdassa Shopify → Alennukset.",
+  "recoverySetup.messages": "Palautusviestit",
+  "recoverySetup.activation": "Palautuksen käyttöönotto",
+  "recoverySetup.testTitle": "Testaa asetukset",
+  "recoverySetup.test": "Aloita kassalla numerolla, jonka WhatsApp-tiliä hallitset, valitse suostumus ja poistu ennen maksamista. Tarkista muistutus määritetyn odotusajan jälkeen.",
+  "recoverySetup.discountTest": "Testaa alennuskoodit ja automaattiset alennukset kassalla ostoskorilla, joka täyttää niiden ehdot.",
+  "recoverySetup.replyTest": "Jos tekoälykeskustelut ovat käytössä, testaa keskustelua vastaamalla muistutukseen."
 }

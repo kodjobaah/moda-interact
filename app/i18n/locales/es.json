@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Deducción de crédito registrada",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Crédito restaurado y disponible",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Crédito retenido para reembolso",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Solo corrección contable histórica"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Solo corrección contable histórica",
+  "recoverySetup.title": "Configuración",
+  "recoverySetup.intro": "Configura el consentimiento de WhatsApp y activa la recuperación de compras para enviar recordatorios.",
+  "recoverySetup.drawer": "Si tus clientes usan un carrito lateral compatible, activa el consentimiento del carrito lateral en Aplicaciones incrustadas y guarda los cambios.",
+  "recoverySetup.enable": "Activa la recuperación de compras. Revisa las funciones de conversación de tu plan. Para usar el conocimiento del comercio, actívalo y añade fuentes en Contexto de la tienda y del asistente.",
+  "recoverySetup.fixedDiscount": "Elige uno o varios descuentos disponibles de Shopify. Créalos y gestiónalos en Shopify → Descuentos.",
+  "recoverySetup.messages": "Mensajes de recuperación",
+  "recoverySetup.activation": "Activación de la recuperación",
+  "recoverySetup.testTitle": "Prueba la configuración",
+  "recoverySetup.test": "Inicia una compra con un número de WhatsApp que controles, marca la casilla de consentimiento y sal antes de pagar. Comprueba si llega el recordatorio tras el tiempo de espera configurado.",
+  "recoverySetup.discountTest": "Prueba los códigos de descuento y los descuentos automáticos al pagar con un carrito que cumpla sus condiciones.",
+  "recoverySetup.replyTest": "Si las conversaciones con IA están activadas, responde al recordatorio para probar la conversación."
 }

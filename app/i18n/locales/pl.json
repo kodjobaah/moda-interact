@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Odjęcie kredytu zapisane",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Kredyt przywrócony do wykorzystania",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Kredyt wstrzymany do zwrotu",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Wyłącznie historyczna korekta księgowa"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Wyłącznie historyczna korekta księgowa",
+  "recoverySetup.title": "Konfiguracja",
+  "recoverySetup.intro": "Skonfiguruj zgodę na WhatsApp i włącz odzyskiwanie realizacji zakupu, aby wysyłać przypomnienia.",
+  "recoverySetup.drawer": "Jeśli klienci korzystają z obsługiwanego wysuwanego koszyka, włącz zgodę dla tego koszyka w osadzonych aplikacjach i zapisz zmiany.",
+  "recoverySetup.enable": "Włącz odzyskiwanie realizacji zakupu i sprawdź funkcje rozmów dostępne w planie. Aby korzystać z wiedzy sprzedawcy, włącz tę funkcję i dodaj źródła w kontekście sklepu i asystenta.",
+  "recoverySetup.fixedDiscount": "Wybierz co najmniej jeden dostępny rabat Shopify. Twórz rabaty i zarządzaj nimi w Shopify → Rabaty.",
+  "recoverySetup.messages": "Wiadomości odzyskiwania",
+  "recoverySetup.activation": "Włączanie odzyskiwania",
+  "recoverySetup.testTitle": "Przetestuj konfigurację",
+  "recoverySetup.test": "Rozpocznij realizację zakupu z numerem WhatsApp, którym zarządzasz, zaznacz zgodę i wyjdź przed zapłatą. Po upływie ustawionego czasu sprawdź, czy dotarło przypomnienie.",
+  "recoverySetup.discountTest": "Przetestuj kody rabatowe i rabaty automatyczne przy realizacji zakupu z koszykiem, który spełnia ich warunki.",
+  "recoverySetup.replyTest": "Jeśli rozmowy AI są włączone, odpowiedz na przypomnienie, aby przetestować rozmowę."
 }

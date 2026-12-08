@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Kredi kesintisi kaydedildi",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Kredi geri yüklendi ve kullanılabilir",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Kredi iade için tutuluyor",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Yalnızca geçmiş muhasebe düzeltmesi"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Yalnızca geçmiş muhasebe düzeltmesi",
+  "recoverySetup.title": "Kurulum",
+  "recoverySetup.intro": "Hatırlatma göndermek için WhatsApp onayını ayarlayın ve ödeme kurtarmayı etkinleştirin.",
+  "recoverySetup.drawer": "Müşteriler desteklenen bir sepet çekmecesi kullanıyorsa uygulama yerleştirmelerinde sepet çekmecesi onayını etkinleştirip kaydedin.",
+  "recoverySetup.enable": "Ödeme kurtarmayı etkinleştirin ve planınızdaki görüşme özelliklerine bakın. Mağaza bilgisini kullanmak için özelliği etkinleştirin ve mağaza ile asistan bağlamına kaynak ekleyin.",
+  "recoverySetup.fixedDiscount": "Kullanılabilir Shopify indirimlerinden bir veya daha fazlasını seçin. İndirimleri Shopify → İndirimler bölümünde oluşturup yönetin.",
+  "recoverySetup.messages": "Kurtarma mesajları",
+  "recoverySetup.activation": "Kurtarmayı etkinleştirme",
+  "recoverySetup.testTitle": "Kurulumunuzu test edin",
+  "recoverySetup.test": "Kontrol ettiğiniz bir WhatsApp numarasıyla ödeme işlemi başlatın, onay kutusunu işaretleyin ve ödemeden önce çıkın. Ayarlanan bekleme süresinden sonra hatırlatmayı kontrol edin.",
+  "recoverySetup.discountTest": "İndirim kodlarını ve otomatik indirimleri, koşulları karşılayan bir sepetle ödeme sırasında test edin.",
+  "recoverySetup.replyTest": "Yapay zekâ görüşmeleri açıksa görüşmeyi test etmek için hatırlatmayı yanıtlayın."
 }

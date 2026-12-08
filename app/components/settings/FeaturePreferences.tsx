@@ -45,9 +45,15 @@ function localizedFeatureCopy(
 export default function FeaturePreferences({
   snapshot,
   t,
+  sectionId = "conversation-features",
+  headingKey = "merchantFeatures.title",
+  showDescription = true,
 }: {
   snapshot: Snapshot & { denied?: boolean };
   t: (key: string) => string;
+  sectionId?: string;
+  headingKey?: string;
+  showDescription?: boolean;
 }) {
   const [values, setValues] = useState(
     Object.fromEntries(snapshot.features.map((f) => [f.id, f.enabled])),
@@ -55,13 +61,13 @@ export default function FeaturePreferences({
 
   return (
     <section
-      id="conversation-features"
+      id={sectionId}
       className="moda-recovery-panel moda-recovery-feature-panel"
-      aria-labelledby="merchant-features-title"
+      aria-labelledby={`${sectionId}-title`}
     >
       <div className="moda-recovery-section-heading">
-        <h2 id="merchant-features-title">{t("merchantFeatures.title")}</h2>
-        <p>{t("merchantFeatures.description")}</p>
+        <h2 id={`${sectionId}-title`}>{t(headingKey)}</h2>
+        {showDescription ? <p>{t("merchantFeatures.description")}</p> : null}
       </div>
       {!snapshot.features.length ? (
         <p role={snapshot.denied ? "alert" : "status"}>

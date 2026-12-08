@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "크레딧 차감 기록됨",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "사용 가능한 크레딧으로 복원됨",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "환불을 위해 크레딧 보류 중",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "과거 회계 기록 정정만 수행됨"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "과거 회계 기록 정정만 수행됨",
+  "recoverySetup.title": "설정",
+  "recoverySetup.intro": "WhatsApp 동의를 설정하고 결제 복구를 활성화하여 알림을 보냅니다.",
+  "recoverySetup.drawer": "지원되는 장바구니 서랍을 사용하는 경우 앱 임베드에서 장바구니 서랍 동의를 켜고 저장하세요.",
+  "recoverySetup.enable": "결제 복구를 켜고 요금제에서 제공되는 대화 기능을 확인하세요. 판매자 지식을 사용하려면 기능을 켜고 스토어 및 어시스턴트 정보에 자료를 추가하세요.",
+  "recoverySetup.fixedDiscount": "사용 가능한 Shopify 할인 중 하나 이상을 선택하세요. 할인은 Shopify → 할인에서 만들고 관리합니다.",
+  "recoverySetup.messages": "복구 메시지",
+  "recoverySetup.activation": "복구 활성화",
+  "recoverySetup.testTitle": "설정 테스트",
+  "recoverySetup.test": "직접 관리하는 WhatsApp 번호로 결제를 시작하고 동의란을 선택한 뒤 결제 전에 나가세요. 설정한 대기 시간이 지나면 알림을 확인하세요.",
+  "recoverySetup.discountTest": "할인 조건을 충족하는 장바구니로 결제 단계에서 할인 코드와 자동 할인을 테스트하세요.",
+  "recoverySetup.replyTest": "AI 대화가 켜져 있다면 알림에 답장해 대화를 테스트하세요."
 }

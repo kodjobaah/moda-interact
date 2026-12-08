@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Kreditavdrag registrerat",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Kredit återställd och tillgänglig",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Kredit reserverad för återbetalning",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Endast historisk bokföringskorrigering"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Endast historisk bokföringskorrigering",
+  "recoverySetup.title": "Konfiguration",
+  "recoverySetup.intro": "Konfigurera WhatsApp-samtycke och aktivera återställning av kassan för att skicka påminnelser.",
+  "recoverySetup.drawer": "Om kunder använder en kundvagnslåda som stöds, aktivera samtycke för lådan under appinbäddningar och spara.",
+  "recoverySetup.enable": "Aktivera återställning av kassan och granska samtalsfunktionerna i din plan. Om du vill använda butikskunskap aktiverar du funktionen och lägger till källor under butikens och assistentens kontext.",
+  "recoverySetup.fixedDiscount": "Välj en eller flera tillgängliga Shopify-rabatter. Skapa och hantera dem i Shopify → Rabatter.",
+  "recoverySetup.messages": "Återställningsmeddelanden",
+  "recoverySetup.activation": "Aktivera återställning",
+  "recoverySetup.testTitle": "Testa konfigurationen",
+  "recoverySetup.test": "Starta en kassa med ett WhatsApp-nummer du kontrollerar, markera samtycke och lämna före betalning. Kontrollera att påminnelsen kommer efter den inställda väntetiden.",
+  "recoverySetup.discountTest": "Testa rabattkoder och automatiska rabatter i kassan med en kundvagn som uppfyller villkoren.",
+  "recoverySetup.replyTest": "Om AI-samtal är aktiverade kan du svara på påminnelsen för att testa samtalet."
 }

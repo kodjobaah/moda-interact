@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "已記錄額度扣減",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "額度已恢復且可使用",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "額度已保留用於退款",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "僅歷史帳務更正"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "僅歷史帳務更正",
+  "recoverySetup.title": "設定",
+  "recoverySetup.intro": "設定 WhatsApp 同意選項並啟用結帳復原，以便傳送提醒。",
+  "recoverySetup.drawer": "如果顧客使用支援的購物車抽屜，請在應用程式嵌入中啟用購物車抽屜同意選項並儲存。",
+  "recoverySetup.enable": "啟用結帳復原並查看方案提供的對話功能。若要使用商家知識，請啟用功能，並在商店與助理背景資訊中新增來源。",
+  "recoverySetup.fixedDiscount": "選擇一個或多個可用的 Shopify 折扣。在 Shopify → 折扣中建立及管理折扣。",
+  "recoverySetup.messages": "復原訊息",
+  "recoverySetup.activation": "啟用結帳復原",
+  "recoverySetup.testTitle": "測試設定",
+  "recoverySetup.test": "使用您可控制的 WhatsApp 號碼開始結帳，勾選同意欄位，並在付款前離開。達到設定的等待時間後，確認是否收到提醒。",
+  "recoverySetup.discountTest": "使用符合條件的購物車，在結帳時測試折扣碼和自動折扣。",
+  "recoverySetup.replyTest": "如果已啟用 AI 對話，請回覆提醒以測試對話。"
 }

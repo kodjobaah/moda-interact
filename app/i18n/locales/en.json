@@ -815,5 +815,16 @@
   "recoveryDelivery.credit.DEBIT_RECORDED": "Credit deduction recorded",
   "recoveryDelivery.credit.RESTORED_SPENDABLE": "Credit restored to spendable capacity",
   "recoveryDelivery.credit.HELD_FOR_REFUND": "Credit held for refund",
-  "recoveryDelivery.credit.HISTORICAL_ONLY": "Historical accounting correction only"
+  "recoveryDelivery.credit.HISTORICAL_ONLY": "Historical accounting correction only",
+  "recoverySetup.title": "Setup",
+  "recoverySetup.intro": "Set up WhatsApp consent and enable Checkout Recovery to send reminders.",
+  "recoverySetup.drawer": "If shoppers use a supported cart drawer, enable Cart drawer consent in App embeds and save.",
+  "recoverySetup.enable": "Turn on Checkout Recovery. Review the conversation features available on your plan. To use Merchant Knowledge, enable it and add your sources under Store & assistant context.",
+  "recoverySetup.fixedDiscount": "Choose one or more discounts under Available Shopify discounts. Create and manage them in Shopify → Discounts.",
+  "recoverySetup.messages": "Recovery messages",
+  "recoverySetup.activation": "Recovery activation",
+  "recoverySetup.testTitle": "Test your setup",
+  "recoverySetup.test": "Start a checkout with a WhatsApp number you control, select the consent checkbox and leave before paying. Check for the reminder after the configured recovery delay.",
+  "recoverySetup.discountTest": "Test discount codes and automatic discounts at checkout using a basket that meets their conditions.",
+  "recoverySetup.replyTest": "If AI Conversations is enabled, reply to the reminder to test the conversation."
 }
