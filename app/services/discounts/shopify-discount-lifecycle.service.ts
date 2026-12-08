@@ -128,6 +128,7 @@ export function buildDiscountSyncJob(input: {
 
 export async function enqueueSubscriptionActivatedDiscountSyncBestEffort(
   shopId: string,
+  { initialOnly = false }: { initialOnly?: boolean } = {},
 ): Promise<void> {
   const requestedAt = new Date();
   try {
@@ -165,14 +166,52 @@ export async function enqueueSubscriptionActivatedDiscountSyncBestEffort(
         });
         if (!eligible) return null;
 
+        if (initialOnly) {
+          const catalogue =
+            await transaction.shopifyDiscountCatalogue.findUnique({
+              where: { shopId },
+              select: {
+                status: true,
+                syncGeneration: true,
+                syncRequestedAt: true,
+              },
+            });
+          if (catalogue) {
+            if (
+              catalogue.status !== "SYNC_REQUIRED" ||
+              catalogue.syncGeneration !== 0 ||
+              !catalogue.syncRequestedAt
+            ) {
+              return null;
+            }
+            // Reuse the job ID when a previous queue submission may have failed.
+            return {
+              shopDomain: authoritativeShop.domain,
+              requestedAt: catalogue.syncRequestedAt,
+            };
+          }
+          const created = await transaction.shopifyDiscountCatalogue.createMany(
+            {
+              data: {
+                shopId,
+                status: "SYNC_REQUIRED",
+                syncRequestedAt: requestedAt,
+              },
+              skipDuplicates: true,
+            },
+          );
+          if (created.count === 0) return null;
+          return { shopDomain: authoritativeShop.domain, requestedAt };
+        }
+
         await markDiscountCatalogueSyncRequired(
           transaction,
           shopId,
           requestedAt,
         );
         return {
-          shopId: authoritativeShop.id,
           shopDomain: authoritativeShop.domain,
+          requestedAt,
         };
       },
     );
@@ -183,7 +222,7 @@ export async function enqueueSubscriptionActivatedDiscountSyncBestEffort(
         shopId,
         shopDomain: syncRequest.shopDomain,
         reason: "SUBSCRIPTION_ACTIVATED",
-        requestedAt,
+        requestedAt: syncRequest.requestedAt,
       }),
     });
   } catch (error) {

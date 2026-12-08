@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
   queryRaw: vi.fn(),
   sessionFindFirst: vi.fn(),
   catalogueUpsert: vi.fn(),
+  catalogueFindUnique: vi.fn(),
+  catalogueCreateMany: vi.fn(),
   discountUpdateMany: vi.fn(),
 }));
 
@@ -31,16 +33,69 @@ beforeEach(() => {
       shop: { findUnique: mocks.shopFindUnique },
       $queryRaw: mocks.queryRaw,
       session: { findFirst: mocks.sessionFindFirst },
-      shopifyDiscountCatalogue: { upsert: mocks.catalogueUpsert },
+      shopifyDiscountCatalogue: {
+        upsert: mocks.catalogueUpsert,
+        findUnique: mocks.catalogueFindUnique,
+        createMany: mocks.catalogueCreateMany,
+      },
       shopifyDiscount: { updateMany: mocks.discountUpdateMany },
     }),
   );
   mocks.catalogueUpsert.mockResolvedValue({});
+  mocks.catalogueFindUnique.mockResolvedValue(null);
+  mocks.catalogueCreateMany.mockResolvedValue({ count: 1 });
   mocks.discountUpdateMany.mockResolvedValue({ count: 1 });
   mocks.publish.mockResolvedValue({ outcome: "enqueued" });
 });
 
 describe("Shopify discount lifecycle contract", () => {
+  it("creates an initial sync request and republishes the same job after a missed submission", async () => {
+    mocks.shopFindUnique.mockResolvedValue({
+      id: "shop-1",
+      domain: "shop.myshopify.com",
+      status: "ACTIVE",
+      onboardingCompleted: true,
+      subscription: { status: "ACTIVE" },
+    });
+    mocks.sessionFindFirst.mockResolvedValue({ scope: "read_discounts" });
+
+    await enqueueSubscriptionActivatedDiscountSyncBestEffort("shop-1", {
+      initialOnly: true,
+    });
+
+    expect(mocks.catalogueCreateMany).toHaveBeenCalledWith({
+      data: {
+        shopId: "shop-1",
+        status: "SYNC_REQUIRED",
+        syncRequestedAt: expect.any(Date),
+      },
+      skipDuplicates: true,
+    });
+    const firstJob = mocks.publish.mock.calls[0]![0];
+    mocks.catalogueFindUnique.mockResolvedValue({
+      status: "SYNC_REQUIRED",
+      syncGeneration: 0,
+      syncRequestedAt: new Date(firstJob.event.requestedAt),
+    });
+
+    await enqueueSubscriptionActivatedDiscountSyncBestEffort("shop-1", {
+      initialOnly: true,
+    });
+
+    expect(mocks.catalogueCreateMany).toHaveBeenCalledTimes(1);
+    expect(mocks.publish).toHaveBeenNthCalledWith(2, firstJob);
+
+    mocks.catalogueFindUnique.mockResolvedValue({
+      status: "CURRENT",
+      syncGeneration: 1,
+    });
+    await enqueueSubscriptionActivatedDiscountSyncBestEffort("shop-1", {
+      initialOnly: true,
+    });
+    expect(mocks.publish).toHaveBeenCalledTimes(2);
+    expect(mocks.catalogueUpsert).not.toHaveBeenCalled();
+  });
+
   it("uses only the durable offline session for activation eligibility", async () => {
     mocks.shopFindUnique.mockResolvedValue({
       id: "shop-1",

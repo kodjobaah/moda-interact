@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   updateShopOnboarding: vi.fn(),
   updateSettingsOnboarding: vi.fn(),
   provisionTemplates: vi.fn(),
+  syncDiscounts: vi.fn(),
 }));
 
 vi.mock("../../../app/shopify.server", () => ({
@@ -37,6 +38,12 @@ vi.mock("../../../app/services/billing/billing.service", () => ({
     syncSubscription: mocks.syncSubscription,
   },
 }));
+vi.mock(
+  "../../../app/services/discounts/shopify-discount-lifecycle.service",
+  () => ({
+    enqueueSubscriptionActivatedDiscountSyncBestEffort: mocks.syncDiscounts,
+  }),
+);
 vi.mock("../../../app/db.server", () => ({
   default: { $transaction: mocks.transaction },
 }));
@@ -130,6 +137,26 @@ describe("onboarding resume action", () => {
       where: { shopId: "shop-1" },
       data: { onboardingCompleted: true },
     });
+    expect(mocks.syncDiscounts).toHaveBeenCalledWith("shop-1", {
+      initialOnly: true,
+    });
+    expect(
+      mocks.updateSettingsOnboarding.mock.invocationCallOrder[0],
+    ).toBeLessThan(mocks.syncDiscounts.mock.invocationCallOrder[0]);
+  });
+
+  it("checks for a missing initial catalogue when onboarding is already complete", async () => {
+    mocks.getMerchantRequestContext.mockResolvedValue({
+      shop: { id: "shop-1", status: "ACTIVE", onboardingCompleted: true },
+    });
+
+    const response = await action({ request: request() } as never);
+
+    expect(response.status).toBe(200);
+    expect(mocks.syncSubscription).not.toHaveBeenCalled();
+    expect(mocks.syncDiscounts).toHaveBeenCalledWith("shop-1", {
+      initialOnly: true,
+    });
   });
 
   it("does not complete onboarding when the provider subscription cannot be mapped to an active local plan", async () => {
@@ -146,6 +173,7 @@ describe("onboarding resume action", () => {
       error: "BILLING_RECONCILIATION_REQUIRED",
     });
     expect(mocks.transaction).not.toHaveBeenCalled();
+    expect(mocks.syncDiscounts).not.toHaveBeenCalled();
   });
 
   it("does not call Shopify when there is no durable subscription evidence to resume", async () => {
