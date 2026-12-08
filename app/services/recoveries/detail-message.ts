@@ -6,6 +6,7 @@ import {
   MessageTranscriptionStatus,
   MerchantConversationSendState,
 } from "@prisma/client";
+import type { ConversationDeliveryPreview } from "./conversation-delivery-preview.server";
 import type { ConversationTemplatePreview } from "./conversation-template-preview.server";
 
 export type RecoveryMessageRow = {
@@ -22,6 +23,8 @@ export type RecoveryMessageRow = {
   commandOnly?: boolean;
   commandKind?: string | null;
   templateName?: string | null;
+  deliveryParts?: unknown;
+  sentPresentation?: unknown;
   sentAt: Date | null;
   deliveredAt: Date | null;
   readAt: Date | null;
@@ -39,6 +42,8 @@ function known<T extends string>(
 export function recoveryMessageDto(
   row: RecoveryMessageRow,
   template?: ConversationTemplatePreview | null,
+  parts?: ConversationDeliveryPreview[],
+  imageUrl?: string | null,
 ) {
   const direction = known(MessageDirection, row.direction);
   const sender = known(MessageSenderType, row.senderType);
@@ -69,6 +74,12 @@ export function recoveryMessageDto(
           : null,
       transcriptionStatus: transcription,
       ...(template ? { template } : {}),
+      ...(direction === MessageDirection.OUTBOUND && imageUrl
+        ? { imageUrl }
+        : {}),
+      ...(direction === MessageDirection.OUTBOUND && parts?.length
+        ? { parts }
+        : {}),
       ...(row.commandOnly && row.commandKind === "RECOVERY_FOLLOW_UP_TEMPLATE"
         ? { templateName: row.templateName }
         : {}),

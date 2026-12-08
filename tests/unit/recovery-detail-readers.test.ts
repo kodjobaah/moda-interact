@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { loadRecoveryDetailSeed } from "../helpers/recovery-detail-seed.mjs";
 import { execFileSync } from "node:child_process";
@@ -256,6 +257,166 @@ describe("message pagination", () => {
     expect(
       parseDetailNavigation(scope, { cursor: page?.nextCursor }).boundary,
     ).toEqual({ at: date.toISOString(), id: "m-0050" });
+  });
+  it("projects the original captions, images and receipts of an outbound reply in delivery order", async () => {
+    const hash = (value: string) =>
+      createHash("sha256").update(value).digest("hex");
+    const origin = "https://media.example.test";
+    const productId = "snowboard";
+    const variantId = null;
+    const contentSha256 = "a".repeat(64);
+    const objectKey = `conversation-products/v1/${hash(input.shopId)}/${hash(JSON.stringify({ productId, variantId }))}/${contentSha256}.jpg`;
+    const publicUrl = `${origin}/${objectKey}`;
+    const row = {
+      ...msg(1),
+      direction: "OUTBOUND",
+      senderType: "AGENT",
+      deliveryParts: [
+        {
+          ordinal: 0,
+          state: "DELIVERED",
+          payload: { kind: "TEXT", body: "Brand" },
+        },
+        {
+          ordinal: 1,
+          state: "FAILED",
+          payload: {
+            kind: "IMAGE",
+            body: "Hydrogen",
+            image: {
+              shopId: input.shopId,
+              productId,
+              variantId,
+              contentSha256,
+              objectKey,
+              publicUrl,
+            },
+          },
+        },
+        {
+          ordinal: 2,
+          state: "CANCELLED",
+          payload: {
+            kind: "BRAND_IMAGE",
+            body: "Unsent caption",
+            image: { origin: { shopId: "other-shop" }, publicUrl },
+          },
+        },
+      ],
+    };
+    const { db, query } = queued(
+      [owned],
+      [row],
+      [{ before: false, after: false }],
+    );
+    const page = await readRecoveryMessages(input, db);
+    expect(query.mock.calls[1][0].text).toContain('ORDER BY p."ordinal"');
+    expect(page?.items[0].content.parts).toMatchObject([
+      { ordinal: 0, state: "DELIVERED", body: "Brand", imageUrl: null },
+      { ordinal: 1, state: "FAILED", body: "Hydrogen", imageUrl: publicUrl },
+      {
+        ordinal: 2,
+        state: "CANCELLED",
+        body: "Unsent caption",
+        imageUrl: null,
+        hasImage: true,
+      },
+    ]);
+    expect(JSON.stringify(page)).not.toContain("objectKey");
+    expect(JSON.stringify(page)).not.toContain("other-shop");
+
+    const singleImage = {
+      ...row,
+      content: "Hydrogen",
+      deliveryParts: null,
+      sentPresentation: {
+        kind: "RECOVERY_AGENT_REPLY",
+        presentation: row.deliveryParts[1].payload,
+      },
+    };
+    const singlePage = await readRecoveryMessages(
+      input,
+      queued([owned], [singleImage], [{ before: false, after: false }]).db,
+    );
+    expect(singlePage?.items[0].content).toMatchObject({
+      imageUrl: publicUrl,
+      text: "Hydrogen",
+    });
+  });
+  it("shows the historical logo and composite while keeping their receipts separate", async () => {
+    const body = "Hydrogen details";
+    const origin = "https://media.example.test";
+    const contentSha256 = "a".repeat(64);
+    const tenantSha256 = createHash("sha256")
+      .update(input.shopId)
+      .digest("hex");
+    const shopDomain = "example.myshopify.com";
+    const logoKey = `shop-brands/${shopDomain}/logo/sha256-${contentSha256}.jpg`;
+    const renderIdentitySha256 = "b".repeat(64);
+    const compositeKey = `conversation-composites/v2/${tenantSha256}/${renderIdentitySha256}/${contentSha256}.jpg`;
+    const row = {
+      ...msg(1),
+      direction: "OUTBOUND",
+      senderType: "AGENT",
+      content: body,
+      deliveryParts: [
+        {
+          ordinal: 0,
+          state: "DELIVERED",
+          deliveredAt: date.toISOString(),
+          payload: {
+            kind: "BRAND_IMAGE",
+            body,
+            image: {
+              origin: {
+                kind: "SHOP_BRAND",
+                shopId: input.shopId,
+                shopDomain,
+                role: "LOGO",
+              },
+              contentType: "image/jpeg",
+              contentSha256,
+              objectKey: logoKey,
+              publicOrigin: origin,
+              publicUrl: `${origin}/${logoKey}`,
+            },
+          },
+        },
+        {
+          ordinal: 1,
+          state: "UNKNOWN",
+          payload: {
+            kind: "COMPOSITE_IMAGE",
+            body,
+            image: {
+              provenance: { shopId: input.shopId },
+              renderIdentitySha256,
+              tenantSha256,
+              contentSha256,
+              objectKey: compositeKey,
+              publicOrigin: origin,
+              publicUrl: `${origin}/${compositeKey}`,
+            },
+          },
+        },
+      ],
+    };
+    const page = await readRecoveryMessages(
+      input,
+      queued([owned], [row], [{ before: false, after: false }]).db,
+    );
+    expect(page?.items[0].content.parts).toMatchObject([
+      {
+        state: "DELIVERED",
+        deliveredAt: date.toISOString(),
+        imageUrl: `${origin}/${logoKey}`,
+      },
+      {
+        state: "UNKNOWN",
+        deliveredAt: null,
+        imageUrl: `${origin}/${compositeKey}`,
+      },
+    ]);
   });
   it("first/next/previous/latest traverse >100 tied messages without duplicates", async () => {
     const all = Array.from({ length: 125 }, (_, i) => msg(i + 1));

@@ -9,6 +9,10 @@ import {
   validDetailId,
   type DetailBoundary,
 } from "./detail-cursor.server";
+import {
+  projectConversationDeliveryParts,
+  projectConversationImage,
+} from "./conversation-delivery-preview.server";
 import { recoveryMessageDto, type RecoveryMessageRow } from "./detail-message";
 import { readConversationTemplatePreviews } from "./conversation-template-preview.server";
 import { projectRecoveryBasket } from "./recovery-basket";
@@ -325,7 +329,16 @@ export function recoveryMessagePageSql(
           THEN (SELECT cmd."state"::text FROM "whatsapp"."MerchantConversationSendCommand" cmd
             WHERE cmd."outboundMessageId"=m."id" AND cmd."conversationId"=m."conversationId")
           ELSE NULL END AS "humanCommandState",
-        FALSE AS "commandOnly", NULL::text AS "commandKind", NULL::text AS "templateName"
+        FALSE AS "commandOnly", NULL::text AS "commandKind", NULL::text AS "templateName",
+        CASE WHEN m."direction"='OUTBOUND' THEN (
+          SELECT jsonb_agg(jsonb_build_object(
+            'ordinal', p."ordinal", 'state', p."state", 'payload', p."payload",
+            'sentAt', p."acknowledgedAt", 'deliveredAt', p."deliveredAt", 'readAt', p."readAt"
+          ) ORDER BY p."ordinal")
+          FROM "whatsapp"."ConversationDeliveryPart" p WHERE p."messageId"=m."id"
+        ) END AS "deliveryParts",
+        CASE WHEN m."direction"='OUTBOUND' AND m."providerMessageId" IS NOT NULL
+          THEN m."outboundPresentation" END AS "sentPresentation"
       FROM "whatsapp"."ConversationMessage" m
       WHERE m."conversationId"=${conversationId}
       ${key ? Prisma.sql`AND (m."createdAt", m."id") ${comparison} (${new Date(key.at)}::timestamp, ${key.id})` : Prisma.empty}
@@ -337,7 +350,7 @@ export function recoveryMessagePageSql(
         cmd."textBody" AS "content", NULL::text AS "dispatchProviderAccountId", 'NOT_REQUIRED'::text AS "transcriptionStatus",
         NULL::timestamp AS "sentAt", NULL::timestamp AS "deliveredAt", NULL::timestamp AS "readAt",
         NULL::text AS "moderationDecision", cmd."state"::text AS "humanCommandState",
-        TRUE AS "commandOnly", cmd."kind"::text AS "commandKind", cmd."templateName"
+        TRUE AS "commandOnly", cmd."kind"::text AS "commandKind", cmd."templateName", NULL::jsonb AS "deliveryParts", NULL::jsonb AS "sentPresentation"
       FROM "whatsapp"."MerchantConversationSendCommand" cmd
       WHERE cmd."shopId"=${shopId} AND cmd."conversationId"=${conversationId} AND cmd."outboundMessageId" IS NULL
       ${key ? Prisma.sql`AND (cmd."createdAt", cmd."id") ${comparison} (${new Date(key.at)}::timestamptz, ${key.id})` : Prisma.empty}
@@ -415,6 +428,12 @@ async function messagesForOwner(
       return recoveryMessageDto(
         text === undefined ? row : { ...row, content: text },
         preview,
+        projectConversationDeliveryParts(row.deliveryParts, input.shopId),
+        projectConversationImage(
+          row.sentPresentation,
+          row.content,
+          input.shopId,
+        ),
       );
     }),
     previousCursor: edges.before

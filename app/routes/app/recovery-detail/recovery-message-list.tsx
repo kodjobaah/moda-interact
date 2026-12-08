@@ -43,6 +43,22 @@ const receiptKeys: Record<string, string> = {
   READ: "recoveryDetail.read",
   FAILED: "chart.statusFailed",
 };
+const partStatusKeys = {
+  PREPARED: "recoveryDetail.sendStatus.PENDING",
+  ADMITTED: "recoveryDetail.sendStatus.DISPATCH_ADMITTED",
+  ACKNOWLEDGED: "recoveryDetail.sendStatus.SENT",
+  DELIVERED: "recoveryDetail.sendStatus.DELIVERED",
+  READ: "recoveryDetail.sendStatus.READ",
+  FAILED: "recoveryDetail.sendStatus.FAILED",
+  UNKNOWN: "recoveryDetail.sendStatus.UNKNOWN",
+  CANCELLED: "recoveryDetail.sendStatus.CANCELLED",
+};
+const receiptTimes = [
+  ["sentAt", "chart.statusSent"],
+  ["deliveredAt", "chart.statusDelivered"],
+  ["readAt", "recoveryDetail.read"],
+] as const;
+
 const transcriptionKeys: Record<string, string> = {
   PENDING: "recoveryDetail.transcribing",
   REJECTED: "recoveryDetail.rejected",
@@ -89,7 +105,39 @@ export function RecoveryMessageList({
                 </strong>
                 {stamp(message.createdAt)}
               </div>
-              {message.content.template ? (
+              {message.content.parts?.length ? (
+                <div className="recovery-detail__sent-template">
+                  {message.content.parts.map((part) => (
+                    <div
+                      className="recovery-detail__sent-template"
+                      key={part.ordinal}
+                    >
+                      {part.imageUrl ? (
+                        <img
+                          src={part.imageUrl}
+                          alt=""
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : part.hasImage ? (
+                        <p>{t("common.unavailable")}</p>
+                      ) : null}
+                      {part.body && <MessageText text={part.body} />}
+                      <div className="recovery-detail__receipt">
+                        <span>{t(partStatusKeys[part.state])}</span>
+                        {receiptTimes.map(([key, label]) => {
+                          const time = part[key];
+                          return time ? (
+                            <span key={key}>
+                              {t(label)}: {stamp(time)}
+                            </span>
+                          ) : null;
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : message.content.template ? (
                 <div className="recovery-detail__sent-template">
                   {message.content.template.imageUrl && (
                     <img
@@ -131,9 +179,19 @@ export function RecoveryMessageList({
                   )}
                 </div>
               ) : message.content.type === "TEXT" ? (
-                <MessageText
-                  text={message.content.text ?? t("common.unavailable")}
-                />
+                <div className="recovery-detail__sent-template">
+                  {message.content.imageUrl && (
+                    <img
+                      src={message.content.imageUrl}
+                      alt=""
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
+                  <MessageText
+                    text={message.content.text ?? t("common.unavailable")}
+                  />
+                </div>
               ) : message.content.type === "AUDIO" ? (
                 <>
                   <strong>{t("recoveryDetail.voice")}</strong>
@@ -179,7 +237,7 @@ export function RecoveryMessageList({
                   {t("recoveryDetail.customerFlagged")}
                 </p>
               ) : null}
-              {message.delivery ? (
+              {message.delivery && !message.content.parts?.length ? (
                 <div className="recovery-detail__receipt">
                   <span>
                     {t(
@@ -191,21 +249,14 @@ export function RecoveryMessageList({
                             "common.unavailable"),
                     )}
                   </span>
-                  {(["sentAt", "deliveredAt", "readAt"] as const).map(
-                    (key, n) =>
-                      message.delivery?.[key] ? (
-                        <span key={key}>
-                          {t(
-                            [
-                              "chart.statusSent",
-                              "chart.statusDelivered",
-                              "recoveryDetail.read",
-                            ][n],
-                          )}
-                          : {stamp(message.delivery[key])}
-                        </span>
-                      ) : null,
-                  )}
+                  {receiptTimes.map(([key, label]) => {
+                    const time = message.delivery?.[key];
+                    return time ? (
+                      <span key={key}>
+                        {t(label)}: {stamp(time)}
+                      </span>
+                    ) : null;
+                  })}
                 </div>
               ) : null}
             </li>
