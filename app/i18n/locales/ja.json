@@ -503,6 +503,8 @@
   "recoveryDetail.related": "関連するリカバリー",
   "recoveryDetail.noRelated": "関連するリカバリーはありません。",
   "recoveryDetail.noConversation": "会話は記録されていません。",
+  "recoveryDetail.olderMessages": "以前のメッセージ",
+  "recoveryDetail.newerMessages": "新しいメッセージ",
   "recoveryDetail.latest": "最新のメッセージへ",
   "recoveryDetail.first": "最初のページ",
   "recoveryDetail.readOnly": "閲覧専用の会話履歴です。",

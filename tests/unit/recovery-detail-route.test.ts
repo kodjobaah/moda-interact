@@ -220,6 +220,15 @@ it("keeps valid list context, discards arbitrary return URLs and resets forged c
   expect(reset.data.filters.cursor).toBeNull();
   expect(reset.data.filters.q).toBe("");
 });
+it("starts the interactive recovery on its latest message window", async () => {
+  await loadRecoveryDetail(args());
+  expect(mocks.messages).toHaveBeenCalledExactlyOnceWith({
+    shopId: "owned-shop",
+    recoveryId: "owned-recovery",
+    window: "latest",
+  });
+});
+
 it("renders all recovery pages in one export while preserving the delivery preview", async () => {
   const timestamp = detail.milestones.detectedAt;
   const latest = Array.from({ length: 50 }, (_, index) => ({

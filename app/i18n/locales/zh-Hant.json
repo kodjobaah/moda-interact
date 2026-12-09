@@ -503,6 +503,8 @@
   "recoveryDetail.related": "相關挽回",
   "recoveryDetail.noRelated": "沒有相關挽回。",
   "recoveryDetail.noConversation": "沒有已記錄的對話。",
+  "recoveryDetail.olderMessages": "較早的訊息",
+  "recoveryDetail.newerMessages": "較新的訊息",
   "recoveryDetail.latest": "跳至最新訊息",
   "recoveryDetail.first": "第一頁",
   "recoveryDetail.readOnly": "唯讀對話歷程。",

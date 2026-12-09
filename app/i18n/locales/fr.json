@@ -503,6 +503,8 @@
   "recoveryDetail.related": "Récupérations associées",
   "recoveryDetail.noRelated": "Aucune récupération associée.",
   "recoveryDetail.noConversation": "Aucune conversation enregistrée.",
+  "recoveryDetail.olderMessages": "Messages plus anciens",
+  "recoveryDetail.newerMessages": "Messages plus récents",
   "recoveryDetail.latest": "Voir les derniers messages",
   "recoveryDetail.first": "Première page",
   "recoveryDetail.readOnly": "Historique de conversation en lecture seule.",

@@ -503,6 +503,8 @@
   "recoveryDetail.related": "การกู้คืนที่เกี่ยวข้อง",
   "recoveryDetail.noRelated": "ไม่มีการกู้คืนที่เกี่ยวข้อง",
   "recoveryDetail.noConversation": "ไม่มีการสนทนาที่บันทึกไว้",
+  "recoveryDetail.olderMessages": "ข้อความก่อนหน้า",
+  "recoveryDetail.newerMessages": "ข้อความที่ใหม่กว่า",
   "recoveryDetail.latest": "ไปยังข้อความล่าสุด",
   "recoveryDetail.first": "หน้าแรก",
   "recoveryDetail.readOnly": "ประวัติการสนทนาแบบอ่านอย่างเดียว",

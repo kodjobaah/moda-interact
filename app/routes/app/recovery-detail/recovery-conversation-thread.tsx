@@ -39,10 +39,8 @@ export function RecoveryConversationThread({
   stamp: Stamp;
   onRefresh: () => void;
 }) {
-  const messages = useRecoverySection<Messages>(
-    data.messages,
-    sectionUrl(detail.id, "messages", data.embed),
-  );
+  const latestUrl = sectionUrl(detail.id, "messages", data.embed, null, true);
+  const messages = useRecoverySection<Messages>(data.messages, latestUrl);
   const page = messages.result.page;
   const translationAction = `/app/recoveries/${encodeURIComponent(detail.id)}/translation`;
   useEffect(() => {
@@ -64,9 +62,8 @@ export function RecoveryConversationThread({
     <RecoverySectionError
       state={messages.result.state}
       onRetry={() => messages.load()}
-      onReset={() =>
-        messages.load(sectionUrl(detail.id, "messages", data.embed))
-      }
+      onReset={() => messages.load(latestUrl)}
+      resetLabel={t("recoveryDetail.latest")}
       t={t}
     />
   ) : !page?.items.length ? (
@@ -126,41 +123,43 @@ export function RecoveryConversationThread({
           merchantLocale={data.merchantUi.locale}
           translationAction={translationAction}
           onRefresh={onRefresh}
-          onMessagesRefresh={() =>
-            messages.load(
-              sectionUrl(detail.id, "messages", data.embed, null, true),
-              false,
-            )
-          }
+          onMessagesRefresh={() => messages.load(latestUrl, false)}
         >
+          {(page?.previousCursor || page?.nextCursor) && (
+            <RecoverySectionPaging
+              t={t}
+              label={t("chart.conversation")}
+              busy={messages.busy}
+              olderLabel={t("recoveryDetail.olderMessages")}
+              newerLabel={t("recoveryDetail.newerMessages")}
+              previousCursor={page?.previousCursor}
+              nextCursor={page?.nextCursor}
+              onPrevious={() =>
+                messages.load(
+                  sectionUrl(
+                    detail.id,
+                    "messages",
+                    data.embed,
+                    page?.previousCursor,
+                  ),
+                )
+              }
+              onNext={() =>
+                messages.load(
+                  sectionUrl(
+                    detail.id,
+                    "messages",
+                    data.embed,
+                    page?.nextCursor,
+                  ),
+                )
+              }
+              onLatest={
+                page?.nextCursor ? () => messages.load(latestUrl) : undefined
+              }
+            />
+          )}
           {transcript}
-          <RecoverySectionPaging
-            t={t}
-            label={t("chart.conversation")}
-            busy={messages.busy}
-            previousCursor={page?.previousCursor}
-            nextCursor={page?.nextCursor}
-            onPrevious={() =>
-              messages.load(
-                sectionUrl(
-                  detail.id,
-                  "messages",
-                  data.embed,
-                  page?.previousCursor,
-                ),
-              )
-            }
-            onNext={() =>
-              messages.load(
-                sectionUrl(detail.id, "messages", data.embed, page?.nextCursor),
-              )
-            }
-            onLatest={() =>
-              messages.load(
-                sectionUrl(detail.id, "messages", data.embed, null, true),
-              )
-            }
-          />
         </HumanConversationPanel>
       )}
     </section>

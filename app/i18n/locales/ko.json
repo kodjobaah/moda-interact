@@ -503,6 +503,8 @@
   "recoveryDetail.related": "관련 복구",
   "recoveryDetail.noRelated": "관련 복구가 없습니다.",
   "recoveryDetail.noConversation": "기록된 대화가 없습니다.",
+  "recoveryDetail.olderMessages": "이전 메시지",
+  "recoveryDetail.newerMessages": "더 최근 메시지",
   "recoveryDetail.latest": "최신 메시지로 이동",
   "recoveryDetail.first": "첫 페이지",
   "recoveryDetail.readOnly": "읽기 전용 대화 기록입니다.",

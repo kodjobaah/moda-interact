@@ -503,6 +503,8 @@
   "recoveryDetail.related": "Gerelateerde herstelacties",
   "recoveryDetail.noRelated": "Geen gerelateerde herstelacties.",
   "recoveryDetail.noConversation": "Geen gesprek vastgelegd.",
+  "recoveryDetail.olderMessages": "Oudere berichten",
+  "recoveryDetail.newerMessages": "Nieuwere berichten",
   "recoveryDetail.latest": "Naar nieuwste berichten",
   "recoveryDetail.first": "Eerste pagina",
   "recoveryDetail.readOnly": "Gespreksgeschiedenis is alleen-lezen.",

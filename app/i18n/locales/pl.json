@@ -503,6 +503,8 @@
   "recoveryDetail.related": "Powiązane odzyskiwania",
   "recoveryDetail.noRelated": "Brak powiązanych odzyskiwań.",
   "recoveryDetail.noConversation": "Brak zapisanej rozmowy.",
+  "recoveryDetail.olderMessages": "Starsze wiadomości",
+  "recoveryDetail.newerMessages": "Nowsze wiadomości",
   "recoveryDetail.latest": "Przejdź do najnowszych",
   "recoveryDetail.first": "Pierwsza strona",
   "recoveryDetail.readOnly": "Historia rozmowy tylko do odczytu.",

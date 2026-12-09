@@ -124,7 +124,7 @@ export async function loadRecoveryDetail({
               "previousCursor",
               request.signal,
             )
-          : recoveryReader.readMessages(),
+          : recoveryReader.readMessages({ window: "latest" }),
       shopId,
       "messages",
       identity.recoveryId,

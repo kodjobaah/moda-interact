@@ -259,7 +259,6 @@ export function HumanConversationPanel({
         t={t}
       />
       <RecoveryActionFeedback action="send" code={send.data?.error} t={t} />
-      <div className="recovery-detail__human-transcript">{children}</div>
       <MerchantReplyComposer
         conversation={conversation}
         merchantLocale={merchantLocale}
@@ -293,6 +292,7 @@ export function HumanConversationPanel({
         }}
         t={t}
       />
+      <div className="recovery-detail__human-transcript">{children}</div>
     </div>
   );
 }

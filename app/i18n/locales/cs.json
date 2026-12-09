@@ -503,6 +503,8 @@
   "recoveryDetail.related": "Související obnovení",
   "recoveryDetail.noRelated": "Žádná související obnovení.",
   "recoveryDetail.noConversation": "Žádná zaznamenaná konverzace.",
+  "recoveryDetail.olderMessages": "Starší zprávy",
+  "recoveryDetail.newerMessages": "Novější zprávy",
   "recoveryDetail.latest": "Přejít na nejnovější",
   "recoveryDetail.first": "První stránka",
   "recoveryDetail.readOnly": "Historie konverzace pouze pro čtení.",

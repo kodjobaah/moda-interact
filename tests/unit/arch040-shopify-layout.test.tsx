@@ -72,6 +72,7 @@ const base: Detail = {
 function view(
   patch: Partial<Detail> = {},
   templates = [{ id: "approved", name: "Recovery reminder", language: "en" }],
+  nextCursor: string | null = null,
 ) {
   const detail = { ...base, ...patch } as Detail;
   const data: DetailData = {
@@ -110,8 +111,8 @@ function view(
             delivery: null,
           },
         ],
-        previousCursor: null,
-        nextCursor: null,
+        previousCursor: "older",
+        nextCursor,
       },
     },
     related: {
@@ -158,22 +159,30 @@ describe("ARCH-040 Shopify canonical Recovery Detail wireframes", () => {
     expect(html).toContain("One follow-up may be available when permitted");
   });
 
-  it("puts a HUMAN open-window reply composer after transcript and pagination", () => {
+  it("puts the open-window reply composer before the message history", () => {
     const html = view({
       conversation: { ...base.conversation!, controlMode: "HUMAN" },
     });
     expect(html).toContain("Resume AI");
     const message = html.indexOf(recordedMessage);
-    const paging = html.indexOf("Jump to latest");
+    const paging = html.indexOf("Older messages");
     const composer = html.indexOf('id="human-reply"');
     expect(message).toBeGreaterThan(0);
     expect(paging).toBeGreaterThan(0);
-    expect(composer).toBeGreaterThan(paging);
-    expect(composer).toBeGreaterThan(message);
+    expect(composer).toBeGreaterThan(0);
+    expect(composer).toBeLessThan(paging);
+    expect(paging).toBeLessThan(message);
+    expect(html).not.toContain("Jump to latest");
     expect(html).toContain("Queue reply");
   });
 
-  it("puts the closed-window approved follow-up below transcript with an explicit conditional credit notice", () => {
+  it("offers a direct return to the latest messages while viewing older history", () => {
+    const html = view({}, undefined, "newer");
+    expect(html).toContain("Jump to latest");
+    expect(html).toContain("Newer messages");
+  });
+
+  it("puts the closed-window approved follow-up above the transcript with an explicit conditional credit notice", () => {
     const html = view({
       conversation: {
         ...base.conversation!,
@@ -181,7 +190,7 @@ describe("ARCH-040 Shopify canonical Recovery Detail wireframes", () => {
         windowExpiresAt: "2000-10-19T00:00:00.000Z",
       },
     });
-    expect(html.indexOf('id="recovery-follow-up-template"')).toBeGreaterThan(
+    expect(html.indexOf('id="recovery-follow-up-template"')).toBeLessThan(
       html.indexOf(recordedMessage),
     );
     expect(html).toContain("One remaining follow-up");

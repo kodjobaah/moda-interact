@@ -503,6 +503,8 @@
   "recoveryDetail.related": "Recuperações relacionadas",
   "recoveryDetail.noRelated": "Sem recuperações relacionadas.",
   "recoveryDetail.noConversation": "Nenhuma conversa registada.",
+  "recoveryDetail.olderMessages": "Mensagens anteriores",
+  "recoveryDetail.newerMessages": "Mensagens mais recentes",
   "recoveryDetail.latest": "Ir para as mais recentes",
   "recoveryDetail.first": "Primeira página",
   "recoveryDetail.readOnly": "Histórico de conversa só de leitura.",

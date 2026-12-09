@@ -503,6 +503,8 @@
   "recoveryDetail.related": "相关挽回",
   "recoveryDetail.noRelated": "没有相关挽回。",
   "recoveryDetail.noConversation": "没有已记录的对话。",
+  "recoveryDetail.olderMessages": "较早的消息",
+  "recoveryDetail.newerMessages": "较新的消息",
   "recoveryDetail.latest": "跳至最新消息",
   "recoveryDetail.first": "第一页",
   "recoveryDetail.readOnly": "只读对话历史。",

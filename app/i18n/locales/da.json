@@ -503,6 +503,8 @@
   "recoveryDetail.related": "Relaterede gendannelser",
   "recoveryDetail.noRelated": "Ingen relaterede gendannelser.",
   "recoveryDetail.noConversation": "Ingen samtale registreret.",
+  "recoveryDetail.olderMessages": "Ældre beskeder",
+  "recoveryDetail.newerMessages": "Nyere beskeder",
   "recoveryDetail.latest": "Gå til de nyeste",
   "recoveryDetail.first": "Første side",
   "recoveryDetail.readOnly": "Samtalehistorik med læseadgang.",

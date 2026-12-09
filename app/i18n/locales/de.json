@@ -503,6 +503,8 @@
   "recoveryDetail.related": "Zugehörige Wiederherstellungen",
   "recoveryDetail.noRelated": "Keine zugehörigen Wiederherstellungen.",
   "recoveryDetail.noConversation": "Keine Unterhaltung aufgezeichnet.",
+  "recoveryDetail.olderMessages": "Ältere Nachrichten",
+  "recoveryDetail.newerMessages": "Neuere Nachrichten",
   "recoveryDetail.latest": "Zu den neuesten Nachrichten",
   "recoveryDetail.first": "Erste Seite",
   "recoveryDetail.readOnly": "Unterhaltungsverlauf nur zum Lesen.",

@@ -503,6 +503,8 @@
   "recoveryDetail.related": "Relaterte gjenopprettinger",
   "recoveryDetail.noRelated": "Ingen relaterte gjenopprettinger.",
   "recoveryDetail.noConversation": "Ingen samtale registrert.",
+  "recoveryDetail.olderMessages": "Eldre meldinger",
+  "recoveryDetail.newerMessages": "Nyere meldinger",
   "recoveryDetail.latest": "Gå til de nyeste",
   "recoveryDetail.first": "Første side",
   "recoveryDetail.readOnly": "Samtalehistorikk med kun lesetilgang.",

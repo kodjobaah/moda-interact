@@ -4,11 +4,13 @@ export function RecoverySectionError({
   state,
   onRetry,
   onReset,
+  resetLabel,
   t,
 }: {
   state: string;
   onRetry: () => void;
   onReset: () => void;
+  resetLabel?: string;
   t: Translate;
 }) {
   return (
@@ -27,7 +29,7 @@ export function RecoverySectionError({
       </button>
       {state === "invalid" ? (
         <button type="button" onClick={onReset}>
-          {t("recoveryDetail.first")}
+          {resetLabel ?? t("recoveryDetail.first")}
         </button>
       ) : null}
     </div>
@@ -43,6 +45,8 @@ export function RecoverySectionPaging({
   onPrevious,
   onNext,
   onLatest,
+  olderLabel,
+  newerLabel,
 }: {
   t: Translate;
   label: string;
@@ -52,6 +56,8 @@ export function RecoverySectionPaging({
   onPrevious: () => void;
   onNext: () => void;
   onLatest?: () => void;
+  olderLabel?: string;
+  newerLabel?: string;
 }) {
   return (
     <nav className="recovery-detail__paging" aria-label={label}>
@@ -60,7 +66,7 @@ export function RecoverySectionPaging({
         disabled={busy || !previousCursor}
         onClick={onPrevious}
       >
-        {t("usage.previous")}
+        {olderLabel ?? t("usage.previous")}
       </button>
       {onLatest ? (
         <button type="button" disabled={busy} onClick={onLatest}>
@@ -68,7 +74,7 @@ export function RecoverySectionPaging({
         </button>
       ) : null}
       <button type="button" disabled={busy || !nextCursor} onClick={onNext}>
-        {t("usage.next")}
+        {newerLabel ?? t("usage.next")}
       </button>
     </nav>
   );

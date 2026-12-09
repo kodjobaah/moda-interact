@@ -503,6 +503,8 @@
   "recoveryDetail.related": "Relaterade återvinningar",
   "recoveryDetail.noRelated": "Inga relaterade återvinningar.",
   "recoveryDetail.noConversation": "Ingen konversation registrerad.",
+  "recoveryDetail.olderMessages": "Äldre meddelanden",
+  "recoveryDetail.newerMessages": "Nyare meddelanden",
   "recoveryDetail.latest": "Gå till de senaste",
   "recoveryDetail.first": "Första sidan",
   "recoveryDetail.readOnly": "Konversationshistorik med enbart läsåtkomst.",

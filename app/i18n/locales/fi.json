@@ -503,6 +503,8 @@
   "recoveryDetail.related": "Liittyvät palautukset",
   "recoveryDetail.noRelated": "Ei liittyviä palautuksia.",
   "recoveryDetail.noConversation": "Keskustelua ei ole tallennettu.",
+  "recoveryDetail.olderMessages": "Vanhemmat viestit",
+  "recoveryDetail.newerMessages": "Uudemmat viestit",
   "recoveryDetail.latest": "Siirry uusimpiin",
   "recoveryDetail.first": "Ensimmäinen sivu",
   "recoveryDetail.readOnly": "Keskusteluhistoria vain lukuun.",
