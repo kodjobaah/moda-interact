@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "Registreret",
   "recoveries.status.MESSAGE_SENT": "Besked sendt",
   "recoveries.status.ENGAGED": "Engageret",
+  "recoveryDetail.exportPdf": "Eksportér som PDF",
+  "recoveryDetail.savePdf": "Gem som PDF",
   "recoveryDetail.back": "Tilbage til gendannelser",
   "recoveryDetail.assistant": "Moda-assistent",
   "recoveryDetail.automation": "Automatisk besked",

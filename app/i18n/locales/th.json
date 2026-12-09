@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "ตรวจพบแล้ว",
   "recoveries.status.MESSAGE_SENT": "ส่งข้อความแล้ว",
   "recoveries.status.ENGAGED": "มีส่วนร่วมแล้ว",
+  "recoveryDetail.exportPdf": "ส่งออกเป็น PDF",
+  "recoveryDetail.savePdf": "บันทึกเป็น PDF",
   "recoveryDetail.back": "กลับไปยังรายการกู้คืน",
   "recoveryDetail.assistant": "ผู้ช่วย Moda",
   "recoveryDetail.automation": "ข้อความอัตโนมัติ",

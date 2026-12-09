@@ -69,12 +69,14 @@ export function RecoveryMessageList({
   items,
   merchantLocale,
   translationAction,
+  eagerImages = false,
   i18n,
   t,
   stamp,
 }: {
   merchantLocale?: string;
   translationAction?: string;
+  eagerImages?: boolean;
   items: Messages["items"];
   i18n: MerchantI18n;
   t: Translate;
@@ -116,7 +118,7 @@ export function RecoveryMessageList({
                         <img
                           src={part.imageUrl}
                           alt=""
-                          loading="lazy"
+                          loading={eagerImages ? "eager" : "lazy"}
                           referrerPolicy="no-referrer"
                         />
                       ) : part.hasImage ? (
@@ -143,7 +145,7 @@ export function RecoveryMessageList({
                     <img
                       src={message.content.template.imageUrl}
                       alt=""
-                      loading="lazy"
+                      loading={eagerImages ? "eager" : "lazy"}
                       referrerPolicy="no-referrer"
                     />
                   )}
@@ -184,7 +186,7 @@ export function RecoveryMessageList({
                     <img
                       src={message.content.imageUrl}
                       alt=""
-                      loading="lazy"
+                      loading={eagerImages ? "eager" : "lazy"}
                       referrerPolicy="no-referrer"
                     />
                   )}

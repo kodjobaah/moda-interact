@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "Gedetecteerd",
   "recoveries.status.MESSAGE_SENT": "Bericht verzonden",
   "recoveries.status.ENGAGED": "Betrokken",
+  "recoveryDetail.exportPdf": "Exporteren als PDF",
+  "recoveryDetail.savePdf": "Opslaan als PDF",
   "recoveryDetail.back": "Terug naar herstelacties",
   "recoveryDetail.assistant": "Moda-assistent",
   "recoveryDetail.automation": "Automatisch bericht",

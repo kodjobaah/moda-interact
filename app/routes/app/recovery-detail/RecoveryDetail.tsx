@@ -1,7 +1,8 @@
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { createMerchantI18n } from "../../../utils/merchant-i18n";
 import { recoveryListUrl } from "../recoveries/recovery-list-state";
-import type { DetailData } from "./state";
+import { recoveryDetailUrl, type DetailData } from "./state";
 import { RecoverySummaryHeader } from "./recovery-summary-header";
 import { RecoveryConversationThread } from "./recovery-conversation-thread";
 import { RecoverySidebar } from "./recovery-sidebar";
@@ -24,7 +25,28 @@ export default function RecoveryDetail({
 }) {
   const i18n = createMerchantI18n(data.merchantUi);
   const t = i18n.t;
-  const { detail, filters, embed } = data;
+  const { detail, filters, embed, exportView } = data;
+  const report = useRef<HTMLElement>(null);
+  const [printing, setPrinting] = useState(false);
+  const exportReady = [data.messages, data.related, data.delivery].every(
+    ({ state }) => state === "ready" || state === "unavailable",
+  );
+  const printReport = async () => {
+    const element = report.current;
+    if (!element) return;
+    setPrinting(true);
+    try {
+      await Promise.allSettled(
+        Array.from(element.querySelectorAll("img"), (image) => image.decode()),
+      );
+      if (!element.isConnected) return;
+      for (const section of element.querySelectorAll("details"))
+        section.open = true;
+      window.print();
+    } finally {
+      setPrinting(false);
+    }
+  };
   const money = (value: { amount: string | null; currency: string | null }) => {
     if (value.amount === null || !value.currency)
       return t("common.unavailable");
@@ -43,14 +65,58 @@ export default function RecoveryDetail({
     value ? t(`recoveries.status.${value}`) : t("common.unavailable");
   const listUrl = recoveryListUrl(filters, embed);
   return (
-    <main className="recovery-detail" aria-busy={busy}>
-      <Link
-        className="recovery-detail__back"
-        to={listUrl}
-        state={{ recoveryListScrollKey: listUrl }}
-      >
-        {t("recoveryDetail.back")}
-      </Link>
+    <main
+      ref={report}
+      className={
+        exportView
+          ? "recovery-detail recovery-detail--export"
+          : "recovery-detail"
+      }
+      aria-busy={busy || printing}
+    >
+      <div className="recovery-detail__toolbar">
+        <Link
+          className="recovery-detail__back"
+          to={
+            exportView && detail
+              ? recoveryDetailUrl(detail.id, filters, embed)
+              : listUrl
+          }
+          state={exportView ? undefined : { recoveryListScrollKey: listUrl }}
+        >
+          {t(
+            exportView && detail
+              ? "chart.recoveryDetails"
+              : "recoveryDetail.back",
+          )}
+        </Link>
+        {data.state === "ready" &&
+          detail &&
+          (exportView ? (
+            <button
+              type="button"
+              disabled={busy || printing || !exportReady}
+              onClick={printReport}
+            >
+              {t("recoveryDetail.savePdf")}
+            </button>
+          ) : (
+            <Link
+              className="recovery-detail__export-link"
+              to={recoveryDetailUrl(detail.id, filters, embed, true)}
+            >
+              {t("recoveryDetail.exportPdf")}
+            </Link>
+          ))}
+      </div>
+      {exportView && detail && !exportReady && (
+        <div className="recovery-detail__section-error" role="status">
+          <p>{t("recoveryDetail.sectionError")}</p>
+          <button type="button" disabled={busy} onClick={onRefresh}>
+            {t("pending.refresh")}
+          </button>
+        </div>
+      )}
       {data.state !== "ready" || !detail ? (
         <section className="recovery-detail__card">
           <h1>

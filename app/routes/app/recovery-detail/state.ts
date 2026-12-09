@@ -23,6 +23,7 @@ export type Section<T> = {
   page: T | null;
 };
 export type DetailData = {
+  exportView?: boolean;
   merchantUi: { locale: string; timeZone: string; fallbackLocale: string };
   embed: EmbedContext;
   filters: ListFilters;
@@ -45,11 +46,13 @@ export function recoveryDetailUrl(
   id: string,
   filters: ListFilters,
   embed: EmbedContext,
+  exportView = false,
 ) {
-  return recoveryListUrl(filters, embed).replace(
+  const url = recoveryListUrl(filters, embed).replace(
     "/app/recoveries?",
     `/app/recoveries/${encodeURIComponent(id)}?`,
   );
+  return exportView ? `${url}&view=pdf` : url;
 }
 export function sectionUrl(
   id: string,

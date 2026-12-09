@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "已检测",
   "recoveries.status.MESSAGE_SENT": "消息已发送",
   "recoveries.status.ENGAGED": "已互动",
+  "recoveryDetail.exportPdf": "导出为 PDF",
+  "recoveryDetail.savePdf": "另存为 PDF",
   "recoveryDetail.back": "返回挽回列表",
   "recoveryDetail.assistant": "Moda 助手",
   "recoveryDetail.automation": "自动消息",

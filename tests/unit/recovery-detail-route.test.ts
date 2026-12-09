@@ -50,8 +50,18 @@ vi.mock("../../app/services/recoveries/recovery-detail.server", () => ({
     return detail
       ? {
           detail,
-          readMessages: () => mocks.messages(identity),
-          readRelated: () => mocks.related(identity),
+          readMessages: (navigation?: { cursor?: string; window?: string }) =>
+            mocks.messages(
+              navigation
+                ? { ...(identity as object), ...navigation }
+                : identity,
+            ),
+          readRelated: (navigation?: { cursor: string }) =>
+            mocks.related(
+              navigation
+                ? { ...(identity as object), ...navigation }
+                : identity,
+            ),
         }
       : null;
   },
@@ -210,6 +220,104 @@ it("keeps valid list context, discards arbitrary return URLs and resets forged c
   expect(reset.data.filters.cursor).toBeNull();
   expect(reset.data.filters.q).toBe("");
 });
+it("renders all recovery pages in one export while preserving the delivery preview", async () => {
+  const timestamp = detail.milestones.detectedAt;
+  const latest = Array.from({ length: 50 }, (_, index) => ({
+    id: `message-${index}`,
+    createdAt: timestamp,
+    direction: "OUTBOUND",
+    sender: "AGENT",
+    moderation: null,
+    content: {
+      type: "TEXT",
+      text: `Latest page message ${index}`,
+      transcriptionStatus: null,
+    },
+    delivery: null,
+  }));
+  const earlier = {
+    ...latest[0],
+    id: "earlier",
+    content: {
+      type: "TEXT",
+      transcriptionStatus: null,
+      text: null,
+      parts: [
+        {
+          ordinal: 0,
+          imageUrl: "https://shop-brands.example.test/product.jpg",
+          hasImage: true,
+          body: "Earlier page delivery caption",
+          state: "DELIVERED",
+          sentAt: null,
+          deliveredAt: timestamp,
+          readAt: null,
+        },
+      ],
+    },
+  };
+  mocks.messages
+    .mockResolvedValueOnce({
+      ...page,
+      items: latest,
+      previousCursor: "earlier",
+    })
+    .mockResolvedValueOnce({
+      ...page,
+      items: [earlier],
+      nextCursor: "ignored",
+    });
+  mocks.related
+    .mockResolvedValueOnce({ ...page, nextCursor: "older-related" })
+    .mockResolvedValueOnce(page);
+  const result = await loadRecoveryDetail(args("view=pdf&shopId=foreign"));
+  expect(mocks.messages).toHaveBeenNthCalledWith(1, {
+    shopId: "owned-shop",
+    recoveryId: "owned-recovery",
+    window: "latest",
+  });
+  expect(mocks.messages).toHaveBeenLastCalledWith({
+    shopId: "owned-shop",
+    recoveryId: "owned-recovery",
+    cursor: "earlier",
+  });
+  expect(mocks.related).toHaveBeenLastCalledWith({
+    shopId: "owned-shop",
+    recoveryId: "owned-recovery",
+    cursor: "older-related",
+  });
+  expect(result.init?.headers).toMatchObject({
+    "Cache-Control": "private, no-store",
+  });
+  expect(result.data.messages.page?.items).toHaveLength(51);
+  const html = await renderStaticRoute(
+    createElement(RecoveryDetail, { data: result.data, onRefresh: () => {} }),
+  );
+  expect(html.indexOf("Earlier page delivery caption")).toBeGreaterThan(-1);
+  expect(html.indexOf("Earlier page delivery caption")).toBeLessThan(
+    html.indexOf("Latest page message 0"),
+  );
+  expect(html).toContain("Latest page message 49");
+  expect(html).toContain("https://shop-brands.example.test/product.jpg");
+  expect(html).toContain('loading="eager"');
+  expect(html).toContain("Delivered");
+  expect(html).toContain("Save as PDF");
+  expect(html).not.toMatch(/Jump to latest|Translate to English|<textarea/);
+});
+
+it("blocks exporting when an earlier conversation page is unavailable", async () => {
+  mocks.messages
+    .mockResolvedValueOnce({ ...page, previousCursor: "earlier" })
+    .mockRejectedValueOnce(new Error("Earlier message page unavailable"));
+  const result = await loadRecoveryDetail(args("view=pdf"));
+  expect(result.init?.status).toBe(503);
+  expect(result.data.messages).toEqual({ state: "error", page: null });
+  const html = await renderStaticRoute(
+    createElement(RecoveryDetail, { data: result.data, onRefresh: () => {} }),
+  );
+  expect(html).toMatch(/<button[^>]+disabled=""[^>]*>Save as PDF<\/button>/);
+});
+
 it("contains section failures and retries with bounded reader input", async () => {
   mocks.messages.mockRejectedValue(new Error("SECRET DATABASE DATA"));
   const result = await loadRecoveryDetail(args());

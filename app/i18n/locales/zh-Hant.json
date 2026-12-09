@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "已偵測",
   "recoveries.status.MESSAGE_SENT": "訊息已傳送",
   "recoveries.status.ENGAGED": "已互動",
+  "recoveryDetail.exportPdf": "匯出為 PDF",
+  "recoveryDetail.savePdf": "另存為 PDF",
   "recoveryDetail.back": "返回挽回清單",
   "recoveryDetail.assistant": "Moda 助理",
   "recoveryDetail.automation": "自動訊息",

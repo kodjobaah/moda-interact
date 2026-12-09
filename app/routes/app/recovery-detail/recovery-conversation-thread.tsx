@@ -56,6 +56,38 @@ export function RecoveryConversationThread({
     });
     return () => window.cancelAnimationFrame(frame);
   }, [detail.id]);
+  const transcript = messages.busy ? (
+    <div role="status" className="recovery-detail__skeleton">
+      {t("recoveries.loading")}
+    </div>
+  ) : messages.result.state !== "ready" ? (
+    <RecoverySectionError
+      state={messages.result.state}
+      onRetry={() => messages.load()}
+      onReset={() =>
+        messages.load(sectionUrl(detail.id, "messages", data.embed))
+      }
+      t={t}
+    />
+  ) : !page?.items.length ? (
+    <p role="status">
+      {t(
+        detail.hasConversation
+          ? "merchantSupport.thread.empty"
+          : "recoveryDetail.noConversation",
+      )}
+    </p>
+  ) : (
+    <RecoveryMessageList
+      items={page.items}
+      merchantLocale={data.exportView ? undefined : data.merchantUi.locale}
+      translationAction={translationAction}
+      eagerImages={data.exportView}
+      i18n={i18n}
+      stamp={stamp}
+      t={t}
+    />
+  );
   return (
     <section
       id="recovery-conversation"
@@ -72,89 +104,65 @@ export function RecoveryConversationThread({
             {t("recoveries.zone", { zone: data.merchantUi.timeZone })}
           </p>
         </div>
-        <button
-          type="button"
-          disabled={messages.busy}
-          onClick={() => messages.load()}
-        >
-          {t("pending.refresh")}
-        </button>
-      </div>
-      <HumanConversationPanel
-        detail={detail}
-        templates={data.templates}
-        t={t}
-        stamp={stamp}
-        embed={data.embed}
-        merchantLocale={data.merchantUi.locale}
-        translationAction={translationAction}
-        onRefresh={onRefresh}
-        onMessagesRefresh={() =>
-          messages.load(
-            sectionUrl(detail.id, "messages", data.embed, null, true),
-            false,
-          )
-        }
-      >
-        {messages.busy ? (
-          <div role="status" className="recovery-detail__skeleton">
-            {t("recoveries.loading")}
-          </div>
-        ) : messages.result.state !== "ready" ? (
-          <RecoverySectionError
-            state={messages.result.state}
-            onRetry={() => messages.load()}
-            onReset={() =>
-              messages.load(sectionUrl(detail.id, "messages", data.embed))
-            }
-            t={t}
-          />
-        ) : !page?.items.length ? (
-          <p role="status">
-            {t(
-              detail.hasConversation
-                ? "merchantSupport.thread.empty"
-                : "recoveryDetail.noConversation",
-            )}
-          </p>
-        ) : (
-          <RecoveryMessageList
-            items={page.items}
-            merchantLocale={data.merchantUi.locale}
-            translationAction={translationAction}
-            i18n={i18n}
-            stamp={stamp}
-            t={t}
-          />
+        {!data.exportView && (
+          <button
+            type="button"
+            disabled={messages.busy}
+            onClick={() => messages.load()}
+          >
+            {t("pending.refresh")}
+          </button>
         )}
-        <RecoverySectionPaging
+      </div>
+      {data.exportView ? (
+        transcript
+      ) : (
+        <HumanConversationPanel
+          detail={detail}
+          templates={data.templates}
           t={t}
-          label={t("chart.conversation")}
-          busy={messages.busy}
-          previousCursor={page?.previousCursor}
-          nextCursor={page?.nextCursor}
-          onPrevious={() =>
-            messages.load(
-              sectionUrl(
-                detail.id,
-                "messages",
-                data.embed,
-                page?.previousCursor,
-              ),
-            )
-          }
-          onNext={() =>
-            messages.load(
-              sectionUrl(detail.id, "messages", data.embed, page?.nextCursor),
-            )
-          }
-          onLatest={() =>
+          stamp={stamp}
+          embed={data.embed}
+          merchantLocale={data.merchantUi.locale}
+          translationAction={translationAction}
+          onRefresh={onRefresh}
+          onMessagesRefresh={() =>
             messages.load(
               sectionUrl(detail.id, "messages", data.embed, null, true),
+              false,
             )
           }
-        />
-      </HumanConversationPanel>
+        >
+          {transcript}
+          <RecoverySectionPaging
+            t={t}
+            label={t("chart.conversation")}
+            busy={messages.busy}
+            previousCursor={page?.previousCursor}
+            nextCursor={page?.nextCursor}
+            onPrevious={() =>
+              messages.load(
+                sectionUrl(
+                  detail.id,
+                  "messages",
+                  data.embed,
+                  page?.previousCursor,
+                ),
+              )
+            }
+            onNext={() =>
+              messages.load(
+                sectionUrl(detail.id, "messages", data.embed, page?.nextCursor),
+              )
+            }
+            onLatest={() =>
+              messages.load(
+                sectionUrl(detail.id, "messages", data.embed, null, true),
+              )
+            }
+          />
+        </HumanConversationPanel>
+      )}
     </section>
   );
 }

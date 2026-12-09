@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "Wykryto",
   "recoveries.status.MESSAGE_SENT": "Wiadomość wysłana",
   "recoveries.status.ENGAGED": "Zaangażowany",
+  "recoveryDetail.exportPdf": "Eksportuj do PDF",
+  "recoveryDetail.savePdf": "Zapisz jako PDF",
   "recoveryDetail.back": "Powrót do odzyskiwania",
   "recoveryDetail.assistant": "Asystent Moda",
   "recoveryDetail.automation": "Wiadomość automatyczna",

@@ -15,7 +15,7 @@ export default function RecoveryDetailRoute() {
     revalidator = useRevalidator();
   return (
     <RecoveryDetail
-      key={data.detail?.id ?? data.state}
+      key={`${data.detail?.id ?? data.state}:${data.exportView ? "pdf" : "interactive"}`}
       data={data}
       busy={navigation.state !== "idle" || revalidator.state !== "idle"}
       onRefresh={() => revalidator.revalidate()}
@@ -25,4 +25,9 @@ export default function RecoveryDetailRoute() {
 export function ErrorBoundary() {
   return boundary.error(useRouteError());
 }
-export const headers: HeadersFunction = (args) => boundary.headers(args);
+export const headers: HeadersFunction = (args) => {
+  const headers = new Headers(boundary.headers(args));
+  const cacheControl = args.loaderHeaders.get("Cache-Control");
+  if (cacheControl) headers.set("Cache-Control", cacheControl);
+  return headers;
+};

@@ -12,6 +12,7 @@ import {
 export function RelatedRecoveries({
   detailId,
   initial,
+  exportView,
   filters,
   embed,
   i18n,
@@ -21,6 +22,7 @@ export function RelatedRecoveries({
 }: {
   detailId: string;
   initial: DetailData["related"];
+  exportView?: boolean;
   filters: DetailData["filters"];
   embed: DetailData["embed"];
   i18n: MerchantI18n;
@@ -36,7 +38,7 @@ export function RelatedRecoveries({
   return (
     <details
       className="recovery-detail__card recovery-detail__related-card"
-      open={Boolean(page?.items.length)}
+      open={exportView || Boolean(page?.items.length)}
     >
       <summary>
         <h2 id="related-heading" ref={related.heading} tabIndex={-1}>
@@ -44,13 +46,15 @@ export function RelatedRecoveries({
         </h2>
       </summary>
       <div aria-busy={related.busy}>
-        <button
-          type="button"
-          disabled={related.busy}
-          onClick={() => related.load()}
-        >
-          {t("pending.refresh")}
-        </button>
+        {!exportView && (
+          <button
+            type="button"
+            disabled={related.busy}
+            onClick={() => related.load()}
+          >
+            {t("pending.refresh")}
+          </button>
+        )}
         {related.busy ? (
           <p role="status">{t("recoveries.loading")}</p>
         ) : related.result.state !== "ready" ? (
@@ -80,23 +84,25 @@ export function RelatedRecoveries({
             ))}
           </ul>
         )}
-        <RecoverySectionPaging
-          t={t}
-          label={t("recoveryDetail.related")}
-          busy={related.busy}
-          previousCursor={page?.previousCursor}
-          nextCursor={page?.nextCursor}
-          onPrevious={() =>
-            related.load(
-              sectionUrl(detailId, "related", embed, page?.previousCursor),
-            )
-          }
-          onNext={() =>
-            related.load(
-              sectionUrl(detailId, "related", embed, page?.nextCursor),
-            )
-          }
-        />
+        {!exportView && (
+          <RecoverySectionPaging
+            t={t}
+            label={t("recoveryDetail.related")}
+            busy={related.busy}
+            previousCursor={page?.previousCursor}
+            nextCursor={page?.nextCursor}
+            onPrevious={() =>
+              related.load(
+                sectionUrl(detailId, "related", embed, page?.previousCursor),
+              )
+            }
+            onNext={() =>
+              related.load(
+                sectionUrl(detailId, "related", embed, page?.nextCursor),
+              )
+            }
+          />
+        )}
       </div>
     </details>
   );

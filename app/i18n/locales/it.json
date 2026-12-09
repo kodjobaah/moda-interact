@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "Rilevato",
   "recoveries.status.MESSAGE_SENT": "Messaggio inviato",
   "recoveries.status.ENGAGED": "Coinvolto",
+  "recoveryDetail.exportPdf": "Esporta in PDF",
+  "recoveryDetail.savePdf": "Salva come PDF",
   "recoveryDetail.back": "Torna ai recuperi",
   "recoveryDetail.assistant": "Assistente Moda",
   "recoveryDetail.automation": "Messaggio automatico",

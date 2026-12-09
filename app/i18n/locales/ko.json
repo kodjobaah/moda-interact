@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "감지됨",
   "recoveries.status.MESSAGE_SENT": "메시지 전송됨",
   "recoveries.status.ENGAGED": "참여함",
+  "recoveryDetail.exportPdf": "PDF로 내보내기",
+  "recoveryDetail.savePdf": "PDF로 저장",
   "recoveryDetail.back": "복구 목록으로 돌아가기",
   "recoveryDetail.assistant": "Moda 어시스턴트",
   "recoveryDetail.automation": "자동 메시지",

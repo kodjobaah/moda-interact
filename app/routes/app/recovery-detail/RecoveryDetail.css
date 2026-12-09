@@ -159,3 +159,70 @@
     padding: 14px;
   }
 }
+
+.recovery-detail__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.recovery-detail__toolbar .recovery-detail__back {
+  margin-bottom: 0;
+}
+.recovery-detail .recovery-detail__export-link {
+  padding: 8px 12px;
+  border: 1px solid #bac9c4;
+  border-radius: 8px;
+  background: #fff;
+  text-decoration: none;
+}
+
+@media print {
+  body:has(.recovery-detail--export) .admin-brand-bar,
+  body:has(.recovery-detail--export) :is(s-app-nav, ui-nav-menu),
+  .recovery-detail--export .recovery-detail__toolbar,
+  .recovery-detail--export button {
+    display: none;
+  }
+  .recovery-detail--export {
+    max-width: none;
+    padding: 0;
+    font-size: 11pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .recovery-detail--export .recovery-detail__layout,
+  .recovery-detail--export .recovery-detail__messages,
+  .recovery-detail--export .recovery-detail__sent-template,
+  .recovery-detail--export .recovery-detail__sidebar {
+    display: block;
+  }
+  .recovery-detail--export .recovery-detail__conversation {
+    min-height: 0;
+  }
+  .recovery-detail--export .recovery-detail__bubble--OUTBOUND {
+    margin-inline-start: auto;
+  }
+  .recovery-detail--export .recovery-detail__sidebar .recovery-detail__card {
+    margin-block: 12px;
+  }
+  .recovery-detail--export
+    :is(
+      .recovery-detail__bubble,
+      .recovery-detail__delivery-entry,
+      .recovery-detail__header,
+      img
+    ) {
+    break-inside: avoid;
+  }
+  .recovery-detail--export :is(h2, h3, .recovery-detail__day) {
+    break-after: avoid;
+  }
+  .recovery-detail--export .recovery-detail__sent-template img {
+    max-height: 140mm;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+}

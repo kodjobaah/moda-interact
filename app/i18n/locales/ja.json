@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "検出済み",
   "recoveries.status.MESSAGE_SENT": "メッセージ送信済み",
   "recoveries.status.ENGAGED": "エンゲージ済み",
+  "recoveryDetail.exportPdf": "PDF にエクスポート",
+  "recoveryDetail.savePdf": "PDF として保存",
   "recoveryDetail.back": "リカバリーに戻る",
   "recoveryDetail.assistant": "Modaアシスタント",
   "recoveryDetail.automation": "自動メッセージ",

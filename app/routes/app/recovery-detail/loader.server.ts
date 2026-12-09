@@ -34,6 +34,33 @@ async function section<T>(
     };
   }
 }
+async function readExportPages<T>(
+  read: (navigation?: { cursor?: string; window?: "latest" }) => Promise<{
+    items: T[];
+    previousCursor: string | null;
+    nextCursor: string | null;
+  }>,
+  direction: "previousCursor" | "nextCursor",
+  signal: AbortSignal,
+) {
+  signal.throwIfAborted();
+  let page = await read(
+    direction === "previousCursor" ? { window: "latest" } : undefined,
+  );
+  const pages = [page.items];
+  const seen = new Set<string>();
+  while (page[direction]) {
+    signal.throwIfAborted();
+    const cursor = page[direction];
+    if (seen.has(cursor)) throw new Error("Recovery export cursor repeated");
+    seen.add(cursor);
+    page = await read({ cursor });
+    pages.push(page.items);
+  }
+  if (direction === "previousCursor") pages.reverse();
+  return { items: pages.flat(), previousCursor: null, nextCursor: null };
+}
+
 export async function loadRecoveryDetail({
   request,
   params,
@@ -41,12 +68,14 @@ export async function loadRecoveryDetail({
 }: LoaderFunctionArgs) {
   const access = await requireRecoveryHistory(request, context);
   const { shopId, merchantUi, embed } = access;
+  const paramsFromUrl = new URL(request.url).searchParams;
+  const exportView = paramsFromUrl.get("view") === "pdf";
+  const headers = exportView
+    ? { "Cache-Control": "private, no-store" }
+    : undefined;
   let query = normalizeRecoveryQuery(new URLSearchParams(), merchantUi);
   try {
-    const candidate = normalizeRecoveryQuery(
-      new URL(request.url).searchParams,
-      merchantUi,
-    );
+    const candidate = normalizeRecoveryQuery(paramsFromUrl, merchantUi);
     decodeRecoveryCursor(candidate, shopId);
     query = candidate;
   } catch (error) {
@@ -56,6 +85,7 @@ export async function loadRecoveryDetail({
   const result: DetailData = {
     merchantUi,
     embed,
+    ...(exportView ? { exportView } : {}),
     filters: { from, to, status, q, pageSize, cursor },
     detail: null,
     templates: [],
@@ -78,20 +108,40 @@ export async function loadRecoveryDetail({
       identity.recoveryId,
     );
     result.state = "error";
-    return data(result, { status: 503 });
+    return data(result, { status: 503, headers });
   }
   if (!result.detail || !reader) {
     result.state = "unavailable";
-    return data(result, { status: 404 });
+    return data(result, { status: 404, headers });
   }
+  const recoveryReader = reader;
   [result.messages, result.related, result.delivery] = await Promise.all([
     section(
-      () => reader.readMessages(),
+      () =>
+        exportView
+          ? readExportPages(
+              recoveryReader.readMessages,
+              "previousCursor",
+              request.signal,
+            )
+          : recoveryReader.readMessages(),
       shopId,
       "messages",
       identity.recoveryId,
     ),
-    section(() => reader.readRelated(), shopId, "related", identity.recoveryId),
+    section(
+      () =>
+        exportView
+          ? readExportPages(
+              recoveryReader.readRelated,
+              "nextCursor",
+              request.signal,
+            )
+          : recoveryReader.readRelated(),
+      shopId,
+      "related",
+      identity.recoveryId,
+    ),
     section(
       () => readRecoveryDelivery(identity),
       shopId,
@@ -100,6 +150,7 @@ export async function loadRecoveryDetail({
     ),
   ]);
   if (
+    !exportView &&
     result.detail.conversation?.followUp.eligible &&
     !result.detail.conversation.followUp.used
   ) {
@@ -124,7 +175,12 @@ export async function loadRecoveryDetail({
   if (result.detail.conversation)
     result.detail.conversation.followUp.hasApprovedTemplate =
       result.templates.length > 0;
-  return data(result);
+  const partialExport =
+    exportView &&
+    [result.messages, result.related, result.delivery].some(
+      (part) => part.state === "error" || part.state === "invalid",
+    );
+  return data(result, { headers, ...(partialExport ? { status: 503 } : {}) });
 }
 export async function loadRecoverySection(
   args: LoaderFunctionArgs,

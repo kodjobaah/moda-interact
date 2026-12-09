@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "Upptäckt",
   "recoveries.status.MESSAGE_SENT": "Meddelande skickat",
   "recoveries.status.ENGAGED": "Engagerad",
+  "recoveryDetail.exportPdf": "Exportera som PDF",
+  "recoveryDetail.savePdf": "Spara som PDF",
   "recoveryDetail.back": "Tillbaka till återvinningar",
   "recoveryDetail.assistant": "Moda-assistent",
   "recoveryDetail.automation": "Automatiskt meddelande",

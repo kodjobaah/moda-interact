@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "Algılandı",
   "recoveries.status.MESSAGE_SENT": "Mesaj gönderildi",
   "recoveries.status.ENGAGED": "Etkileşime girdi",
+  "recoveryDetail.exportPdf": "PDF olarak dışa aktar",
+  "recoveryDetail.savePdf": "PDF olarak kaydet",
   "recoveryDetail.back": "Kurtarmalara dön",
   "recoveryDetail.assistant": "Moda asistanı",
   "recoveryDetail.automation": "Otomatik mesaj",

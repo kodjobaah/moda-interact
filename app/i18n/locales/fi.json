@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "Havaittu",
   "recoveries.status.MESSAGE_SENT": "Viesti lähetetty",
   "recoveries.status.ENGAGED": "Sitoutunut",
+  "recoveryDetail.exportPdf": "Vie PDF-tiedostoksi",
+  "recoveryDetail.savePdf": "Tallenna PDF-tiedostona",
   "recoveryDetail.back": "Takaisin palautuksiin",
   "recoveryDetail.assistant": "Moda-avustaja",
   "recoveryDetail.automation": "Automaattinen viesti",

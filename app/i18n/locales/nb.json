@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "Oppdaget",
   "recoveries.status.MESSAGE_SENT": "Melding sendt",
   "recoveries.status.ENGAGED": "Engasjert",
+  "recoveryDetail.exportPdf": "Eksporter som PDF",
+  "recoveryDetail.savePdf": "Lagre som PDF",
   "recoveryDetail.back": "Tilbake til gjenopprettinger",
   "recoveryDetail.assistant": "Moda-assistent",
   "recoveryDetail.automation": "Automatisk melding",

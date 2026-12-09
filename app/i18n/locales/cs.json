@@ -483,6 +483,8 @@
   "recoveries.status.DETECTED": "Zjištěno",
   "recoveries.status.MESSAGE_SENT": "Zpráva odeslána",
   "recoveries.status.ENGAGED": "Zapojeno",
+  "recoveryDetail.exportPdf": "Exportovat do PDF",
+  "recoveryDetail.savePdf": "Uložit jako PDF",
   "recoveryDetail.back": "Zpět na obnovení",
   "recoveryDetail.assistant": "Asistent Moda",
   "recoveryDetail.automation": "Automatická zpráva",

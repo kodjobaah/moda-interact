@@ -27,7 +27,7 @@ function HistoryEntry({ item, i18n, stamp }: Presentation & { item: DeliveryHist
   );
 }
 
-function DeliverySlotView({ slot, heading, i18n, stamp }: Presentation & { slot: DeliverySlot; heading: string }) {
+function DeliverySlotView({ slot, heading, i18n, stamp, exportView }: Presentation & { slot: DeliverySlot; heading: string; exportView?: boolean }) {
   const t = i18n.t;
   const count = (value: number | null) => value === null ? t("common.unavailable") : i18n.formatNumber(value);
   const current = slot.state === "CURRENT" ? slot.history.find(item => item.sequence === slot.currentSequence) : undefined;
@@ -44,7 +44,7 @@ function DeliverySlotView({ slot, heading, i18n, stamp }: Presentation & { slot:
           {!(current?.deliveryState === "NO_RECORDED_SUBMISSION" && !current.retry) &&
             <div><dt>{t("recoveryDelivery.attemptsRemaining")}</dt><dd>{count(slot.additionalAttemptsRemaining)}</dd></div>}
         </dl>
-        {slot.state === "CURRENT" && slot.history.length > 0 && <details>
+        {slot.state === "CURRENT" && slot.history.length > 0 && <details open={exportView}>
           <summary>{t("recoveryDelivery.history")}</summary>
           <ol className="recovery-detail__delivery-history">
             {slot.history.map(item => <HistoryEntry key={item.sequence} item={item} i18n={i18n} stamp={stamp} />)}
@@ -57,9 +57,10 @@ function DeliverySlotView({ slot, heading, i18n, stamp }: Presentation & { slot:
 
 /** Informational only. Refresh re-reads the route; it cannot release, enqueue
  * or send any outreach. Recorded dates and budget are not dispatch permits. */
-export function RecoveryDeliveryPanel({ section, i18n, stamp, busy, onRefresh }: Presentation & {
+export function RecoveryDeliveryPanel({ section, i18n, stamp, busy, onRefresh, exportView }: Presentation & {
   section: Section<RecoveryDeliveryProjection>;
   busy: boolean;
+  exportView?: boolean;
   onRefresh: () => void;
 }) {
   const t = i18n.t;
@@ -68,12 +69,12 @@ export function RecoveryDeliveryPanel({ section, i18n, stamp, busy, onRefresh }:
     <section className="recovery-detail__card recovery-detail__delivery" aria-labelledby="recovery-delivery-heading" aria-busy={busy}>
       <div className="recovery-detail__section-heading">
         <h2 id="recovery-delivery-heading">{t("recoveryDelivery.title")}</h2>
-        <button type="button" disabled={busy} onClick={onRefresh}>{t("pending.refresh")}</button>
+        {!exportView && <button type="button" disabled={busy} onClick={onRefresh}>{t("pending.refresh")}</button>}
       </div>
       {page ? <>
         <p className="recovery-detail__muted">{t("recoveryDelivery.guidance")}</p>
-        <DeliverySlotView slot={page.initial} heading={t("recoveryDetail.initialOutreach")} i18n={i18n} stamp={stamp} />
-        <DeliverySlotView slot={page.followUp} heading={t("recoveryDetail.followUpStatus")} i18n={i18n} stamp={stamp} />
+        <DeliverySlotView slot={page.initial} heading={t("recoveryDetail.initialOutreach")} i18n={i18n} stamp={stamp} exportView={exportView} />
+        <DeliverySlotView slot={page.followUp} heading={t("recoveryDetail.followUpStatus")} i18n={i18n} stamp={stamp} exportView={exportView} />
       </> : <p role="status">{t(section.state === "error" ? "recoveryDetail.sectionError" : "common.unavailable")}</p>}
     </section>
   );

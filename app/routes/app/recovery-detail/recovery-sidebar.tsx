@@ -46,6 +46,7 @@ export function RecoverySidebar({
       <RecoveryActivityTimeline detail={detail} t={t} stamp={stamp} />
       <RecoveryDeliveryPanel
         section={data.delivery}
+        exportView={data.exportView}
         i18n={i18n}
         stamp={stamp}
         busy={busy}
@@ -54,6 +55,7 @@ export function RecoverySidebar({
       <RelatedRecoveries
         detailId={detail.id}
         initial={data.related}
+        exportView={data.exportView}
         filters={data.filters}
         embed={data.embed}
         i18n={i18n}
