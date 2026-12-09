@@ -178,6 +178,13 @@
   text-decoration: none;
 }
 
+.recovery-detail--export .recovery-detail__layout {
+  display: block;
+}
+.recovery-detail--export .recovery-detail__sidebar {
+  margin-bottom: 16px;
+}
+
 @media print {
   body:has(.recovery-detail--export) .admin-brand-bar,
   body:has(.recovery-detail--export) :is(s-app-nav, ui-nav-menu),
@@ -208,19 +215,15 @@
     margin-block: 12px;
   }
   .recovery-detail--export
-    :is(
-      .recovery-detail__bubble,
-      .recovery-detail__delivery-entry,
-      .recovery-detail__header,
-      img
-    ) {
+    :is(.recovery-detail__delivery-entry, .recovery-detail__header, img) {
     break-inside: avoid;
   }
-  .recovery-detail--export :is(h2, h3, .recovery-detail__day) {
+  .recovery-detail--export
+    :is(h2, h3, .recovery-detail__day, .recovery-detail__message-heading) {
     break-after: avoid;
   }
   .recovery-detail--export .recovery-detail__sent-template img {
-    max-height: 140mm;
+    max-height: 72mm;
     width: auto;
     max-width: 100%;
     object-fit: contain;

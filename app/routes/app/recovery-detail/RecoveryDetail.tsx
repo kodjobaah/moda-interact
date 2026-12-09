@@ -64,6 +64,19 @@ export default function RecoveryDetail({
   const status = (value: string | null) =>
     value ? t(`recoveries.status.${value}`) : t("common.unavailable");
   const listUrl = recoveryListUrl(filters, embed);
+  const sidebar = detail && (
+    <RecoverySidebar
+      detail={detail}
+      data={data}
+      t={t}
+      i18n={i18n}
+      money={money}
+      stamp={stamp}
+      status={status}
+      busy={busy}
+      onRefresh={onRefresh}
+    />
+  );
   return (
     <main
       ref={report}
@@ -142,6 +155,7 @@ export default function RecoveryDetail({
             status={status}
           />
           <div className="recovery-detail__layout">
+            {exportView && sidebar}
             <RecoveryConversationThread
               detail={detail}
               data={data}
@@ -150,17 +164,7 @@ export default function RecoveryDetail({
               stamp={stamp}
               onRefresh={onRefresh}
             />
-            <RecoverySidebar
-              detail={detail}
-              data={data}
-              t={t}
-              i18n={i18n}
-              money={money}
-              stamp={stamp}
-              status={status}
-              busy={busy}
-              onRefresh={onRefresh}
-            />
+            {!exportView && sidebar}
           </div>
         </>
       )}

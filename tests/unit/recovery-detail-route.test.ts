@@ -311,6 +311,10 @@ it("renders all recovery pages in one export while preserving the delivery previ
   expect(html).toContain('loading="eager"');
   expect(html).toContain("Delivered");
   expect(html).toContain("Save as PDF");
+  expect(html.indexOf("Checkout basket")).toBeGreaterThan(-1);
+  expect(html.indexOf("Checkout basket")).toBeLessThan(
+    html.indexOf("Earlier page delivery caption"),
+  );
   expect(html).not.toMatch(/Jump to latest|Translate to English|<textarea/);
 });
 
