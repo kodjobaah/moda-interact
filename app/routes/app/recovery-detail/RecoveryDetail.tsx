@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import { createMerchantI18n } from "../../../utils/merchant-i18n";
 import { recoveryListUrl } from "../recoveries/recovery-list-state";
 import { recoveryDetailUrl, type DetailData } from "./state";
@@ -26,11 +26,27 @@ export default function RecoveryDetail({
   const i18n = createMerchantI18n(data.merchantUi);
   const t = i18n.t;
   const { detail, filters, embed, exportView } = data;
+  const navigate = useNavigate();
+  const recoveryUrl = detail
+    ? recoveryDetailUrl(detail.id, filters, embed)
+    : null;
   const report = useRef<HTMLElement>(null);
+  const printRequested = useRef(false);
   const [printing, setPrinting] = useState(false);
   const exportReady = [data.messages, data.related, data.delivery].every(
     ({ state }) => state === "ready" || state === "unavailable",
   );
+  useEffect(() => {
+    if (!exportView || !recoveryUrl) return;
+    const returnToRecovery = () => {
+      if (!printRequested.current) return;
+      printRequested.current = false;
+      void navigate(recoveryUrl, { replace: true });
+    };
+    window.addEventListener("afterprint", returnToRecovery);
+    return () => window.removeEventListener("afterprint", returnToRecovery);
+  }, [exportView, navigate, recoveryUrl]);
+
   const printReport = async () => {
     const element = report.current;
     if (!element) return;
@@ -42,7 +58,11 @@ export default function RecoveryDetail({
       if (!element.isConnected) return;
       for (const section of element.querySelectorAll("details"))
         section.open = true;
+      printRequested.current = true;
       window.print();
+    } catch (error) {
+      printRequested.current = false;
+      throw error;
     } finally {
       setPrinting(false);
     }
@@ -90,11 +110,8 @@ export default function RecoveryDetail({
       <div className="recovery-detail__toolbar">
         <Link
           className="recovery-detail__back"
-          to={
-            exportView && detail
-              ? recoveryDetailUrl(detail.id, filters, embed)
-              : listUrl
-          }
+          to={exportView && recoveryUrl ? recoveryUrl : listUrl}
+          replace={Boolean(exportView && recoveryUrl)}
           state={exportView ? undefined : { recoveryListScrollKey: listUrl }}
         >
           {t(

@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import RecoveryDetail from "../../app/routes/app/recovery-detail/RecoveryDetail";
 import { customerHeading } from "../../app/routes/app/recovery-detail/recovery-summary-header";
 import { followUpDisplayState } from "../../app/routes/app/recovery-detail/recovery-outreach-status";
@@ -69,13 +69,13 @@ const base: Detail = {
   },
 };
 
-function view(
+function viewData(
   patch: Partial<Detail> = {},
   templates = [{ id: "approved", name: "Recovery reminder", language: "en" }],
   nextCursor: string | null = null,
-) {
+): DetailData {
   const detail = { ...base, ...patch } as Detail;
-  const data: DetailData = {
+  return {
     state: "ready",
     detail,
     templates,
@@ -121,6 +121,10 @@ function view(
     },
     delivery: { state: "unavailable", page: null },
   };
+}
+
+function view(...args: Parameters<typeof viewData>) {
+  const data = viewData(...args);
   const router = createMemoryRouter([
     {
       path: "/",
@@ -140,6 +144,53 @@ function view(
 }
 
 describe("ARCH-040 Shopify canonical Recovery Detail wireframes", () => {
+  it("returns to the same recovery after the requested print dialog closes", async () => {
+    const data = viewData();
+    const recoveryPath = "/app/recoveries/owned-recovery";
+    const router = createMemoryRouter(
+      [
+        {
+          path: recoveryPath,
+          element: createElement(RecoveryDetail, {
+            data: { ...data, exportView: true },
+            onRefresh: () => {},
+          }),
+        },
+      ],
+      { initialEntries: [`${recoveryPath}?view=pdf`] },
+    );
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    try {
+      flushSync(() => root.render(createElement(RouterProvider, { router })));
+      window.dispatchEvent(new Event("afterprint"));
+      expect(router.state.location.search).toBe("?view=pdf");
+
+      host
+        .querySelector<HTMLButtonElement>(".recovery-detail__toolbar button")!
+        .click();
+      await vi.waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+      expect(router.state.location.search).toBe("?view=pdf");
+
+      window.dispatchEvent(new Event("afterprint"));
+      await vi.waitFor(() => {
+        expect(router.state.location.pathname).toBe(recoveryPath);
+        const params = new URLSearchParams(router.state.location.search);
+        expect(params.has("view")).toBe(false);
+        expect(params.get("shop")).toBe("shop-a");
+        expect(params.get("from")).toBe("2026-10-01");
+        expect(router.state.historyAction).toBe("REPLACE");
+      });
+    } finally {
+      flushSync(() => root.unmount());
+      router.dispose();
+      print.mockRestore();
+      host.remove();
+    }
+  });
+
   it("keeps the basket before Recovery Context, with recorded line items and collapsible sections", () => {
     const html = view();
     expect(html).toContain("Product A");
