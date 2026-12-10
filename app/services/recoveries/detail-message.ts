@@ -6,6 +6,7 @@ import {
   MessageTranscriptionStatus,
   MerchantConversationSendState,
 } from "@prisma/client";
+import { detectAll } from "tinyld";
 import type { ConversationDeliveryPreview } from "./conversation-delivery-preview.server";
 import type { ConversationTemplatePreview } from "./conversation-template-preview.server";
 
@@ -37,6 +38,20 @@ function known<T extends string>(
   return Object.values(values).includes(value as T) ? (value as T) : null;
 }
 
+function detectMessageLanguage(text: string | null) {
+  const sample = text?.slice(0, 1000).replace(/https?:\/\/[^\s<>]+/giu, " ");
+  if (!sample || (sample.match(/\p{L}/gu)?.length ?? 0) < 16) return;
+
+  const [best, next] = detectAll(sample);
+  // Keep manual translation available when the language is unclear.
+  if (
+    best &&
+    best.accuracy >= 0.5 &&
+    best.accuracy - (next?.accuracy ?? 0) >= 0.2
+  )
+    return best.lang;
+}
+
 // Plain text only. Render text with React text nodes, never innerHTML/Markdown.
 // Labels/localized dates are the consuming UI's responsibility; codes are stable.
 export function recoveryMessageDto(
@@ -54,6 +69,10 @@ export function recoveryMessageDto(
     type === MessageContentType.AUDIO
       ? known(MessageTranscriptionStatus, row.transcriptionStatus)
       : null;
+  const sourceLanguageTag =
+    sender === MessageSenderType.CUSTOMER && type === MessageContentType.TEXT
+      ? detectMessageLanguage(row.content)
+      : undefined;
   return {
     id: row.id,
     moderation:
@@ -73,6 +92,7 @@ export function recoveryMessageDto(
           ? row.content
           : null,
       transcriptionStatus: transcription,
+      ...(sourceLanguageTag ? { sourceLanguageTag } : {}),
       ...(template ? { template } : {}),
       ...(direction === MessageDirection.OUTBOUND && imageUrl
         ? { imageUrl }

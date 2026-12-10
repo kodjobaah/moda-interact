@@ -11,7 +11,10 @@ import {
 import RecoveryDetail, {
   MessageText,
 } from "../../app/routes/app/recovery-detail/RecoveryDetail";
+import { RecoveryMessageList } from "../../app/routes/app/recovery-detail/recovery-message-list";
 import { InvalidRecoveryDetailQuery } from "../../app/services/recoveries/detail-cursor.server";
+import { recoveryMessageDto } from "../../app/services/recoveries/detail-message";
+import { createMerchantI18n } from "../../app/utils/merchant-i18n";
 const mocks = vi.hoisted(() => ({
   authenticate: vi.fn(),
   shop: vi.fn(),
@@ -370,6 +373,50 @@ it("escapes markup and only links explicit http(s), without credential URLs", ()
   expect(html).toContain('rel="noopener noreferrer"');
   expect(html).not.toContain('href="javascript');
   expect(html).not.toContain('href="https://user:');
+});
+it("offers translation per customer message in a mixed-language thread", () => {
+  const english =
+    "What is the main difference between those two? If you found only one, compare it with the item in my basket.";
+  const french =
+    "Pouvez-vous comparer ces deux articles et me dire lequel est le plus adapté à mon panier ?";
+  const short = "OK";
+  const items = [english, french, short].map((content, index) =>
+    recoveryMessageDto({
+      id: `customer-message-${index}`,
+      createdAt: new Date(detail.milestones.detectedAt),
+      direction: "INBOUND",
+      senderType: "CUSTOMER",
+      status: null,
+      contentType: "TEXT",
+      content,
+      transcriptionStatus: null,
+      sentAt: null,
+      deliveredAt: null,
+      readAt: null,
+    }),
+  );
+  const merchantLocale = "en-GB";
+  const i18n = createMerchantI18n({ locale: merchantLocale });
+  const html = renderToStaticMarkup(
+    createElement(RecoveryMessageList, {
+      items,
+      merchantLocale,
+      translationAction: "/translate",
+      i18n,
+      t: i18n.t,
+      stamp: (value) => value,
+    }),
+  );
+  const bubbles = html.match(
+    /<li class="recovery-detail__bubble[^>]*>.*?<\/li>/gs,
+  );
+  expect(bubbles).toHaveLength(3);
+  expect(bubbles?.[0]).toContain(english);
+  expect(bubbles?.[0]).not.toContain("Translate to English");
+  expect(bubbles?.[1]).toContain(french);
+  expect(bubbles?.[1]).toContain("Translate to English");
+  expect(bubbles?.[2]).toContain(short);
+  expect(bubbles?.[2]).toContain("Translate to English");
 });
 it("renders sender, audio, unknown, receipt, RTL and merchant-local date semantics", async () => {
   const result = await loadRecoveryDetail(args());

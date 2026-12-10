@@ -7,11 +7,19 @@ const languages =
   );
 
 function targetLocale(locale?: string | null) {
-  const normalized = locale?.replaceAll("_", "-") ?? "en";
+  const normalized = locale?.replaceAll("_", "-").toLowerCase() ?? "en";
   if (normalized.startsWith("zh"))
     return /(?:TW|HK|Hant)/i.test(normalized) ? "zh-TW" : "zh-CN";
   const base = normalized.split("-")[0];
   return languages.includes(base) ? base : "en";
+}
+
+export function isMessageInTranslationLanguage(
+  sourceLanguageTag: string | undefined,
+  merchantLocale: string,
+) {
+  const source = sourceLanguageTag === "no" ? "nb" : sourceLanguageTag;
+  return source === targetLocale(merchantLocale);
 }
 
 export function MessageTranslation({

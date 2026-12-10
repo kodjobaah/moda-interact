@@ -1,4 +1,7 @@
-import { MessageTranslation } from "./message-translation";
+import {
+  isMessageInTranslationLanguage,
+  MessageTranslation,
+} from "./message-translation";
 import { Fragment } from "react";
 import type { Messages } from "./state";
 import type { MerchantI18n, Stamp, Translate } from "./recovery-ui-types";
@@ -222,7 +225,11 @@ export function RecoveryMessageList({
                 merchantLocale &&
                 message.sender === "CUSTOMER" &&
                 message.content.type === "TEXT" &&
-                message.content.text && (
+                message.content.text &&
+                !isMessageInTranslationLanguage(
+                  message.content.sourceLanguageTag,
+                  merchantLocale,
+                ) && (
                   <MessageTranslation
                     action={translationAction}
                     merchantLocale={merchantLocale}

@@ -357,7 +357,15 @@ it.each(["settings", "recoveries"])(
       );
     }
     expect(fixture.authenticateAdmin).toHaveBeenCalledTimes(1);
-    expect(fixture.graphql).toHaveBeenCalledTimes(1);
+    expect(fixture.graphql).toHaveBeenCalledTimes(route === "settings" ? 2 : 1);
+    expect(fixture.graphql).toHaveBeenCalledWith(
+      expect.stringContaining("query ResolveModaInteractShop"),
+    );
+    if (route === "settings") {
+      expect(fixture.graphql).toHaveBeenCalledWith(
+        expect.stringContaining("query ModaConsentShopPlan"),
+      );
+    }
     expect(fixture.lookup).toHaveBeenCalledExactlyOnceWith({
       where: { domain: fixture.rows.shop.domain },
     });
