@@ -1,3 +1,4 @@
+import ConsentEditorInstructions from "../recovery-settings/ConsentEditorInstructions";
 import { Link } from "react-router";
 import Breadcrumbs from "@/components/dashboard/Breadcrumbs";
 import { createMerchantI18n } from "@/utils/merchant-i18n";
@@ -39,12 +40,12 @@ export default function RecoverySetupView({
             <div className="moda-recovery-consent-grid">
               <article className="moda-recovery-consent-card">
                 <h3>1. {t("recoverySettings.whatsappConsent.cartTitle")}</h3>
-                <p>{t("recoverySettings.whatsappConsent.cartBody")}</p>
+                <ConsentEditorInstructions placement="cart-page" t={t} />
                 <p>{t("recoverySettings.whatsappConsent.cartVerify")}</p>
               </article>
               <article className="moda-recovery-consent-card">
                 <h3>2. {t("recoverySettings.whatsappConsent.drawerTitle")}</h3>
-                <p>{t("recoverySetup.drawer")}</p>
+                <ConsentEditorInstructions placement="cart-drawer" t={t} />
               </article>
             </div>
           )}

@@ -1,3 +1,4 @@
+import ConsentEditorInstructions from "./ConsentEditorInstructions";
 import type {
   CartConsentBlockPresence,
   CartConsentSetupPhase,
@@ -183,15 +184,17 @@ export default function WhatsAppCustomerConsent({
                     : "recoverySettings.whatsappConsent.cartTitle",
               )}
             </h3>
-            <p>
-              {t(
-                isPlus
-                  ? "recoverySettings.whatsappConsent.plusBody"
-                  : status === "active"
-                    ? "recoverySettings.whatsappConsent.cartActiveBody"
-                    : "recoverySettings.whatsappConsent.cartBody",
-              )}
-            </p>
+            {isCart && status !== "active" ? (
+              <ConsentEditorInstructions placement="cart-page" t={t} />
+            ) : (
+              <p>
+                {t(
+                  isPlus
+                    ? "recoverySettings.whatsappConsent.plusBody"
+                    : "recoverySettings.whatsappConsent.cartActiveBody",
+                )}
+              </p>
+            )}
             <p
               role="status"
               data-activation-status={status}
@@ -227,22 +230,15 @@ export default function WhatsAppCustomerConsent({
                 {t("recoverySettings.whatsappConsent.statusUnavailable")}
               </p>
             )}
-            {resumingCart && (
-              <>
-                <p>
-                  {t("recoverySettings.whatsappConsent.activationManualAdd")}
-                </p>
-                {onVerify && (
-                  <button
-                    type="button"
-                    onClick={onVerify}
-                    disabled={busy || checking}
-                    aria-busy={checking}
-                  >
-                    {t("recoverySettings.whatsappConsent.activationRecheck")}
-                  </button>
-                )}
-              </>
+            {resumingCart && onVerify && (
+              <button
+                type="button"
+                onClick={onVerify}
+                disabled={busy || checking}
+                aria-busy={checking}
+              >
+                {t("recoverySettings.whatsappConsent.activationRecheck")}
+              </button>
             )}
             {actionFailed ? (
               <p role="alert">
@@ -280,7 +276,7 @@ export default function WhatsAppCustomerConsent({
             data-consent-card="cart-drawer"
           >
             <h3>2. {t("recoverySettings.whatsappConsent.drawerTitle")}</h3>
-            <p>{t("recoverySetup.drawer")}</p>
+            <ConsentEditorInstructions placement="cart-drawer" t={t} />
             {drawerUrl ? (
               <div data-consent-drawer-activation>
                 <p role="status">

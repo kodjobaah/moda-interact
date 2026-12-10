@@ -35,7 +35,12 @@ it.each([
     if (placement === "non_plus_cart") {
       expect(html).toContain("1. Add consent to the cart page");
       expect(html).toContain("2. Enable consent in the cart drawer");
+      expect(html).toContain('data-shopify-editor-icon="sections"');
+      expect(html).toContain('data-shopify-editor-icon="app-embeds"');
+      expect(html).toContain("Add block → Apps tab → WhatsApp consent");
       expect(html).toContain(drawer);
+    } else {
+      expect(html).not.toContain("data-shopify-editor-icon");
     }
     expect(html).toContain("/app/recovery-settings#checkout-recovery");
     expect(html).toContain("/app/recovery-settings#recovery-offer-heading");

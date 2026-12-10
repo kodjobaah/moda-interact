@@ -39,7 +39,7 @@ describe("single-action Shopify merchant consent activation", () => {
       (html.match(/class="moda-recovery-consent-action"/g) ?? []).length,
     ).toBe(1);
     expect(html).not.toContain("activationRecheck");
-    expect(html).not.toContain("activationManualAdd");
+    expect(html).toContain('data-shopify-editor-icon="sections"');
   });
 
   it("resumes an abandoned launch without adding another block", () => {
@@ -57,7 +57,7 @@ describe("single-action Shopify merchant consent activation", () => {
       'href="https://merchant.myshopify.com/admin/themes/current/editor?template=cart"',
     );
     expect(html).not.toContain("addAppBlockId");
-    expect(html).toContain("activationManualAdd");
+    expect(html).toContain("recoverySettings.whatsappConsent.cartBody");
   });
 
   it("supports a legacy gate-enabled store when the published cart is proven empty", () => {
@@ -230,6 +230,7 @@ describe("non-Plus cart drawer setup", () => {
   it("requires the shared consent setting for drawer setup and keeps it off Plus", () => {
     const initialSetup = render({ ...cartBase, gateState: "disabled" });
     expect(initialSetup).toContain('data-consent-card="cart-drawer"');
+    expect(initialSetup).toContain('data-shopify-editor-icon="app-embeds"');
     expect(initialSetup).toContain("recoverySetup.drawer");
     expect(initialSetup).not.toContain("drawerEnable");
 

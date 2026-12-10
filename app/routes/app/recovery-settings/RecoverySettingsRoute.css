@@ -1480,6 +1480,17 @@
   overflow-wrap: anywhere;
 }
 
+.moda-recovery-consent-editor-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.moda-recovery-consent-editor-step svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
 .moda-recovery-consent-card p:last-child {
   margin-bottom: 0;
 }
