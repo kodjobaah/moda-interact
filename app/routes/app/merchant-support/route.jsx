@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import {
   RouterContextProvider,
+  redirect,
   Link,
   useFetcher,
   useLoaderData,
@@ -16,6 +17,7 @@ import { getMerchantRequestContext } from "@/services/shop/merchant-request-cont
 import { assertSupportShop } from "@/services/shop/shop-access-policy";
 import { merchantUiContext, createMerchantI18n } from "@/utils/merchant-i18n";
 import {
+  archiveReadMerchantSystemUpdates,
   composeMerchantMessage,
   markMerchantSupportMessageRead,
   markMerchantSupportMessagesRead,
@@ -26,7 +28,12 @@ import {
   getRecoverySupportMessageAction,
 } from "@/services/merchant-support/system-message-actions";
 import { resolveMerchantExperienceState } from "@/services/shop/merchant-route-access-policy";
-import { recordMerchantSupportSendFailure } from "@/services/merchant-support/merchant-support-observability.server";
+import {
+  recordMerchantSupportArchiveFailure,
+  recordMerchantSupportSendFailure,
+} from "@/services/merchant-support/merchant-support-observability.server";
+
+const SYSTEM_UPDATES_PAGE_SIZE = 10;
 
 /** @param {{ request: Request, context?: Readonly<import("react-router").RouterContextProvider> }} args */
 export async function loader({
@@ -44,13 +51,19 @@ export async function loader({
     redirectTo: "/auth/login",
   });
   const url = new URL(request.url);
+  const requestedView = url.searchParams.get("view");
   const view =
-    url.searchParams.get("view") === "updates" ? "updates" : "conversation";
+    requestedView === "updates" || requestedView === "archived"
+      ? requestedView
+      : "conversation";
   const support = await readMerchantSupportMessages({
     shopId: shop.id,
     view,
     page: Number(url.searchParams.get("page") ?? "1"),
-    pageSize: Number(url.searchParams.get("pageSize") ?? "25"),
+    pageSize:
+      view === "conversation"
+        ? Number(url.searchParams.get("pageSize") ?? "25")
+        : SYSTEM_UPDATES_PAGE_SIZE,
   });
   const scalar = await merchant.readSubscription();
   const subscription =
@@ -115,6 +128,18 @@ export async function action({
   }
 
   const intent = String(formData.get("intent") ?? "compose");
+
+  if (intent === "archive-read-updates") {
+    if ([...formData.keys()].length !== 1)
+      return Response.json({ errorCode: "ARCHIVE_FAILED" }, { status: 400 });
+    try {
+      await archiveReadMerchantSystemUpdates({ shopId: shop.id });
+      return redirect(supportHref({ view: "updates" }));
+    } catch (error) {
+      recordMerchantSupportArchiveFailure(shop.id, error);
+      return Response.json({ errorCode: "ARCHIVE_FAILED" }, { status: 500 });
+    }
+  }
 
   if (intent === "read-batch") {
     const keys = [...formData.keys()];
@@ -184,20 +209,29 @@ export async function action({
 /** @param {{ view: string, page?: number, pageSize?: number }} options */
 function supportHref({ view, page = 1, pageSize = 25 }) {
   const params = new URLSearchParams();
-  if (view === "updates") params.set("view", "updates");
+  if (view !== "conversation") params.set("view", view);
   if (page > 1) params.set("page", String(page));
-  if (pageSize !== 25) params.set("pageSize", String(pageSize));
+  if (view === "conversation" && pageSize !== 25)
+    params.set("pageSize", String(pageSize));
   return `/app/merchant-support${params.size ? `?${params}` : ""}`;
 }
 
 export default function MerchantSupport() {
   const support = useLoaderData();
   const fetcher = useFetcher();
+  const archiveFetcher = useFetcher();
   const navigate = useNavigate();
   const { revalidate } = useRevalidator();
   const i18n = createMerchantI18n(support.merchantUi);
-  const updates = support.view === "updates";
-  const view = updates ? "updates" : "conversation";
+  const archived = support.view === "archived";
+  const updates = archived || support.view === "updates";
+  const view = archived ? "archived" : updates ? "updates" : "conversation";
+  const newer = updates
+    ? i18n.t("support.newerUpdates")
+    : i18n.t("support.previous");
+  const older = updates
+    ? i18n.t("support.olderUpdates")
+    : i18n.t("support.next");
   const [body, setBody] = useState("");
   const [validationError, setValidationError] = useState("");
   const lastSentMessage = useRef(/** @type {string | null} */ (null));
@@ -270,6 +304,51 @@ export default function MerchantSupport() {
     fetcher.submit({ intent: "compose", body }, { method: "post" });
   }
 
+  const pagination =
+    support.totalPages > 1 ? (
+      <nav
+        className="merchant-support-pagination"
+        aria-label={
+          updates
+            ? i18n.t("support.updates")
+            : i18n.t("support.paginationLabel")
+        }
+      >
+        {support.page > 1 ? (
+          <Link
+            to={supportHref({
+              view,
+              page: support.page - 1,
+              pageSize: support.pageSize,
+            })}
+          >
+            {newer}
+          </Link>
+        ) : (
+          <span aria-disabled="true">{newer}</span>
+        )}
+        <span>
+          {i18n.t("support.page", {
+            page: i18n.formatNumber(support.page),
+            totalPages: i18n.formatNumber(support.totalPages),
+          })}
+        </span>
+        {support.page < support.totalPages ? (
+          <Link
+            to={supportHref({
+              view,
+              page: support.page + 1,
+              pageSize: support.pageSize,
+            })}
+          >
+            {older}
+          </Link>
+        ) : (
+          <span aria-disabled="true">{older}</span>
+        )}
+      </nav>
+    ) : null;
+
   return (
     <s-page heading={i18n.t("merchantNav.support")}>
       <div className="merchant-support-page moda-page-shell moda-page-shell--narrow">
@@ -280,15 +359,15 @@ export default function MerchantSupport() {
           <Link
             to={supportHref({
               view: "conversation",
-              pageSize: support.pageSize,
+              pageSize: updates ? undefined : support.pageSize,
             })}
             aria-current={updates ? undefined : "page"}
           >
             {i18n.t("support.thread")}
           </Link>
           <Link
-            to={supportHref({ view: "updates", pageSize: support.pageSize })}
-            aria-current={updates ? "page" : undefined}
+            to={supportHref({ view: "updates" })}
+            aria-current={archived ? "location" : updates ? "page" : undefined}
           >
             {i18n.t("support.updates")}
           </Link>
@@ -350,13 +429,56 @@ export default function MerchantSupport() {
           </s-section>
         )}
         <s-section
-          heading={i18n.t(updates ? "support.updates" : "support.thread")}
+          heading={
+            archived
+              ? i18n.t("support.archivedUpdates")
+              : updates
+                ? i18n.t("support.updates")
+                : i18n.t("support.thread")
+          }
         >
+          {updates && (
+            <>
+              <div className="merchant-support-update-actions">
+                <Link
+                  to={supportHref({ view: archived ? "updates" : "archived" })}
+                >
+                  {archived
+                    ? i18n.t("support.backToUpdates")
+                    : i18n.t("support.archivedUpdates")}
+                </Link>
+                {!archived && support.total > 0 && (
+                  <archiveFetcher.Form method="post">
+                    <input
+                      type="hidden"
+                      name="intent"
+                      value="archive-read-updates"
+                    />
+                    <button
+                      type="submit"
+                      disabled={archiveFetcher.state !== "idle"}
+                    >
+                      {i18n.t("support.archiveReadUpdates")}
+                    </button>
+                  </archiveFetcher.Form>
+                )}
+              </div>
+              {!archived &&
+                archiveFetcher.data?.errorCode === "ARCHIVE_FAILED" && (
+                  <p className="merchant-support-error" role="alert">
+                    {i18n.t("support.archiveFailed")}
+                  </p>
+                )}
+              {pagination}
+            </>
+          )}
           {messages.length === 0 ? (
             <p>
-              {updates
-                ? i18n.t("support.updatesEmpty")
-                : i18n.t("support.empty")}
+              {archived
+                ? i18n.t("support.archivedUpdatesEmpty")
+                : updates
+                  ? i18n.t("support.updatesEmpty")
+                  : i18n.t("support.empty")}
             </p>
           ) : (
             <ol
@@ -376,45 +498,7 @@ export default function MerchantSupport() {
               ))}
             </ol>
           )}
-          {support.totalPages > 1 ? (
-            <nav
-              className="merchant-support-pagination"
-              aria-label={i18n.t("support.paginationLabel")}
-            >
-              {support.page > 1 ? (
-                <Link
-                  to={supportHref({
-                    view,
-                    page: support.page - 1,
-                    pageSize: support.pageSize,
-                  })}
-                >
-                  {i18n.t("support.previous")}
-                </Link>
-              ) : (
-                <span aria-disabled="true">{i18n.t("support.previous")}</span>
-              )}
-              <span>
-                {i18n.t("support.page", {
-                  page: i18n.formatNumber(support.page),
-                  totalPages: i18n.formatNumber(support.totalPages),
-                })}
-              </span>
-              {support.page < support.totalPages ? (
-                <Link
-                  to={supportHref({
-                    view,
-                    page: support.page + 1,
-                    pageSize: support.pageSize,
-                  })}
-                >
-                  {i18n.t("support.next")}
-                </Link>
-              ) : (
-                <span aria-disabled="true">{i18n.t("support.next")}</span>
-              )}
-            </nav>
-          ) : null}
+          {!updates && pagination}
         </s-section>
       </div>
     </s-page>

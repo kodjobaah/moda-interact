@@ -41,12 +41,12 @@ let tab: {
   location: { replace: ReturnType<typeof vi.fn> };
 };
 
-async function render() {
+async function render(snapshot = activation) {
   await act(async () =>
     root.render(
       <WhatsAppConsentActivationController
         t={(key) => key}
-        activation={activation}
+        activation={snapshot}
       />,
     ),
   );
@@ -77,6 +77,35 @@ afterEach(async () => {
 });
 
 describe("Shopify consent activation during automatic verification", () => {
+  it("verifies the drawer independently and lets a returning merchant recheck the cart", async () => {
+    const extensions = vi.fn().mockResolvedValue([
+      {
+        type: "theme_app_extension",
+        activations: [
+          { handle: "cart-drawer-consent", target: "body", status: "active" },
+        ],
+      },
+    ]);
+    vi.stubGlobal("shopify", { app: { extensions } });
+    await render({
+      ...activation,
+      gateState: "enabled",
+      setupPhase: "started",
+      cartStatus: "unavailable",
+      cartBlockPresence: "unknown",
+      drawerThemeActivationUrl: editorUrl,
+    });
+    expect(extensions).toHaveBeenCalledOnce();
+    expect(host.textContent).toContain("drawerEmbedEnabled");
+    const recheck = [...host.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("activationRecheck"),
+    );
+    await act(async () => recheck!.click());
+    expect(router.verification.submit).toHaveBeenCalledWith(
+      { intent: "verify" },
+      { method: "post", action: "/app/consent-activate" },
+    );
+  });
   it("keeps Activate clickable while verification runs, queues one click, then opens the editor", async () => {
     await render();
     await act(async () => window.dispatchEvent(new Event("focus")));

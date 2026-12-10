@@ -57,6 +57,7 @@ describe("single-action Shopify merchant consent activation", () => {
       'href="https://merchant.myshopify.com/admin/themes/current/editor?template=cart"',
     );
     expect(html).not.toContain("addAppBlockId");
+    expect(html).toContain("activationManualAdd");
   });
 
   it("supports a legacy gate-enabled store when the published cart is proven empty", () => {
@@ -187,8 +188,13 @@ describe("non-Plus cart drawer setup", () => {
     drawerThemeActivationUrl:
       "https://merchant.myshopify.com/admin/themes/current/editor?context=apps&template=cart&activateAppId=client-id%2Fcart-drawer-consent",
   };
-  it("offers one drawer enable link after the cart page is active", () => {
-    const html = render(enabledCart);
+  it("offers drawer setup when the cart page verification is unavailable", () => {
+    const html = render({
+      ...enabledCart,
+      cartStatus: "unavailable",
+      cartBlockPresence: "unknown",
+      setupPhase: "started",
+    });
     expect(html).toContain("recoverySettings.whatsappConsent.drawerTitle");
     expect(html).toContain("recoverySettings.whatsappConsent.drawerEnable");
     expect(html).toContain("activateAppId=");
@@ -221,12 +227,13 @@ describe("non-Plus cart drawer setup", () => {
     expect(html).toContain("recoverySettings.whatsappConsent.drawerEnable");
     expect(html).toContain("activateAppId=");
   });
-  it("does not present drawer activation on Plus or before cart activation", () => {
-    expect(render({ ...enabledCart, cartStatus: "unverified" })).not.toContain(
-      "drawerEnable",
-    );
-    expect(
-      render({ ...enabledCart, placement: "plus_checkout" }),
-    ).not.toContain("drawerEnable");
+  it("requires the shared consent setting for drawer setup and keeps it off Plus", () => {
+    const initialSetup = render({ ...cartBase, gateState: "disabled" });
+    expect(initialSetup).toContain('data-consent-card="cart-drawer"');
+    expect(initialSetup).toContain("recoverySetup.drawer");
+    expect(initialSetup).not.toContain("drawerEnable");
+
+    const plusSetup = render({ ...enabledCart, placement: "plus_checkout" });
+    expect(plusSetup).not.toContain('data-consent-card="cart-drawer"');
   });
 });

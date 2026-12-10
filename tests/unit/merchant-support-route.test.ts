@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 const authenticateAdmin = vi.fn();
 const resolveShopifyShop = vi.fn();
 const readMerchantSupportMessages = vi.fn();
+const archiveReadMerchantSystemUpdates = vi.fn();
 const composeMerchantMessage = vi.fn();
 const markMerchantSupportMessageRead = vi.fn();
 const markMerchantSupportMessagesRead = vi.fn();
@@ -14,6 +15,7 @@ vi.mock(
   "../../app/services/merchant-support/merchant-support-observability.server",
   () => ({
     recordMerchantSupportSendFailure,
+    recordMerchantSupportArchiveFailure: vi.fn(),
   }),
 );
 const merchantSupportRouteSource = await readFile(
@@ -38,6 +40,7 @@ vi.mock("../../app/services/shop/shop.service", () => ({
   shopService: { resolveShopifyShop },
 }));
 vi.mock("../../app/services/merchant-support/merchant-support.service", () => ({
+  archiveReadMerchantSystemUpdates,
   readMerchantSupportMessages,
   composeMerchantMessage,
   markMerchantSupportMessageRead,
@@ -97,7 +100,7 @@ describe("merchant support resource route", () => {
   it("loads system updates as their own paginated view", async () => {
     const result = await loader({
       request: new Request(
-        "https://example.test/app/merchant-support?view=updates&page=3&pageSize=10",
+        "https://example.test/app/merchant-support?view=updates&page=3&pageSize=50",
       ),
     });
     expect(readMerchantSupportMessages).toHaveBeenCalledExactlyOnceWith({
@@ -107,6 +110,26 @@ describe("merchant support resource route", () => {
       pageSize: 10,
     });
     expect(await result.json()).toMatchObject({ view: "updates" });
+  });
+
+  it("archives read notices for the authenticated shop and returns to the latest updates", async () => {
+    archiveReadMerchantSystemUpdates.mockResolvedValue(2);
+    const response = await action({
+      request: new Request(
+        "https://example.test/app/merchant-support?view=updates&page=2&shopId=other",
+        {
+          method: "POST",
+          body: new URLSearchParams({ intent: "archive-read-updates" }),
+        },
+      ),
+    });
+    expect(archiveReadMerchantSystemUpdates).toHaveBeenCalledExactlyOnceWith({
+      shopId: "internal-shop-1",
+    });
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe(
+      "/app/merchant-support?view=updates",
+    );
   });
 
   it("keeps authenticated pending reinstall support scoped to the internal shop", async () => {

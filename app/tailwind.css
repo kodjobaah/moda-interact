@@ -114,7 +114,7 @@ body {
   background: #e0eee6;
 }
 
-.merchant-support-views a[aria-current="page"] {
+.merchant-support-views a[aria-current] {
   background: #fff;
   color: #173d32;
   box-shadow: 0 1px 3px rgb(23 61 50 / 15%);
@@ -247,7 +247,8 @@ body {
 }
 
 .merchant-support-compose button,
-.merchant-support-message button {
+.merchant-support-message button,
+.merchant-support-update-actions button {
   width: fit-content;
   min-height: 36px;
   padding: 6px 14px;
@@ -269,7 +270,8 @@ body {
   color: #ffffff;
 }
 
-.merchant-support-compose button:disabled {
+.merchant-support-compose button:disabled,
+.merchant-support-update-actions button:disabled {
   cursor: default;
   opacity: 0.65;
 }
@@ -280,6 +282,29 @@ body {
   justify-content: space-between;
   gap: 12px;
   padding-top: 12px;
+}
+
+.merchant-support-update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.merchant-support-update-actions a {
+  color: #205e46;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+.merchant-support-update-actions form {
+  margin: 0;
+}
+
+.merchant-support-update-actions + .merchant-support-pagination {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dee8e2;
 }
 
 .merchant-support-pagination [aria-disabled="true"] {

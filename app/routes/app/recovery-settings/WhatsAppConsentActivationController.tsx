@@ -102,7 +102,7 @@ export default function WhatsAppConsentActivationController({
   const verifyDrawer = useCallback(async () => {
     if (
       activation.placement !== "non_plus_cart" ||
-      activation.cartStatus !== "active"
+      activation.gateState !== "enabled"
     )
       return;
     const app = (window as unknown as AppBridgeExtensionReader).shopify?.app;
@@ -115,7 +115,7 @@ export default function WhatsAppConsentActivationController({
     } catch {
       setDrawerStatus("unverified");
     }
-  }, [activation.placement, activation.cartStatus]);
+  }, [activation.placement, activation.gateState]);
 
   useEffect(() => {
     void verifyPlus();
@@ -279,7 +279,12 @@ export default function WhatsAppConsentActivationController({
       }
       drawerStatus={drawerStatus}
       onActivate={activate}
+      onVerify={() => {
+        checkPublishedPlacement();
+        void verifyDrawer();
+      }}
       busy={activationPending || activationFetcher.state !== "idle"}
+      checking={verificationFetcher.state !== "idle"}
       preparing={activationPending || activationFetcher.state !== "idle"}
       actionFailed={actionFailed}
       verificationFailed={verificationFailed}

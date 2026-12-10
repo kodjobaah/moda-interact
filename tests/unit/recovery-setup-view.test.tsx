@@ -32,7 +32,11 @@ it.each([
       .replaceAll("&amp;", "&");
     expect(renderedText).toContain(visible);
     for (const guidance of hidden) expect(renderedText).not.toContain(guidance);
-    if (placement === "non_plus_cart") expect(html).toContain(drawer);
+    if (placement === "non_plus_cart") {
+      expect(html).toContain("1. Add consent to the cart page");
+      expect(html).toContain("2. Enable consent in the cart drawer");
+      expect(html).toContain(drawer);
+    }
     expect(html).toContain("/app/recovery-settings#checkout-recovery");
     expect(html).toContain("/app/recovery-settings#recovery-offer-heading");
   },

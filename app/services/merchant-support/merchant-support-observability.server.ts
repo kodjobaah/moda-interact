@@ -60,6 +60,17 @@ export function recordMerchantSupportAcknowledgementFailure(
     error,
   );
 }
+export function recordMerchantSupportArchiveFailure(
+  shopId: unknown,
+  error: unknown,
+): void {
+  record(
+    "merchant.support.system_updates.archive.failed",
+    "archive_read_system_updates",
+    shopId,
+    error,
+  );
+}
 export function recordMerchantSupportSendFailure(
   shopId: unknown,
   error: unknown,

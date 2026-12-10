@@ -240,7 +240,7 @@ export async function readMerchantSupportMessages(input: {
   shopId: string;
   page?: number;
   pageSize?: number;
-  view?: "conversation" | "updates";
+  view?: "conversation" | "updates" | "archived";
   database?: DatabaseClient;
 }): Promise<MerchantSupportPage> {
   const page = clampPage(input.page ?? 1);
@@ -249,10 +249,12 @@ export async function readMerchantSupportMessages(input: {
   const offset = (page - 1) * pageSize;
   const viewFilter =
     input.view === "updates"
-      ? Prisma.sql`AND m."kind" = 'SYSTEM'`
-      : input.view === "conversation"
-        ? Prisma.sql`AND m."kind" IN ('MERCHANT', 'ADMINISTRATIVE')`
-        : Prisma.empty;
+      ? Prisma.sql`AND m."kind" = 'SYSTEM' AND m."archivedAt" IS NULL`
+      : input.view === "archived"
+        ? Prisma.sql`AND m."kind" = 'SYSTEM' AND m."archivedAt" IS NOT NULL`
+        : input.view === "conversation"
+          ? Prisma.sql`AND m."kind" IN ('MERCHANT', 'ADMINISTRATIVE')`
+          : Prisma.sql`AND m."archivedAt" IS NULL`;
   const direction = input.view ? Prisma.sql`DESC` : Prisma.sql`ASC`;
   let rows: { messages: MessageRow[]; total: number; unread: number };
   let operation = "read_support_page";
@@ -370,6 +372,30 @@ export async function readMerchantSupportUnreadCount(input: {
     recordMerchantSupportReadFailure(input.shopId, error, "read_unread_count");
     throw error;
   }
+}
+
+export async function archiveReadMerchantSystemUpdates(input: {
+  shopId: string;
+  database?: DatabaseClient;
+}): Promise<number> {
+  const database = input.database ?? (prisma as unknown as DatabaseClient);
+  return database.$transaction((tx) =>
+    tx.$executeRaw(Prisma.sql`
+    WITH eligible AS MATERIALIZED (
+      SELECT m."id"
+      FROM "support"."MerchantSupportMessage" m
+      JOIN "support"."MerchantSupportThread" t ON t."id" = m."threadId"
+      WHERE t."shopId" = ${input.shopId}
+        AND m."kind" = 'SYSTEM' AND m."state" = 'AVAILABLE'
+        AND m."readAt" IS NOT NULL AND m."archivedAt" IS NULL
+      ORDER BY m."id" ASC FOR UPDATE OF m
+    )
+    UPDATE "support"."MerchantSupportMessage" m
+    SET "archivedAt" = NOW(), "updatedAt" = NOW()
+    FROM eligible e
+    WHERE m."id" = e."id" AND m."archivedAt" IS NULL
+  `),
+  );
 }
 
 export async function markMerchantSupportMessagesRead(input: {

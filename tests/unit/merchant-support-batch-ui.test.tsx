@@ -151,14 +151,15 @@ it("does not refresh after unmount while the request is pending", async () => {
 it("puts the composer first and gives system updates their own paging links", async () => {
   const loadConversation = loader.getMockImplementation()!;
   loader.mockImplementation(({ request }: any = {}) => {
-    if (new URL(request.url).searchParams.get("view") !== "updates")
-      return loadConversation();
+    const view = new URL(request.url).searchParams.get("view");
+    if (view !== "updates" && view !== "archived") return loadConversation();
     return {
       merchantUi: {},
-      view: "updates",
+      view,
       page: 1,
       pageSize: 10,
       totalPages: 2,
+      total: 14,
       items: [],
     };
   });
@@ -180,8 +181,21 @@ it("puts the composer first and gives system updates their own paging links", as
   );
   expect(host.textContent).toContain("support.updatesEmpty");
   expect(
-    host.querySelector(
-      'a[href="/app/merchant-support?view=updates&page=2&pageSize=10"]',
-    ),
+    host.querySelector('a[href="/app/merchant-support?view=updates&page=2"]'),
+  ).not.toBeNull();
+  expect(
+    host.querySelector(".merchant-support-pagination")?.textContent,
+  ).toContain("support.olderUpdates");
+  expect(
+    host.querySelector('input[value="archive-read-updates"]'),
+  ).not.toBeNull();
+  const archive = host.querySelector<HTMLAnchorElement>(
+    'a[href="/app/merchant-support?view=archived"]',
+  )!;
+  await act(async () => archive.click());
+  expect(host.textContent).toContain("support.archivedUpdatesEmpty");
+  expect(host.querySelector('input[value="archive-read-updates"]')).toBeNull();
+  expect(
+    host.querySelector('a[href="/app/merchant-support?view=archived&page=2"]'),
   ).not.toBeNull();
 });

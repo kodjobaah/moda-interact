@@ -30,26 +30,23 @@ export default function RecoverySetupView({
           <h2>{t("recoverySettings.whatsappConsent.title")}</h2>
           {placement === "unknown" ? (
             <p>{t("recoverySettings.whatsappConsent.unknownPlan")}</p>
-          ) : (
+          ) : isPlus ? (
             <>
-              <p>
-                {t(
-                  isPlus
-                    ? "recoverySettings.whatsappConsent.plusBody"
-                    : "recoverySettings.whatsappConsent.cartBody",
-                )}
-              </p>
-              <p>
-                {t(
-                  isPlus
-                    ? "recoverySettings.whatsappConsent.plusVerify"
-                    : "recoverySettings.whatsappConsent.cartVerify",
-                )}
-              </p>
-              {placement === "non_plus_cart" ? (
-                <p>{t("recoverySetup.drawer")}</p>
-              ) : null}
+              <p>{t("recoverySettings.whatsappConsent.plusBody")}</p>
+              <p>{t("recoverySettings.whatsappConsent.plusVerify")}</p>
             </>
+          ) : (
+            <div className="moda-recovery-consent-grid">
+              <article className="moda-recovery-consent-card">
+                <h3>1. {t("recoverySettings.whatsappConsent.cartTitle")}</h3>
+                <p>{t("recoverySettings.whatsappConsent.cartBody")}</p>
+                <p>{t("recoverySettings.whatsappConsent.cartVerify")}</p>
+              </article>
+              <article className="moda-recovery-consent-card">
+                <h3>2. {t("recoverySettings.whatsappConsent.drawerTitle")}</h3>
+                <p>{t("recoverySetup.drawer")}</p>
+              </article>
+            </div>
           )}
           <Link to="/app/recovery-settings#whatsapp-consent">
             {t("recoverySettings.whatsappConsent.title")}

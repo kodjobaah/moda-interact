@@ -41,7 +41,12 @@ export function getCartPrimaryAction(
     return { key: "activationManage", needsPreparation: false };
   }
   if (presence === "disabled" || presence === "enabled") {
-    return { key: "activationEnable", needsPreparation: false };
+    return {
+      key: "activationEnable",
+      needsPreparation:
+        activation.gateState === "disabled" &&
+        activation.setupPhase !== "unknown",
+    };
   }
   if (
     activation.setupPhase === "active" &&
@@ -73,7 +78,9 @@ export default function WhatsAppCustomerConsent({
   plusStatusOverride,
   drawerStatus = "unverified",
   onActivate,
+  onVerify,
   busy = false,
+  checking = false,
   preparing = false,
   actionFailed = false,
   verificationFailed = false,
@@ -84,7 +91,9 @@ export default function WhatsAppCustomerConsent({
   plusStatusOverride?: ThemeActivationStatus;
   drawerStatus?: "active" | "inactive" | "unverified";
   onActivate?: () => void;
+  onVerify?: () => void;
   busy?: boolean;
+  checking?: boolean;
   preparing?: boolean;
   actionFailed?: boolean;
   verificationFailed?: boolean;
@@ -125,6 +134,11 @@ export default function WhatsAppCustomerConsent({
       : "activationAction"
     : cartAction.key;
   const canOpenEditor = Boolean(editorUrl);
+  const drawerUrl =
+    activation.gateState === "enabled"
+      ? activation.drawerThemeActivationUrl
+      : null;
+  const resumingCart = isCart && cartAction.key === "activationContinue";
 
   return (
     <section
@@ -160,6 +174,7 @@ export default function WhatsAppCustomerConsent({
             data-consent-card={isPlus ? "plus-checkout" : "cart-block"}
           >
             <h3>
+              {isCart ? "1. " : null}
               {t(
                 isPlus
                   ? "recoverySettings.whatsappConsent.plusTitle"
@@ -212,6 +227,23 @@ export default function WhatsAppCustomerConsent({
                 {t("recoverySettings.whatsappConsent.statusUnavailable")}
               </p>
             )}
+            {resumingCart && (
+              <>
+                <p>
+                  {t("recoverySettings.whatsappConsent.activationManualAdd")}
+                </p>
+                {onVerify && (
+                  <button
+                    type="button"
+                    onClick={onVerify}
+                    disabled={busy || checking}
+                    aria-busy={checking}
+                  >
+                    {t("recoverySettings.whatsappConsent.activationRecheck")}
+                  </button>
+                )}
+              </>
+            )}
             {actionFailed ? (
               <p role="alert">
                 {t("recoverySettings.whatsappConsent.activationFailed")}
@@ -240,11 +272,17 @@ export default function WhatsAppCustomerConsent({
                   : "recoverySettings.whatsappConsent.cartVerify",
               )}
             </p>
-            {isCart &&
-            status === "active" &&
-            activation.drawerThemeActivationUrl ? (
+          </article>
+        )}
+        {isCart ? (
+          <article
+            className="moda-recovery-consent-card"
+            data-consent-card="cart-drawer"
+          >
+            <h3>2. {t("recoverySettings.whatsappConsent.drawerTitle")}</h3>
+            <p>{t("recoverySetup.drawer")}</p>
+            {drawerUrl ? (
               <div data-consent-drawer-activation>
-                <h4>{t("recoverySettings.whatsappConsent.drawerTitle")}</h4>
                 <p role="status">
                   {t(
                     drawerStatus === "active"
@@ -256,8 +294,8 @@ export default function WhatsAppCustomerConsent({
                   className="moda-recovery-consent-action"
                   href={
                     drawerStatus === "active"
-                      ? editorUrl!
-                      : activation.drawerThemeActivationUrl
+                      ? (editorUrl ?? drawerUrl)
+                      : drawerUrl
                   }
                   target="_blank"
                   rel="noopener noreferrer"
@@ -271,7 +309,7 @@ export default function WhatsAppCustomerConsent({
               </div>
             ) : null}
           </article>
-        )}
+        ) : null}
       </div>
       <details className="moda-recovery-consent-guidance">
         <summary>

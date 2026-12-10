@@ -6,6 +6,7 @@ import {
   type MerchantSupportPostgresFixture,
 } from "../helpers/merchant-support-postgres";
 import {
+  archiveReadMerchantSystemUpdates,
   composeMerchantMessage,
   markMerchantSupportMessagesRead,
   readMerchantSupportMessages,
@@ -136,6 +137,60 @@ describe.skipIf(process.env.MODA_DISPOSABLE_INTEGRATION !== "1")(
         `b-${suffix}`,
       ]);
     });
+    it("archives only read system notices for the selected shop and retains them for review", async () => {
+      const thread = await seed();
+      const foreignThread = await db.merchantSupportThread.findUniqueOrThrow({
+        where: { shopId: foreignId },
+      });
+      await db.merchantSupportMessage.createMany({
+        data: [
+          { id: `unread-update-${suffix}`, threadId: thread.id },
+          {
+            id: `foreign-update-${suffix}`,
+            threadId: foreignThread.id,
+            readAt: new Date(),
+          },
+        ].map((message) => ({
+          ...message,
+          kind: "SYSTEM",
+          state: "AVAILABLE",
+          originalBody: "System update",
+          sourceLanguageTag: "en",
+          systemCode: "FIXTURE",
+        })),
+      });
+      await markMerchantSupportMessagesRead({
+        shopId,
+        messageIds: [`a-${suffix}`, `b-${suffix}`],
+        database: db,
+      });
+
+      expect(
+        await archiveReadMerchantSystemUpdates({ shopId, database: db }),
+      ).toBe(1);
+      expect(
+        await archiveReadMerchantSystemUpdates({ shopId, database: db }),
+      ).toBe(0);
+      for (const [owner, view, expected] of [
+        [shopId, "updates", [`unread-update-${suffix}`]],
+        [shopId, "archived", [`b-${suffix}`]],
+        [
+          shopId,
+          "conversation",
+          [`a-${suffix}`, `merchant-${suffix}`, `unseen-${suffix}`],
+        ],
+        [foreignId, "updates", [`foreign-update-${suffix}`]],
+        [foreignId, "archived", []],
+      ] as const) {
+        const page = await readMerchantSupportMessages({
+          shopId: owner,
+          view,
+          database: db,
+        });
+        expect(page.items.map(({ id }) => id).sort()).toEqual(expected);
+      }
+    });
+
     it("rejects mixed sets atomically and succeeds without rewriting already-read rows", async () => {
       await seed();
       for (const bad of ["foreign", "processing", "merchant", "missing"]) {

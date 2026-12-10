@@ -1538,16 +1538,6 @@
   color: #fff;
 }
 /* The drawer is a secondary placement, but its editor link is still a real action. */
-.moda-recovery-consent-card [data-consent-drawer-activation] {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--recovery-line);
-}
-.moda-recovery-consent-card [data-consent-drawer-activation] h4 {
-  margin: 0 0 8px;
-  color: var(--recovery-green-900);
-  font-size: 14px;
-}
 /* Both editor-navigation links use the same button appearance; retain anchor semantics. */
 .moda-recovery-consent-card .moda-recovery-consent-action:hover {
   background: var(--recovery-green-900);
