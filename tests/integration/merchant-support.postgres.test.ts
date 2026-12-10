@@ -115,6 +115,27 @@ describe.skipIf(process.env.MODA_DISPOSABLE_INTEGRATION !== "1")(
         }) + "\n",
       );
     });
+    it("paginates support conversations independently of system updates", async () => {
+      await seed();
+      const conversation = await readMerchantSupportMessages({
+        shopId,
+        view: "conversation",
+        database: db,
+      });
+      const updates = await readMerchantSupportMessages({
+        shopId,
+        view: "updates",
+        database: db,
+      });
+      expect(conversation).toMatchObject({ total: 3, unread: 2 });
+      expect(conversation.items.map((message) => message.id).sort()).toEqual(
+        ["a", "merchant", "unseen"].map((id) => `${id}-${suffix}`),
+      );
+      expect(updates).toMatchObject({ total: 1, unread: 1 });
+      expect(updates.items.map((message) => message.id)).toEqual([
+        `b-${suffix}`,
+      ]);
+    });
     it("rejects mixed sets atomically and succeeds without rewriting already-read rows", async () => {
       await seed();
       for (const bad of ["foreign", "processing", "merchant", "missing"]) {

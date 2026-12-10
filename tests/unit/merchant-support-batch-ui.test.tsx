@@ -56,6 +56,50 @@ afterEach(async () => {
 async function mount() {
   await act(async () => root.render(<RouterProvider router={router} />));
 }
+
+it("keeps a failed draft and clears it after a successful send", async () => {
+  const send = vi
+    .fn()
+    .mockResolvedValueOnce(
+      Response.json({ errorCode: "SEND_FAILED" }, { status: 400 }),
+    )
+    .mockResolvedValueOnce(Response.json({ messageId: "sent-message" }));
+  router.dispose();
+  router = createMemoryRouter(
+    [
+      {
+        path: "/app/merchant-support",
+        loader: () => ({ merchantUi: {}, items: [], page: 1, totalPages: 1 }),
+        action: send,
+        Component: MerchantSupport,
+      },
+    ],
+    { initialEntries: ["/app/merchant-support"] },
+  );
+  await mount();
+  const textarea = host.querySelector("textarea")!;
+  const button = host.querySelector<HTMLButtonElement>(
+    'button[type="submit"]',
+  )!;
+  expect(button.disabled).toBe(true);
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(
+      HTMLTextAreaElement.prototype,
+      "value",
+    )!.set!.call(textarea, "Can you look into my recovery?");
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  expect(button.disabled).toBe(false);
+  await act(async () => button.click());
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+    "support.sendFailed",
+  );
+  expect(textarea.value).toBe("Can you look into my recovery?");
+  await act(async () => button.click());
+  expect(textarea.value).toBe("");
+  expect(host.textContent).toContain("support.messageSent");
+  expect(send).toHaveBeenCalledTimes(2);
+});
 it("posts fifty rendered IDs once and triggers one router refresh", async () => {
   const fetcher = vi
     .fn()
@@ -102,4 +146,42 @@ it("does not refresh after unmount while the request is pending", async () => {
   });
   expect(loader).toHaveBeenCalledOnce();
   root = createRoot(host);
+});
+
+it("puts the composer first and gives system updates their own paging links", async () => {
+  const loadConversation = loader.getMockImplementation()!;
+  loader.mockImplementation(({ request }: any = {}) => {
+    if (new URL(request.url).searchParams.get("view") !== "updates")
+      return loadConversation();
+    return {
+      merchantUi: {},
+      view: "updates",
+      page: 1,
+      pageSize: 10,
+      totalPages: 2,
+      items: [],
+    };
+  });
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
+  await mount();
+  expect(
+    Array.from(host.querySelectorAll("s-section"), (section) =>
+      section.getAttribute("heading"),
+    ),
+  ).toEqual(["support.contactHeading", "support.thread"]);
+
+  const updates = Array.from(host.querySelectorAll("a")).find(
+    (link) => link.textContent === "support.updates",
+  );
+  await act(async () => updates!.click());
+  expect(host.querySelector("textarea")).toBeNull();
+  expect(host.querySelector('[aria-current="page"]')?.textContent).toBe(
+    "support.updates",
+  );
+  expect(host.textContent).toContain("support.updatesEmpty");
+  expect(
+    host.querySelector(
+      'a[href="/app/merchant-support?view=updates&page=2&pageSize=10"]',
+    ),
+  ).not.toBeNull();
 });

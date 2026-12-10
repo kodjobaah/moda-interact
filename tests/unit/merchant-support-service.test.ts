@@ -160,19 +160,57 @@ describe("merchant support compose", () => {
     );
   });
 
-  it("only exposes an outbound source body when its required translation is available", () => {
-    expect(supportServiceSource).toContain(
-      'originalBody: !translationRequired || message.translationStatus === "AVAILABLE"',
-    );
-    expect(supportServiceSource).toContain(
-      'message.translationStatus === "AVAILABLE" ? message.translatedBody : null',
-    );
-    expect(supportServiceSource).toContain('m."systemCode", m."systemVersion"');
-    expect(supportServiceSource).toContain("systemCode: message.systemCode");
-    expect(supportServiceSource).toContain(
-      "systemVersion: message.systemVersion",
-    );
-  });
+  it.each([
+    [
+      "conversation",
+      "ADMINISTRATIVE",
+      "m.\"kind\" IN ('MERCHANT', 'ADMINISTRATIVE')",
+    ],
+    ["updates", "SYSTEM", "m.\"kind\" = 'SYSTEM'"],
+  ] as const)(
+    "paginates %s and protects source text pending translation",
+    async (view, kind, filter) => {
+      const message = {
+        id: "newest",
+        kind,
+        state: "AVAILABLE",
+        originalBody: "Source message",
+        sourceLanguageTag: "en",
+        displayLanguageTag: "fr",
+        translatedBody: null,
+        translationStatus: null,
+        createdAt: new Date("2026-10-27T12:00:00.000Z"),
+        readAt: null,
+      };
+      const query = vi
+        .fn()
+        .mockResolvedValueOnce([message])
+        .mockResolvedValueOnce([{ count: 3n, unread: 1n }]);
+      const database = {
+        $transaction: vi.fn(async (callback) => callback({ $queryRaw: query })),
+      };
+      const page = await readMerchantSupportMessages({
+        shopId: "shop-1",
+        view,
+        pageSize: 1,
+        database,
+      });
+
+      expect(page).toMatchObject({ total: 3, unread: 1, totalPages: 3 });
+      expect(page.items[0]).toMatchObject({
+        kind,
+        originalBody: "",
+        displayBody: null,
+      });
+      for (const [statement] of query.mock.calls) {
+        expect(statement.sql).toContain(filter);
+        expect(statement.values).toContain("shop-1");
+      }
+      expect(query.mock.calls[0]?.[0].sql).toContain(
+        'ORDER BY m."createdAt" DESC, m."id" DESC',
+      );
+    },
+  );
 
   it("projects only a tenant-matched initial outreach recovery target", async () => {
     const message = {

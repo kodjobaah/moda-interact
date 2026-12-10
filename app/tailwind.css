@@ -86,8 +86,38 @@ body {
 
 .merchant-support-page {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   padding-bottom: 32px;
+}
+
+.merchant-support-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #d5e3dc;
+  border-radius: 12px;
+  background: #eef5f1;
+}
+
+.merchant-support-views a {
+  flex: 1 1 auto;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #33554a;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+
+.merchant-support-views a:hover {
+  background: #e0eee6;
+}
+
+.merchant-support-views a[aria-current="page"] {
+  background: #fff;
+  color: #173d32;
+  box-shadow: 0 1px 3px rgb(23 61 50 / 15%);
 }
 
 .merchant-support-thread {
@@ -99,57 +129,128 @@ body {
 }
 
 .merchant-support-message {
-  max-width: 720px;
-  padding: 16px;
-  border: 1px solid rgb(40 107 80 / 24%);
-  border-radius: 8px;
-  background: #ffffff;
-}
-
-.merchant-support-message-system {
-  border-left: 4px solid #a65f2b;
-}
-
-.merchant-support-message-administrative {
-  border-left: 4px solid #286b50;
+  justify-self: start;
+  width: fit-content;
+  max-width: min(100%, 38rem);
+  padding: 12px 16px;
+  border: 1px solid #d5e3dc;
+  border-radius: 12px;
+  background: #f7faf8;
 }
 
 .merchant-support-message-merchant {
-  margin-left: auto;
-  border-right: 4px solid #286b50;
-  background: #e3f0e8;
+  justify-self: end;
+  background: #e4f2e9;
+  border-color: #c7dfd0;
 }
 
-.merchant-support-message-header,
+.merchant-support-message p {
+  margin: 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.merchant-support-message-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 4px;
+}
+
+.merchant-support-message-header time,
+.merchant-support-compose-actions #message-count {
+  color: #4f635a;
+  font-size: 0.8rem;
+}
+
+.merchant-support-updates {
+  gap: 0;
+}
+
+.merchant-support-message-system {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  width: 100%;
+  max-width: none;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid #dee8e2;
+  border-radius: 0;
+  background: transparent;
+}
+
+.merchant-support-message-system:last-child {
+  border-bottom: 0;
+}
+
+.merchant-support-message-system .merchant-support-message-header {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+
+.merchant-support-message-system p {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.merchant-support-message a,
+.merchant-support-pagination a {
+  color: #205e46;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
 .merchant-support-compose {
   display: grid;
   gap: 8px;
 }
 
-.merchant-support-message-header {
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-}
-
-.merchant-support-message-header time {
-  color: #616161;
-  font-size: 0.8rem;
-}
-
 .merchant-support-compose textarea {
-  min-height: 120px;
+  width: 100%;
+  min-height: 86px;
+  box-sizing: border-box;
   resize: vertical;
-  padding: 10px;
-  border: 2px solid #286b50;
+  padding: 10px 12px;
+  border: 1px solid #82988d;
   border-radius: 8px;
+  background: #fff;
   font: inherit;
+}
+
+.merchant-support-compose textarea:focus-visible,
+.merchant-support-views a:focus-visible,
+.merchant-support-message a:focus-visible,
+.merchant-support-page button:focus-visible {
+  outline: 2px solid #286b50;
+  outline-offset: 2px;
+}
+
+.merchant-support-compose-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.merchant-support-compose p {
+  margin: 0;
+}
+
+.merchant-support-error {
+  color: #982e26;
 }
 
 .merchant-support-compose button,
 .merchant-support-message button {
   width: fit-content;
-  min-height: 40px;
-  padding: 8px 16px;
+  min-height: 36px;
+  padding: 6px 14px;
   border: 1px solid #286b50;
   border-radius: 8px;
   background: #ffffff;
@@ -159,26 +260,42 @@ body {
   font-weight: 700;
 }
 
+.merchant-support-message button {
+  margin-top: 8px;
+}
+
 .merchant-support-compose button {
   background: #286b50;
   color: #ffffff;
 }
 
 .merchant-support-compose button:disabled {
-  cursor: wait;
+  cursor: default;
   opacity: 0.65;
 }
 
 .merchant-support-pagination {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 16px;
+  gap: 12px;
+  padding-top: 12px;
 }
 
-.merchant-support-pagination a {
-  color: #286b50;
-  font-weight: 700;
+.merchant-support-pagination [aria-disabled="true"] {
+  color: #576a61;
+}
+
+@media (max-width: 540px) {
+  .merchant-support-message-system {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .merchant-support-message-system .merchant-support-message-header,
+  .merchant-support-message-system p {
+    grid-column: 1;
+    grid-row: auto;
+  }
 }
 
 .dashboard-table {

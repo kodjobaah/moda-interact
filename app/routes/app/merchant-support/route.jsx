@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import {
   RouterContextProvider,
   Link,
   useFetcher,
   useLoaderData,
+  useNavigate,
   useRevalidator,
 } from "react-router";
 import {
@@ -43,8 +44,11 @@ export async function loader({
     redirectTo: "/auth/login",
   });
   const url = new URL(request.url);
+  const view =
+    url.searchParams.get("view") === "updates" ? "updates" : "conversation";
   const support = await readMerchantSupportMessages({
     shopId: shop.id,
+    view,
     page: Number(url.searchParams.get("page") ?? "1"),
     pageSize: Number(url.searchParams.get("pageSize") ?? "25"),
   });
@@ -57,6 +61,7 @@ export async function loader({
   });
   return Response.json({
     ...support,
+    view,
     merchantUi: merchantUiContext(shop, session),
     merchantExperienceState,
   });
@@ -176,13 +181,26 @@ export async function action({
   }
 }
 
+/** @param {{ view: string, page?: number, pageSize?: number }} options */
+function supportHref({ view, page = 1, pageSize = 25 }) {
+  const params = new URLSearchParams();
+  if (view === "updates") params.set("view", "updates");
+  if (page > 1) params.set("page", String(page));
+  if (pageSize !== 25) params.set("pageSize", String(pageSize));
+  return `/app/merchant-support${params.size ? `?${params}` : ""}`;
+}
+
 export default function MerchantSupport() {
   const support = useLoaderData();
   const fetcher = useFetcher();
+  const navigate = useNavigate();
   const { revalidate } = useRevalidator();
   const i18n = createMerchantI18n(support.merchantUi);
+  const updates = support.view === "updates";
+  const view = updates ? "updates" : "conversation";
   const [body, setBody] = useState("");
   const [validationError, setValidationError] = useState("");
+  const lastSentMessage = useRef(/** @type {string | null} */ (null));
   const actionError =
     fetcher.data?.errorCode === "UNSUPPORTED_ACTION"
       ? i18n.t("support.unsupportedAction")
@@ -203,6 +221,30 @@ export default function MerchantSupport() {
   const unreadMessageKey = JSON.stringify(unreadMessageIds);
 
   useEffect(() => {
+    const messageId = fetcher.data?.messageId;
+    if (
+      fetcher.state !== "idle" ||
+      !messageId ||
+      lastSentMessage.current === messageId
+    )
+      return;
+    lastSentMessage.current = messageId;
+    setBody("");
+    if (!updates && support.page > 1) {
+      void navigate(
+        supportHref({ view: "conversation", pageSize: support.pageSize }),
+      );
+    }
+  }, [
+    fetcher.data,
+    fetcher.state,
+    navigate,
+    support.page,
+    support.pageSize,
+    updates,
+  ]);
+
+  useEffect(() => {
     let cancelled = false;
     void markUnreadMessages({
       messageIds: JSON.parse(unreadMessageKey),
@@ -217,6 +259,7 @@ export default function MerchantSupport() {
   /** @param {import("react").FormEvent<HTMLFormElement>} event */
   function submitMessage(event) {
     event.preventDefault();
+    if (fetcher.state !== "idle") return;
     try {
       AuthoredSupportBodySchema.parse(body);
     } catch {
@@ -225,17 +268,104 @@ export default function MerchantSupport() {
     }
     setValidationError("");
     fetcher.submit({ intent: "compose", body }, { method: "post" });
-    setBody("");
   }
 
   return (
     <s-page heading={i18n.t("merchantNav.support")}>
       <div className="merchant-support-page moda-page-shell moda-page-shell--narrow">
-        <s-section heading={i18n.t("support.thread")}>
+        <nav
+          className="merchant-support-views"
+          aria-label={i18n.t("merchantNav.support")}
+        >
+          <Link
+            to={supportHref({
+              view: "conversation",
+              pageSize: support.pageSize,
+            })}
+            aria-current={updates ? undefined : "page"}
+          >
+            {i18n.t("support.thread")}
+          </Link>
+          <Link
+            to={supportHref({ view: "updates", pageSize: support.pageSize })}
+            aria-current={updates ? "page" : undefined}
+          >
+            {i18n.t("support.updates")}
+          </Link>
+        </nav>
+        {!updates && (
+          <s-section heading={i18n.t("support.contactHeading")}>
+            <form
+              className="merchant-support-compose"
+              onSubmit={submitMessage}
+              noValidate
+            >
+              <label htmlFor="message-body">
+                {i18n.t("support.messageLabel")}
+              </label>
+              <textarea
+                id="message-body"
+                dir="auto"
+                rows={3}
+                value={body}
+                onChange={(event) => {
+                  setBody(event.target.value);
+                  setValidationError("");
+                }}
+                disabled={fetcher.state !== "idle"}
+                aria-describedby={
+                  validationError || actionError
+                    ? "message-count message-error"
+                    : "message-count"
+                }
+                aria-invalid={validationError ? true : undefined}
+                required
+              />
+              {validationError || actionError ? (
+                <p
+                  className="merchant-support-error"
+                  id="message-error"
+                  role="alert"
+                >
+                  {validationError || actionError}
+                </p>
+              ) : null}
+              <div className="merchant-support-compose-actions">
+                <div id="message-count">
+                  {i18n.formatNumber(graphemeCount)}/{i18n.formatNumber(500)}
+                </div>
+                <button
+                  type="submit"
+                  disabled={fetcher.state !== "idle" || !body.trim()}
+                >
+                  {fetcher.state !== "idle"
+                    ? i18n.t("support.sending")
+                    : i18n.t("support.send")}
+                </button>
+              </div>
+              {fetcher.state === "idle" && fetcher.data?.messageId && !body && (
+                <p role="status">{i18n.t("support.messageSent")}</p>
+              )}
+            </form>
+          </s-section>
+        )}
+        <s-section
+          heading={i18n.t(updates ? "support.updates" : "support.thread")}
+        >
           {messages.length === 0 ? (
-            <p>{i18n.t("support.empty")}</p>
+            <p>
+              {updates
+                ? i18n.t("support.updatesEmpty")
+                : i18n.t("support.empty")}
+            </p>
           ) : (
-            <ol className="merchant-support-thread">
+            <ol
+              className={
+                updates
+                  ? "merchant-support-thread merchant-support-updates"
+                  : "merchant-support-thread"
+              }
+            >
               {messages.map((/** @type {any} */ message) => (
                 <MessageCard
                   key={message.id}
@@ -252,7 +382,13 @@ export default function MerchantSupport() {
               aria-label={i18n.t("support.paginationLabel")}
             >
               {support.page > 1 ? (
-                <Link to={`/app/merchant-support?page=${support.page - 1}`}>
+                <Link
+                  to={supportHref({
+                    view,
+                    page: support.page - 1,
+                    pageSize: support.pageSize,
+                  })}
+                >
                   {i18n.t("support.previous")}
                 </Link>
               ) : (
@@ -265,7 +401,13 @@ export default function MerchantSupport() {
                 })}
               </span>
               {support.page < support.totalPages ? (
-                <Link to={`/app/merchant-support?page=${support.page + 1}`}>
+                <Link
+                  to={supportHref({
+                    view,
+                    page: support.page + 1,
+                    pageSize: support.pageSize,
+                  })}
+                >
                   {i18n.t("support.next")}
                 </Link>
               ) : (
@@ -273,37 +415,6 @@ export default function MerchantSupport() {
               )}
             </nav>
           ) : null}
-        </s-section>
-        <s-section heading={i18n.t("support.contactHeading")}>
-          <form
-            className="merchant-support-compose"
-            onSubmit={submitMessage}
-            noValidate
-          >
-            <label htmlFor="message-body">
-              {i18n.t("support.messageLabel")}
-            </label>
-            <textarea
-              id="message-body"
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              aria-describedby="message-count message-error"
-              required
-            />
-            <div id="message-count" aria-live="polite">
-              {i18n.formatNumber(graphemeCount)}/{i18n.formatNumber(500)}
-            </div>
-            {validationError || actionError ? (
-              <p id="message-error" role="alert">
-                {validationError || actionError}
-              </p>
-            ) : null}
-            <button type="submit" disabled={fetcher.state !== "idle"}>
-              {fetcher.state === "submitting"
-                ? i18n.t("support.sending")
-                : i18n.t("support.send")}
-            </button>
-          </form>
         </s-section>
       </div>
     </s-page>
@@ -347,9 +458,7 @@ function MessageCard({ message, i18n, merchantExperienceState }) {
   const isMerchant = message.kind === "MERCHANT";
   const label = isMerchant
     ? i18n.t("support.you")
-    : message.kind === "SYSTEM"
-      ? i18n.t("support.system")
-      : i18n.t("support.modaSupport");
+    : i18n.t("support.modaSupport");
   const hasTranslation = message.isTranslated === true;
   const [showOriginal, setShowOriginal] = useState(false);
   const unavailable = !isMerchant && message.displayBody === null;
@@ -381,7 +490,7 @@ function MessageCard({ message, i18n, merchantExperienceState }) {
       className={`merchant-support-message merchant-support-message-${message.kind.toLowerCase()}`}
     >
       <div className="merchant-support-message-header">
-        <strong>{label}</strong>
+        {message.kind !== "SYSTEM" && <strong>{label}</strong>}
         <time dateTime={message.createdAt}>
           {i18n.formatDateTime(message.createdAt)}
         </time>

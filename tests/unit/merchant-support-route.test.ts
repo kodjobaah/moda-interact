@@ -88,9 +88,25 @@ describe("merchant support resource route", () => {
     });
     expect(readMerchantSupportMessages).toHaveBeenCalledWith({
       shopId: "internal-shop-1",
+      view: "conversation",
       page: 2,
       pageSize: 25,
     });
+  });
+
+  it("loads system updates as their own paginated view", async () => {
+    const result = await loader({
+      request: new Request(
+        "https://example.test/app/merchant-support?view=updates&page=3&pageSize=10",
+      ),
+    });
+    expect(readMerchantSupportMessages).toHaveBeenCalledExactlyOnceWith({
+      shopId: "internal-shop-1",
+      view: "updates",
+      page: 3,
+      pageSize: 10,
+    });
+    expect(await result.json()).toMatchObject({ view: "updates" });
   });
 
   it("keeps authenticated pending reinstall support scoped to the internal shop", async () => {

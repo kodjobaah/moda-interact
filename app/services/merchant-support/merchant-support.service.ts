@@ -240,12 +240,20 @@ export async function readMerchantSupportMessages(input: {
   shopId: string;
   page?: number;
   pageSize?: number;
+  view?: "conversation" | "updates";
   database?: DatabaseClient;
 }): Promise<MerchantSupportPage> {
   const page = clampPage(input.page ?? 1);
   const pageSize = clampPageSize(input.pageSize ?? 25);
   const database = input.database ?? (prisma as unknown as DatabaseClient);
   const offset = (page - 1) * pageSize;
+  const viewFilter =
+    input.view === "updates"
+      ? Prisma.sql`AND m."kind" = 'SYSTEM'`
+      : input.view === "conversation"
+        ? Prisma.sql`AND m."kind" IN ('MERCHANT', 'ADMINISTRATIVE')`
+        : Prisma.empty;
+  const direction = input.view ? Prisma.sql`DESC` : Prisma.sql`ASC`;
   let rows: { messages: MessageRow[]; total: number; unread: number };
   let operation = "read_support_page";
   try {
@@ -272,7 +280,8 @@ export async function readMerchantSupportMessages(input: {
       ) tr ON true
       WHERE t."shopId" = ${input.shopId}
         AND ${MERCHANT_VISIBLE_MESSAGE_PREDICATE}
-      ORDER BY m."createdAt" ASC, m."id" ASC
+        ${viewFilter}
+      ORDER BY m."createdAt" ${direction}, m."id" ${direction}
       LIMIT ${pageSize} OFFSET ${offset}
     `);
       operation = "read_support_aggregate";
@@ -285,6 +294,7 @@ export async function readMerchantSupportMessages(input: {
       INNER JOIN "support"."MerchantSupportThread" t ON t."id" = m."threadId"
       WHERE t."shopId" = ${input.shopId}
         AND ${MERCHANT_VISIBLE_MESSAGE_PREDICATE}
+        ${viewFilter}
     `);
       return { messages, total: Number(count), unread: Number(unread) };
     });
@@ -293,13 +303,15 @@ export async function readMerchantSupportMessages(input: {
     throw error;
   }
 
+  const messages =
+    input.view === "conversation" ? rows.messages.reverse() : rows.messages;
   return {
     page,
     pageSize,
     total: rows.total,
     unread: rows.unread,
     totalPages: Math.max(1, Math.ceil(rows.total / pageSize)),
-    items: rows.messages.map((message) => {
+    items: messages.map((message) => {
       const translationRequired = message.displayLanguageTag
         ? requiresMerchantTranslation(
             message.sourceLanguageTag,
