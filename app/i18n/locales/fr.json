@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "Testez votre configuration",
   "recoverySetup.test": "Commencez un paiement avec un numéro WhatsApp que vous contrôlez, cochez la case de consentement et quittez avant de payer. Vérifiez que le rappel arrive après le délai configuré.",
   "recoverySetup.discountTest": "Testez les codes de réduction et les réductions automatiques au paiement avec un panier qui remplit leurs conditions.",
-  "recoverySetup.replyTest": "Si les conversations IA sont activées, répondez au rappel pour tester la conversation."
+  "recoverySetup.replyTest": "Si les conversations IA sont activées, répondez au rappel pour tester la conversation.",
+  "privacyRequests.nav": "Confidentialité",
+  "privacyRequests.title": "Demandes de données clients",
+  "privacyRequests.description": "Téléchargez les données détenues par Moda pour les demandes envoyées depuis l’administration Shopify.",
+  "privacyRequests.ownerOnly": "Seul le propriétaire de la boutique Shopify peut accéder aux demandes de données clients.",
+  "privacyRequests.loadError": "Impossible de charger les demandes. Actualisez la page pour réessayer.",
+  "privacyRequests.ambiguous": "Moda n’a pas pu identifier un seul client pour cette demande. Communiquez l’identifiant de la demande à l’assistance Moda.",
+  "privacyRequests.noMatch": "L’export ne contient aucune donnée client correspondante dans Moda.",
+  "privacyRequests.downloadSent": "Le fichier d’export a été envoyé à votre navigateur pour téléchargement.",
+  "privacyRequests.confirmationError": "Moda n’a pas pu enregistrer le téléchargement. Vous pouvez réessayer.",
+  "privacyRequests.downloadError": "Impossible de traiter la demande. Actualisez la page et réessayez.",
+  "privacyRequests.loading": "Chargement des demandes…",
+  "privacyRequests.empty": "Aucune demande de données clients en attente.",
+  "privacyRequests.request": "Demande {requestId}",
+  "privacyRequests.received": "Reçue le {date}",
+  "privacyRequests.downloading": "Téléchargement en cours…",
+  "privacyRequests.download": "Télécharger les données client"
 }

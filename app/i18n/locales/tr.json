@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "Kurulumunuzu test edin",
   "recoverySetup.test": "Kontrol ettiğiniz bir WhatsApp numarasıyla ödeme işlemi başlatın, onay kutusunu işaretleyin ve ödemeden önce çıkın. Ayarlanan bekleme süresinden sonra hatırlatmayı kontrol edin.",
   "recoverySetup.discountTest": "İndirim kodlarını ve otomatik indirimleri, koşulları karşılayan bir sepetle ödeme sırasında test edin.",
-  "recoverySetup.replyTest": "Yapay zekâ görüşmeleri açıksa görüşmeyi test etmek için hatırlatmayı yanıtlayın."
+  "recoverySetup.replyTest": "Yapay zekâ görüşmeleri açıksa görüşmeyi test etmek için hatırlatmayı yanıtlayın.",
+  "privacyRequests.nav": "Gizlilik",
+  "privacyRequests.title": "Müşteri verisi talepleri",
+  "privacyRequests.description": "Shopify yönetim panelinden gönderilen talepler için Moda’nın sakladığı verileri indirin.",
+  "privacyRequests.ownerOnly": "Müşteri verisi taleplerine yalnızca Shopify mağazasının sahibi erişebilir.",
+  "privacyRequests.loadError": "Talepler yüklenemedi. Sayfayı yenileyip tekrar deneyin.",
+  "privacyRequests.ambiguous": "Moda bu taleple eşleşen tek bir müşteriyi doğrulayamadı. Talep kimliğiyle Moda destek ekibine başvurun.",
+  "privacyRequests.noMatch": "Dışa aktarılan dosya, Moda’da eşleşen müşteri kaydı içermiyor.",
+  "privacyRequests.downloadSent": "Dosya, indirilmek üzere tarayıcınıza gönderildi.",
+  "privacyRequests.confirmationError": "Moda indirme işlemini kaydedemedi. Tekrar deneyebilirsiniz.",
+  "privacyRequests.downloadError": "Talep tamamlanamadı. Sayfayı yenileyip tekrar deneyin.",
+  "privacyRequests.loading": "Talepler yükleniyor…",
+  "privacyRequests.empty": "Bekleyen müşteri verisi talebi yok.",
+  "privacyRequests.request": "Talep {requestId}",
+  "privacyRequests.received": "Alınma tarihi: {date}",
+  "privacyRequests.downloading": "İndiriliyor…",
+  "privacyRequests.download": "Müşteri verilerini indir"
 }

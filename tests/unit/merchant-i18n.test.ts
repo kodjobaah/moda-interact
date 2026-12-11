@@ -75,6 +75,22 @@ describe("merchant UI internationalisation", () => {
     }
   });
 
+  it("localises privacy requests and preserves request IDs and formatted dates", () => {
+    for (const locale of SUPPORTED_ADMIN_LOCALES) {
+      const i18n = createMerchantI18n({ locale, timeZone: "UTC" });
+      const date = i18n.formatDate("2026-12-11T12:00:00.000Z");
+      expect(
+        i18n.t("privacyRequests.request", { requestId: "123456" }),
+      ).toContain("123456");
+      expect(i18n.t("privacyRequests.received", { date })).toContain(date);
+    }
+    const french = createMerchantI18n({ locale: "fr-FR" });
+    expect(french.t("privacyRequests.nav")).toBe("Confidentialité");
+    expect(french.t("privacyRequests.download")).toBe(
+      "Télécharger les données client",
+    );
+  });
+
   it("keeps representative translations in each supplied locale catalogue", () => {
     expect(rawCatalogues.fr["dashboard.performance"]).not.toBe(
       rawCatalogues.en["dashboard.performance"],

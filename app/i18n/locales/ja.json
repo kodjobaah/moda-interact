@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "セットアップをテスト",
   "recoverySetup.test": "自分で管理する WhatsApp 番号でチェックアウトを開始し、同意にチェックを入れ、支払い前に離脱します。設定した待ち時間の後にリマインダーを確認します。",
   "recoverySetup.discountTest": "条件を満たすカートを使い、チェックアウトでディスカウントコードと自動ディスカウントをテストします。",
-  "recoverySetup.replyTest": "AI 会話が有効な場合は、リマインダーに返信して会話をテストします。"
+  "recoverySetup.replyTest": "AI 会話が有効な場合は、リマインダーに返信して会話をテストします。",
+  "privacyRequests.nav": "プライバシー",
+  "privacyRequests.title": "顧客データのリクエスト",
+  "privacyRequests.description": "Shopify管理画面から送信されたリクエストについて、Modaが保有するデータをダウンロードできます。",
+  "privacyRequests.ownerOnly": "顧客データのリクエストにアクセスできるのは、Shopifyストアのオーナーのみです。",
+  "privacyRequests.loadError": "リクエストを読み込めませんでした。ページを更新して、もう一度お試しください。",
+  "privacyRequests.ambiguous": "Modaはこのリクエストの対象となる顧客を一人に特定できませんでした。リクエストIDを添えてModaサポートにお問い合わせください。",
+  "privacyRequests.noMatch": "エクスポートに含める、一致するModaの顧客データはありませんでした。",
+  "privacyRequests.downloadSent": "ダウンロード用のファイルをブラウザーに送信しました。",
+  "privacyRequests.confirmationError": "Modaがダウンロードを記録できませんでした。もう一度お試しいただけます。",
+  "privacyRequests.downloadError": "リクエストを完了できませんでした。ページを更新して、もう一度お試しください。",
+  "privacyRequests.loading": "リクエストを読み込み中…",
+  "privacyRequests.empty": "未処理の顧客データリクエストはありません。",
+  "privacyRequests.request": "リクエスト {requestId}",
+  "privacyRequests.received": "受信日：{date}",
+  "privacyRequests.downloading": "ダウンロード中…",
+  "privacyRequests.download": "顧客データをダウンロード"
 }

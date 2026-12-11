@@ -31,7 +31,9 @@ export const loader = async ({
   const pathname = new URL(request.url).pathname;
   const isMerchantSupport =
     pathname === "/app/merchant-support" ||
-    pathname === "/app/merchant-support/";
+    pathname === "/app/merchant-support/" ||
+    pathname === "/app/privacy" ||
+    pathname === "/app/privacy/";
 
   if (isMerchantSupport) {
     assertSupportShop(shop, {

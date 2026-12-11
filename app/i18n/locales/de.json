@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "Einrichtung testen",
   "recoverySetup.test": "Starten Sie einen Checkout mit einer eigenen WhatsApp-Nummer, erteilen Sie die Einwilligung und verlassen Sie den Checkout vor der Zahlung. Prüfen Sie nach der eingestellten Wartezeit, ob die Erinnerung eingeht.",
   "recoverySetup.discountTest": "Testen Sie Rabattcodes und automatische Rabatte im Checkout mit einem Warenkorb, der die Bedingungen erfüllt.",
-  "recoverySetup.replyTest": "Wenn KI-Unterhaltungen aktiviert sind, antworten Sie auf die Erinnerung, um die Unterhaltung zu testen."
+  "recoverySetup.replyTest": "Wenn KI-Unterhaltungen aktiviert sind, antworten Sie auf die Erinnerung, um die Unterhaltung zu testen.",
+  "privacyRequests.nav": "Datenschutz",
+  "privacyRequests.title": "Anfragen zu Kundendaten",
+  "privacyRequests.description": "Lade die bei Moda gespeicherten Daten zu Anfragen aus dem Shopify-Adminbereich herunter.",
+  "privacyRequests.ownerOnly": "Nur der Shopify-Shop-Inhaber hat Zugriff auf Anfragen zu Kundendaten.",
+  "privacyRequests.loadError": "Die Anfragen konnten nicht geladen werden. Lade die Seite neu und versuche es erneut.",
+  "privacyRequests.ambiguous": "Moda konnte dieser Anfrage keinen eindeutigen Kunden zuordnen. Wende dich mit der Anfrage-ID an den Moda-Support.",
+  "privacyRequests.noMatch": "Der Export enthält keine passenden Kundendatensätze von Moda.",
+  "privacyRequests.downloadSent": "Der Export wurde zum Herunterladen an deinen Browser gesendet.",
+  "privacyRequests.confirmationError": "Moda konnte den Download nicht erfassen. Du kannst die Anfrage erneut ausführen.",
+  "privacyRequests.downloadError": "Die Anfrage konnte nicht abgeschlossen werden. Lade die Seite neu und versuche es erneut.",
+  "privacyRequests.loading": "Anfragen werden geladen …",
+  "privacyRequests.empty": "Keine offenen Anfragen zu Kundendaten.",
+  "privacyRequests.request": "Anfrage {requestId}",
+  "privacyRequests.received": "Eingegangen am {date}",
+  "privacyRequests.downloading": "Download läuft …",
+  "privacyRequests.download": "Kundendaten herunterladen"
 }

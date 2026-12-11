@@ -1,6 +1,8 @@
 /** @typedef {Pick<import("@prisma/client").Prisma.TransactionClient, "customer" | "whatsAppConsentEvidence" | "checkoutRecovery" | "conversation">} ExportDatabase */
 /** @typedef {Pick<import("@prisma/client").ShopifyCustomerDataRequest, "shopId" | "shopifyCustomerId" | "customerEmail" | "requestId" | "orderIds">} ExportRequest */
 
+export class AmbiguousShopifyPrivacySubjectError extends Error {}
+
 /** @param {ExportDatabase} tx @param {ExportRequest} request */
 async function resolveSubjectIds(tx, request) {
   const { shopId, shopifyCustomerId, customerEmail } = request;
@@ -27,7 +29,7 @@ async function resolveSubjectIds(tx, request) {
     ...(shopifyCustomerId ? {} : { take: 2 }),
   });
   if (!shopifyCustomerId && candidates.length > 1) {
-    throw new Error(
+    throw new AmbiguousShopifyPrivacySubjectError(
       "Email matches multiple customers. Verify the subject before releasing any data.",
     );
   }

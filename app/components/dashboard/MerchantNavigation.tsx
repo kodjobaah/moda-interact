@@ -34,5 +34,8 @@ export default function MerchantNavigation({
           : ""}
       </s-link>
     )),
+    state !== "SIGNED_OUT" && (
+      <s-link href="/app/privacy">{i18n.t("privacyRequests.nav")}</s-link>
+    ),
   );
 }

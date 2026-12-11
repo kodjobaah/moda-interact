@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "Otestujte nastavení",
   "recoverySetup.test": "Zahajte platbu s číslem WhatsApp, které máte pod kontrolou, zaškrtněte souhlas a odejděte před zaplacením. Po nastavené době zkontrolujte připomínku.",
   "recoverySetup.discountTest": "Otestujte slevové kódy a automatické slevy u pokladny s košíkem, který splňuje jejich podmínky.",
-  "recoverySetup.replyTest": "Pokud jsou zapnuté konverzace s AI, odpovězte na připomínku a konverzaci otestujte."
+  "recoverySetup.replyTest": "Pokud jsou zapnuté konverzace s AI, odpovězte na připomínku a konverzaci otestujte.",
+  "privacyRequests.nav": "Soukromí",
+  "privacyRequests.title": "Žádosti o údaje zákazníků",
+  "privacyRequests.description": "Stáhněte si údaje, které Moda uchovává k žádostem odeslaným přes administraci Shopify.",
+  "privacyRequests.ownerOnly": "K žádostem o údaje zákazníků má přístup jen vlastník obchodu Shopify.",
+  "privacyRequests.loadError": "Žádosti se nepodařilo načíst. Obnovte stránku a zkuste to znovu.",
+  "privacyRequests.ambiguous": "Moda nedokázala k žádosti jednoznačně přiřadit zákazníka. Obraťte se na podporu Moda a uveďte ID žádosti.",
+  "privacyRequests.noMatch": "Export neobsahuje žádné odpovídající údaje zákazníků v aplikaci Moda.",
+  "privacyRequests.downloadSent": "Soubor exportu byl odeslán do prohlížeče ke stažení.",
+  "privacyRequests.confirmationError": "Moda nemohla zaznamenat stažení. Můžete to zkusit znovu.",
+  "privacyRequests.downloadError": "Žádost se nepodařilo dokončit. Obnovte stránku a zkuste to znovu.",
+  "privacyRequests.loading": "Načítání žádostí…",
+  "privacyRequests.empty": "Žádné nevyřízené žádosti o údaje zákazníků.",
+  "privacyRequests.request": "Žádost {requestId}",
+  "privacyRequests.received": "Přijato {date}",
+  "privacyRequests.downloading": "Stahování…",
+  "privacyRequests.download": "Stáhnout údaje zákazníka"
 }

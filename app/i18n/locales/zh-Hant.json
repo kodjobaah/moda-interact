@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "測試設定",
   "recoverySetup.test": "使用您可控制的 WhatsApp 號碼開始結帳，勾選同意欄位，並在付款前離開。達到設定的等待時間後，確認是否收到提醒。",
   "recoverySetup.discountTest": "使用符合條件的購物車，在結帳時測試折扣碼和自動折扣。",
-  "recoverySetup.replyTest": "如果已啟用 AI 對話，請回覆提醒以測試對話。"
+  "recoverySetup.replyTest": "如果已啟用 AI 對話，請回覆提醒以測試對話。",
+  "privacyRequests.nav": "隱私權",
+  "privacyRequests.title": "顧客資料請求",
+  "privacyRequests.description": "下載 Moda 針對透過 Shopify 管理介面提交的請求所保留的資料。",
+  "privacyRequests.ownerOnly": "只有 Shopify 商店擁有者可以存取顧客資料請求。",
+  "privacyRequests.loadError": "無法載入請求。請重新整理頁面並重試。",
+  "privacyRequests.ambiguous": "Moda 無法確認此請求對應的單一顧客。請提供請求 ID 並聯絡 Moda 支援團隊。",
+  "privacyRequests.noMatch": "匯出檔案中沒有相符的 Moda 顧客記錄。",
+  "privacyRequests.downloadSent": "匯出檔案已傳送至您的瀏覽器供下載。",
+  "privacyRequests.confirmationError": "Moda 無法記錄這次下載。您可以重試。",
+  "privacyRequests.downloadError": "無法完成請求。請重新整理頁面並重試。",
+  "privacyRequests.loading": "正在載入請求…",
+  "privacyRequests.empty": "沒有待處理的顧客資料請求。",
+  "privacyRequests.request": "請求 {requestId}",
+  "privacyRequests.received": "接收日期：{date}",
+  "privacyRequests.downloading": "正在下載…",
+  "privacyRequests.download": "下載顧客資料"
 }

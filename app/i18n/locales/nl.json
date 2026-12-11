@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "Test je instellingen",
   "recoverySetup.test": "Start een checkout met een eigen WhatsApp-nummer, vink het toestemmingsvakje aan en verlaat de checkout vóór betaling. Controleer na de ingestelde wachttijd of de herinnering aankomt.",
   "recoverySetup.discountTest": "Test kortingscodes en automatische kortingen bij het afrekenen met een winkelwagen die aan de voorwaarden voldoet.",
-  "recoverySetup.replyTest": "Als AI-gesprekken aanstaan, reageer je op de herinnering om het gesprek te testen."
+  "recoverySetup.replyTest": "Als AI-gesprekken aanstaan, reageer je op de herinnering om het gesprek te testen.",
+  "privacyRequests.nav": "Privacy",
+  "privacyRequests.title": "Verzoeken om klantgegevens",
+  "privacyRequests.description": "Download de gegevens die Moda bewaart voor verzoeken die via het Shopify-beheercentrum zijn ingediend.",
+  "privacyRequests.ownerOnly": "Alleen de eigenaar van de Shopify-winkel heeft toegang tot verzoeken om klantgegevens.",
+  "privacyRequests.loadError": "De verzoeken konden niet worden geladen. Vernieuw de pagina en probeer het opnieuw.",
+  "privacyRequests.ambiguous": "Moda kon voor dit verzoek geen unieke klant identificeren. Neem contact op met Moda Support en vermeld het verzoek-ID.",
+  "privacyRequests.noMatch": "De export bevat geen overeenkomende klantgegevens van Moda.",
+  "privacyRequests.downloadSent": "Het exportbestand is naar je browser gestuurd om te downloaden.",
+  "privacyRequests.confirmationError": "Moda kon de download niet registreren. Je kunt het opnieuw proberen.",
+  "privacyRequests.downloadError": "Het verzoek kon niet worden voltooid. Vernieuw de pagina en probeer het opnieuw.",
+  "privacyRequests.loading": "Verzoeken worden geladen…",
+  "privacyRequests.empty": "Geen openstaande verzoeken om klantgegevens.",
+  "privacyRequests.request": "Verzoek {requestId}",
+  "privacyRequests.received": "Ontvangen op {date}",
+  "privacyRequests.downloading": "Downloaden…",
+  "privacyRequests.download": "Klantgegevens downloaden"
 }

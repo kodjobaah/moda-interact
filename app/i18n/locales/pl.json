@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "Przetestuj konfigurację",
   "recoverySetup.test": "Rozpocznij realizację zakupu z numerem WhatsApp, którym zarządzasz, zaznacz zgodę i wyjdź przed zapłatą. Po upływie ustawionego czasu sprawdź, czy dotarło przypomnienie.",
   "recoverySetup.discountTest": "Przetestuj kody rabatowe i rabaty automatyczne przy realizacji zakupu z koszykiem, który spełnia ich warunki.",
-  "recoverySetup.replyTest": "Jeśli rozmowy AI są włączone, odpowiedz na przypomnienie, aby przetestować rozmowę."
+  "recoverySetup.replyTest": "Jeśli rozmowy AI są włączone, odpowiedz na przypomnienie, aby przetestować rozmowę.",
+  "privacyRequests.nav": "Prywatność",
+  "privacyRequests.title": "Wnioski o dane klientów",
+  "privacyRequests.description": "Pobierz dane przechowywane przez Modę w związku z wnioskami przesłanymi przez panel administracyjny Shopify.",
+  "privacyRequests.ownerOnly": "Tylko właściciel sklepu Shopify ma dostęp do wniosków o dane klientów.",
+  "privacyRequests.loadError": "Nie udało się wczytać wniosków. Odśwież stronę i spróbuj ponownie.",
+  "privacyRequests.ambiguous": "Moda nie mogła jednoznacznie zidentyfikować klienta dla tego wniosku. Skontaktuj się z pomocą Moda i podaj identyfikator wniosku.",
+  "privacyRequests.noMatch": "Eksport nie zawiera pasujących danych klientów z Mody.",
+  "privacyRequests.downloadSent": "Plik eksportu wysłano do przeglądarki w celu pobrania.",
+  "privacyRequests.confirmationError": "Moda nie mogła zarejestrować pobrania. Możesz spróbować ponownie.",
+  "privacyRequests.downloadError": "Nie udało się zrealizować wniosku. Odśwież stronę i spróbuj ponownie.",
+  "privacyRequests.loading": "Wczytywanie wniosków…",
+  "privacyRequests.empty": "Brak oczekujących wniosków o dane klientów.",
+  "privacyRequests.request": "Wniosek {requestId}",
+  "privacyRequests.received": "Otrzymano {date}",
+  "privacyRequests.downloading": "Pobieranie…",
+  "privacyRequests.download": "Pobierz dane klienta"
 }

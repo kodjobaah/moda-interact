@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "Prova la configurazione",
   "recoverySetup.test": "Avvia un checkout con un numero WhatsApp che controlli, seleziona la casella del consenso ed esci prima di pagare. Controlla se il promemoria arriva dopo il ritardo impostato.",
   "recoverySetup.discountTest": "Prova i codici sconto e gli sconti automatici al checkout con un carrello che soddisfa le relative condizioni.",
-  "recoverySetup.replyTest": "Se le conversazioni con IA sono attive, rispondi al promemoria per provare la conversazione."
+  "recoverySetup.replyTest": "Se le conversazioni con IA sono attive, rispondi al promemoria per provare la conversazione.",
+  "privacyRequests.nav": "Privacy",
+  "privacyRequests.title": "Richieste di dati dei clienti",
+  "privacyRequests.description": "Scarica i dati conservati da Moda per le richieste inviate tramite il pannello di controllo Shopify.",
+  "privacyRequests.ownerOnly": "Solo il titolare del negozio Shopify può accedere alle richieste di dati dei clienti.",
+  "privacyRequests.loadError": "Impossibile caricare le richieste. Aggiorna la pagina per riprovare.",
+  "privacyRequests.ambiguous": "Moda non ha potuto identificare un solo cliente per questa richiesta. Contatta l’assistenza Moda indicando l’ID della richiesta.",
+  "privacyRequests.noMatch": "L’esportazione non contiene dati corrispondenti dei clienti in Moda.",
+  "privacyRequests.downloadSent": "Il file di esportazione è stato inviato al browser per il download.",
+  "privacyRequests.confirmationError": "Moda non ha potuto registrare il download. Puoi riprovare.",
+  "privacyRequests.downloadError": "Impossibile completare la richiesta. Aggiorna la pagina e riprova.",
+  "privacyRequests.loading": "Caricamento delle richieste…",
+  "privacyRequests.empty": "Nessuna richiesta di dati dei clienti in sospeso.",
+  "privacyRequests.request": "Richiesta {requestId}",
+  "privacyRequests.received": "Ricevuta il {date}",
+  "privacyRequests.downloading": "Download in corso…",
+  "privacyRequests.download": "Scarica i dati del cliente"
 }

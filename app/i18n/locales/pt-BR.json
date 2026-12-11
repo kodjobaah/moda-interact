@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "Teste a configuração",
   "recoverySetup.test": "Inicie um checkout com um número de WhatsApp que você controla, marque a caixa de consentimento e saia antes de pagar. Verifique se o lembrete chegou após o intervalo configurado.",
   "recoverySetup.discountTest": "Teste códigos de desconto e descontos automáticos no checkout com um carrinho que cumpra as condições.",
-  "recoverySetup.replyTest": "Se as conversas com IA estiverem ativadas, responda ao lembrete para testar a conversa."
+  "recoverySetup.replyTest": "Se as conversas com IA estiverem ativadas, responda ao lembrete para testar a conversa.",
+  "privacyRequests.nav": "Privacidade",
+  "privacyRequests.title": "Solicitações de dados de clientes",
+  "privacyRequests.description": "Baixe os dados que a Moda armazena para solicitações enviadas pelo admin da Shopify.",
+  "privacyRequests.ownerOnly": "Somente o titular da loja da Shopify pode acessar as solicitações de dados de clientes.",
+  "privacyRequests.loadError": "Não foi possível carregar as solicitações. Atualize a página e tente novamente.",
+  "privacyRequests.ambiguous": "A Moda não conseguiu identificar um único cliente para esta solicitação. Informe o ID da solicitação ao suporte da Moda.",
+  "privacyRequests.noMatch": "A exportação não contém registros de clientes correspondentes na Moda.",
+  "privacyRequests.downloadSent": "O arquivo de exportação foi enviado ao navegador para download.",
+  "privacyRequests.confirmationError": "A Moda não conseguiu registrar o download. Você pode tentar novamente.",
+  "privacyRequests.downloadError": "Não foi possível concluir a solicitação. Atualize a página e tente novamente.",
+  "privacyRequests.loading": "Carregando solicitações…",
+  "privacyRequests.empty": "Nenhuma solicitação de dados de clientes pendente.",
+  "privacyRequests.request": "Solicitação {requestId}",
+  "privacyRequests.received": "Recebida em {date}",
+  "privacyRequests.downloading": "Baixando…",
+  "privacyRequests.download": "Baixar dados do cliente"
 }

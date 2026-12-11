@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "Teste a configuração",
   "recoverySetup.test": "Inicie um checkout com um número de WhatsApp que controla, selecione a caixa de consentimento e saia antes de pagar. Verifique se o lembrete chegou após o intervalo configurado.",
   "recoverySetup.discountTest": "Teste os códigos de desconto e os descontos automáticos no checkout com um carrinho que cumpra as condições.",
-  "recoverySetup.replyTest": "Se as conversas com IA estiverem ativas, responda ao lembrete para testar a conversa."
+  "recoverySetup.replyTest": "Se as conversas com IA estiverem ativas, responda ao lembrete para testar a conversa.",
+  "privacyRequests.nav": "Privacidade",
+  "privacyRequests.title": "Pedidos de dados de clientes",
+  "privacyRequests.description": "Descarregue os dados que a Moda conserva para os pedidos enviados através do admin da Shopify.",
+  "privacyRequests.ownerOnly": "Apenas o proprietário da loja Shopify pode aceder aos pedidos de dados de clientes.",
+  "privacyRequests.loadError": "Não foi possível carregar os pedidos. Atualize a página para tentar novamente.",
+  "privacyRequests.ambiguous": "A Moda não conseguiu identificar um único cliente para este pedido. Contacte o apoio da Moda e indique o ID do pedido.",
+  "privacyRequests.noMatch": "A exportação não contém registos de clientes correspondentes na Moda.",
+  "privacyRequests.downloadSent": "O ficheiro de exportação foi enviado para o navegador para ser descarregado.",
+  "privacyRequests.confirmationError": "A Moda não conseguiu registar a transferência. Pode tentar novamente.",
+  "privacyRequests.downloadError": "Não foi possível concluir o pedido. Atualize a página e tente novamente.",
+  "privacyRequests.loading": "A carregar pedidos…",
+  "privacyRequests.empty": "Não há pedidos de dados de clientes pendentes.",
+  "privacyRequests.request": "Pedido {requestId}",
+  "privacyRequests.received": "Recebido em {date}",
+  "privacyRequests.downloading": "A descarregar…",
+  "privacyRequests.download": "Descarregar dados do cliente"
 }

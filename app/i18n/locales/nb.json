@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "Test oppsettet",
   "recoverySetup.test": "Start en betaling med et WhatsApp-nummer du kontrollerer, merk av for samtykke og avslutt før betaling. Se etter påminnelsen etter den valgte ventetiden.",
   "recoverySetup.discountTest": "Test rabattkoder og automatiske rabatter i kassen med en handlekurv som oppfyller betingelsene.",
-  "recoverySetup.replyTest": "Hvis AI-samtaler er aktivert, kan du svare på påminnelsen for å teste samtalen."
+  "recoverySetup.replyTest": "Hvis AI-samtaler er aktivert, kan du svare på påminnelsen for å teste samtalen.",
+  "privacyRequests.nav": "Personvern",
+  "privacyRequests.title": "Forespørsler om kundedata",
+  "privacyRequests.description": "Last ned dataene Moda oppbevarer for forespørsler som er sendt via Shopify-administrator.",
+  "privacyRequests.ownerOnly": "Bare eieren av Shopify-butikken har tilgang til forespørsler om kundedata.",
+  "privacyRequests.loadError": "Kunne ikke laste inn forespørslene. Oppdater siden og prøv igjen.",
+  "privacyRequests.ambiguous": "Moda kunne ikke identifisere én entydig kunde for denne forespørselen. Kontakt Moda-brukerstøtte og oppgi forespørsels-ID-en.",
+  "privacyRequests.noMatch": "Eksporten inneholder ingen samsvarende kundedata fra Moda.",
+  "privacyRequests.downloadSent": "Eksportfilen ble sendt til nettleseren for nedlasting.",
+  "privacyRequests.confirmationError": "Moda kunne ikke registrere nedlastingen. Du kan prøve på nytt.",
+  "privacyRequests.downloadError": "Kunne ikke fullføre forespørselen. Oppdater siden og prøv igjen.",
+  "privacyRequests.loading": "Laster inn forespørsler…",
+  "privacyRequests.empty": "Ingen ventende forespørsler om kundedata.",
+  "privacyRequests.request": "Forespørsel {requestId}",
+  "privacyRequests.received": "Mottatt {date}",
+  "privacyRequests.downloading": "Laster ned…",
+  "privacyRequests.download": "Last ned kundedata"
 }

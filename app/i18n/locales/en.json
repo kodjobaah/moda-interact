@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "Test your setup",
   "recoverySetup.test": "Start a checkout with a WhatsApp number you control, select the consent checkbox and leave before paying. Check for the reminder after the configured recovery delay.",
   "recoverySetup.discountTest": "Test discount codes and automatic discounts at checkout using a basket that meets their conditions.",
-  "recoverySetup.replyTest": "If AI Conversations is enabled, reply to the reminder to test the conversation."
+  "recoverySetup.replyTest": "If AI Conversations is enabled, reply to the reminder to test the conversation.",
+  "privacyRequests.nav": "Privacy",
+  "privacyRequests.title": "Customer data requests",
+  "privacyRequests.description": "Download the data Moda holds for requests submitted through Shopify Admin.",
+  "privacyRequests.ownerOnly": "Only the Shopify store owner can access customer data requests.",
+  "privacyRequests.loadError": "Could not load requests. Refresh to try again.",
+  "privacyRequests.ambiguous": "Moda could not identify a single customer for this request. Contact Moda support with the request ID.",
+  "privacyRequests.noMatch": "The export contains no matching Moda customer records.",
+  "privacyRequests.downloadSent": "The export was sent to your browser for download.",
+  "privacyRequests.confirmationError": "Moda could not record the download. You can retry this request.",
+  "privacyRequests.downloadError": "Could not complete the request. Refresh the page and try again.",
+  "privacyRequests.loading": "Loading requests…",
+  "privacyRequests.empty": "No pending customer data requests.",
+  "privacyRequests.request": "Request {requestId}",
+  "privacyRequests.received": "Received on {date}",
+  "privacyRequests.downloading": "Downloading…",
+  "privacyRequests.download": "Download customer data"
 }

@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "Testaa asetukset",
   "recoverySetup.test": "Aloita kassalla numerolla, jonka WhatsApp-tiliä hallitset, valitse suostumus ja poistu ennen maksamista. Tarkista muistutus määritetyn odotusajan jälkeen.",
   "recoverySetup.discountTest": "Testaa alennuskoodit ja automaattiset alennukset kassalla ostoskorilla, joka täyttää niiden ehdot.",
-  "recoverySetup.replyTest": "Jos tekoälykeskustelut ovat käytössä, testaa keskustelua vastaamalla muistutukseen."
+  "recoverySetup.replyTest": "Jos tekoälykeskustelut ovat käytössä, testaa keskustelua vastaamalla muistutukseen.",
+  "privacyRequests.nav": "Tietosuoja",
+  "privacyRequests.title": "Asiakastietopyynnöt",
+  "privacyRequests.description": "Lataa Modan hallussa olevat tiedot Shopify-ylläpidon kautta lähetettyjä pyyntöjä varten.",
+  "privacyRequests.ownerOnly": "Vain Shopify-kaupan omistaja voi tarkastella asiakastietopyyntöjä.",
+  "privacyRequests.loadError": "Pyyntöjä ei voitu ladata. Päivitä sivu ja yritä uudelleen.",
+  "privacyRequests.ambiguous": "Moda ei pystynyt yksilöimään pyynnön asiakasta. Ota yhteyttä Modan tukeen ja ilmoita pyynnön tunnus.",
+  "privacyRequests.noMatch": "Vientitiedosto ei sisällä vastaavia Modan asiakastietoja.",
+  "privacyRequests.downloadSent": "Vientitiedosto lähetettiin selaimeesi ladattavaksi.",
+  "privacyRequests.confirmationError": "Moda ei voinut kirjata latausta. Voit yrittää uudelleen.",
+  "privacyRequests.downloadError": "Pyyntöä ei voitu suorittaa. Päivitä sivu ja yritä uudelleen.",
+  "privacyRequests.loading": "Ladataan pyyntöjä…",
+  "privacyRequests.empty": "Ei odottavia asiakastietopyyntöjä.",
+  "privacyRequests.request": "Pyyntö {requestId}",
+  "privacyRequests.received": "Vastaanotettu {date}",
+  "privacyRequests.downloading": "Ladataan…",
+  "privacyRequests.download": "Lataa asiakastiedot"
 }

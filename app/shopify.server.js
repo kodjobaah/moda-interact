@@ -10,6 +10,7 @@ import {
   shopifyApp,
 } from "@shopify/shopify-app-react-router/server";
 import { setAbstractFetchFunc } from "@shopify/shopify-api/runtime";
+import { RequestedTokenType } from "@shopify/shopify-api";
 import { createDefaultShopifyPlatformConfigurationService } from "./services/platform-configuration/composition.server";
 import { shopifyOfflineCoordination } from "./services/shopify-offline-coordination.server";
 import { getShopifySessionBinding } from "./services/shopify-session-storage.server";
@@ -91,6 +92,59 @@ function authenticateAdmin(request) {
   return shopifyOfflineCoordination.withAdminAuthentication(request, () =>
     shopify.authenticate.admin(request),
   );
+}
+
+/** @param {Request} request */
+export async function authenticatePrivacyOwner(request) {
+  const { session, sessionToken } = await authenticateAdmin(request);
+  const bearer = /^Bearer (\S+)$/i.exec(
+    request.headers.get("authorization") ?? "",
+  )?.[1];
+  if (
+    !bearer ||
+    !sessionToken?.sub ||
+    !oauth ||
+    !/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(session.shop)
+  )
+    return null;
+
+  // This per-user exchange consumes only the owner identity, without touching
+  // the installation's coordinated offline token or persisting an online token.
+  try {
+    const response = await fetch(
+      `https://${session.shop}/admin/oauth/access_token`,
+      {
+        method: "POST",
+        redirect: "error",
+        signal: AbortSignal.any([request.signal, AbortSignal.timeout(8000)]),
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          client_id: oauth.apiKey,
+          client_secret: oauth.apiSecret,
+          grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+          subject_token: bearer,
+          subject_token_type: "urn:ietf:params:oauth:token-type:id_token",
+          requested_token_type: RequestedTokenType.OnlineAccessToken,
+        }),
+      },
+    );
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new Error("Shopify did not verify the online session.");
+    }
+    const { associated_user: user } = await response.json();
+    if (user?.account_owner !== true || String(user.id) !== sessionToken.sub)
+      return null;
+    return { domain: session.shop, userId: sessionToken.sub };
+  } catch {
+    throw new Response(null, {
+      status: 503,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
 }
 /** @param {Request} request */
 function authenticateWebhook(request) {

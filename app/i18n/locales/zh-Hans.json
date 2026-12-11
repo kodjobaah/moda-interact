@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "测试设置",
   "recoverySetup.test": "使用您可控制的 WhatsApp 号码开始结账，勾选同意框，并在付款前离开。达到设定的等待时间后，检查是否收到提醒。",
   "recoverySetup.discountTest": "使用符合条件的购物车，在结账时测试折扣码和自动折扣。",
-  "recoverySetup.replyTest": "如果已启用 AI 对话，请回复提醒以测试对话。"
+  "recoverySetup.replyTest": "如果已启用 AI 对话，请回复提醒以测试对话。",
+  "privacyRequests.nav": "隐私",
+  "privacyRequests.title": "客户数据请求",
+  "privacyRequests.description": "下载 Moda 为通过 Shopify 后台提交的请求所保留的数据。",
+  "privacyRequests.ownerOnly": "只有 Shopify 商店所有者才能访问客户数据请求。",
+  "privacyRequests.loadError": "无法加载请求。请刷新页面并重试。",
+  "privacyRequests.ambiguous": "Moda 无法为此请求确定唯一的客户。请提供请求 ID 并联系 Moda 支持团队。",
+  "privacyRequests.noMatch": "导出文件不包含匹配的 Moda 客户记录。",
+  "privacyRequests.downloadSent": "导出文件已发送到您的浏览器以供下载。",
+  "privacyRequests.confirmationError": "Moda 未能记录此次下载。您可以重试。",
+  "privacyRequests.downloadError": "无法完成请求。请刷新页面并重试。",
+  "privacyRequests.loading": "正在加载请求…",
+  "privacyRequests.empty": "没有待处理的客户数据请求。",
+  "privacyRequests.request": "请求 {requestId}",
+  "privacyRequests.received": "接收日期：{date}",
+  "privacyRequests.downloading": "正在下载…",
+  "privacyRequests.download": "下载客户数据"
 }

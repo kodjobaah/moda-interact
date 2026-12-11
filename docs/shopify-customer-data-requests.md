@@ -5,7 +5,24 @@ Shopify request and store. Shopify gets an empty acknowledgement once the record
 is saved. A failed write leaves Shopify free to retry. The webhook never includes
 customer data in its response.
 
-## Fulfil a request
+## Store owner download
+
+In Shopify Admin, open the customer profile and select **More actions → Request
+customer data**. After Shopify sends the webhook, the store owner can open
+**Moda Interact → Privacy** and download Moda's JSON export for that request.
+The page lists only pending requests. It generates the file when requested,
+and closing the page before receiving it leaves the request available to retry.
+
+The app checks Shopify's current account-owner flag on each list or download
+operation. Moda records the Shopify user and fulfilment time once the browser
+confirms receipt of the file. A request with no matching records produces an
+empty export. An ambiguous customer match remains pending for support review.
+
+The Privacy page shows requests in the app. Support still monitors pending
+requests and handles verified owner contact outside the app, including requests
+the owner cannot access or has not collected.
+
+## Operator fallback
 
 Run the following commands from `moda-interact` with an authorised connection to
 the application's database. The privacy operator should check the pending queue

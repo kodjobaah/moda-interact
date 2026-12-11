@@ -35,12 +35,15 @@ export default [
     route("recovery-settings", "./routes/app/recovery-settings/route.tsx"),
     route("setup", "./routes/app/setup/route.tsx"),
     route("merchant-support", "./routes/app/merchant-support/route.jsx"),
+    route("privacy", "./routes/app/privacy/route.tsx"),
     route("billing/options", "./routes/app/billing/options/route.tsx"),
     route(
       "billing/recovery-credit-purchases",
       "./routes/app/billing/recovery-credit-purchases/route.tsx",
     ),
   ]),
+
+  route("app/privacy/requests", "./routes/app/privacy/requests.ts"),
 
   route(
     "app/recoveries/:recoveryId/messages",

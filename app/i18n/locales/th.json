@@ -844,5 +844,21 @@
   "recoverySetup.testTitle": "ทดสอบการตั้งค่า",
   "recoverySetup.test": "เริ่มชำระเงินด้วยหมายเลข WhatsApp ที่คุณควบคุม เลือกช่องความยินยอม แล้วออกก่อนจ่ายเงิน ตรวจดูข้อความเตือนหลังจากครบเวลาที่ตั้งไว้",
   "recoverySetup.discountTest": "ทดสอบรหัสส่วนลดและส่วนลดอัตโนมัติในหน้าชำระเงินด้วยตะกร้าที่ตรงตามเงื่อนไข",
-  "recoverySetup.replyTest": "หากเปิดการสนทนาด้วย AI ให้ตอบกลับข้อความเตือนเพื่อทดสอบการสนทนา"
+  "recoverySetup.replyTest": "หากเปิดการสนทนาด้วย AI ให้ตอบกลับข้อความเตือนเพื่อทดสอบการสนทนา",
+  "privacyRequests.nav": "ความเป็นส่วนตัว",
+  "privacyRequests.title": "คำขอข้อมูลลูกค้า",
+  "privacyRequests.description": "ดาวน์โหลดข้อมูลที่ Moda เก็บไว้สำหรับคำขอที่ส่งผ่านส่วนผู้ดูแล Shopify",
+  "privacyRequests.ownerOnly": "เฉพาะเจ้าของร้านค้า Shopify เท่านั้นที่เข้าถึงคำขอข้อมูลลูกค้าได้",
+  "privacyRequests.loadError": "ไม่สามารถโหลดคำขอได้ โปรดรีเฟรชหน้าแล้วลองอีกครั้ง",
+  "privacyRequests.ambiguous": "Moda ไม่สามารถระบุลูกค้ารายเดียวสำหรับคำขอนี้ได้ โปรดติดต่อฝ่ายสนับสนุน Moda พร้อมแจ้งรหัสคำขอ",
+  "privacyRequests.noMatch": "ไฟล์ส่งออกไม่มีข้อมูลลูกค้าของ Moda ที่ตรงกัน",
+  "privacyRequests.downloadSent": "ส่งไฟล์ไปยังเบราว์เซอร์ของคุณเพื่อดาวน์โหลดแล้ว",
+  "privacyRequests.confirmationError": "Moda ไม่สามารถบันทึกการดาวน์โหลดได้ คุณสามารถลองอีกครั้ง",
+  "privacyRequests.downloadError": "ไม่สามารถดำเนินการตามคำขอได้ โปรดรีเฟรชหน้าแล้วลองอีกครั้ง",
+  "privacyRequests.loading": "กำลังโหลดคำขอ…",
+  "privacyRequests.empty": "ไม่มีคำขอข้อมูลลูกค้าที่รอดำเนินการ",
+  "privacyRequests.request": "คำขอ {requestId}",
+  "privacyRequests.received": "ได้รับเมื่อ {date}",
+  "privacyRequests.downloading": "กำลังดาวน์โหลด…",
+  "privacyRequests.download": "ดาวน์โหลดข้อมูลลูกค้า"
 }
