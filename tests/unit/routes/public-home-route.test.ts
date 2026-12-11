@@ -9,9 +9,6 @@ vi.mock(
     readActiveMerchantPricingCatalogue,
   }),
 );
-vi.mock("../../../app/shopify.server", () => ({
-  login: vi.fn(),
-}));
 
 const { loader } = await import("../../../app/routes/public/home/route");
 const routeSource = await readFile(
@@ -47,7 +44,7 @@ beforeEach(() => {
 });
 
 describe("public home route", () => {
-  it("keeps the standalone experience manual and loads the active merchant pricing catalogue", async () => {
+  it("loads the active merchant pricing catalogue on direct visits", async () => {
     const result = await loader(
       loaderArgs("https://example.test/", {
         "accept-language": "en-GB,en;q=0.9",
@@ -102,6 +99,9 @@ describe("public home route", () => {
   it("renders contextual connection copy, canonical pricing, and the public Moda Interact link", () => {
     expect(routeSource).toContain('href="https://www.modainteract.com/"');
     expect(routeSource).toContain("Connect your Shopify store");
+    expect(routeSource).toContain('href="https://admin.shopify.com/"');
+    expect(routeSource).not.toContain('name="shop"');
+    expect(routeSource).not.toContain('action="/auth/login"');
     expect(routeSource).toContain("MerchantPricingCatalogue");
     expect(routeSource).toContain("showChoosePlanAction={false}");
     expect(routeSource).toContain(

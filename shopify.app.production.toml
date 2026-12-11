@@ -6,9 +6,13 @@ application_url = "https://app.modainteract.com"
 embedded = true
 
 [access_scopes]
-scopes = "write_app_proxy,read_customers,read_discounts,read_legal_policies,read_locales,read_markets,read_orders,read_products"
+scopes = "read_themes,write_app_proxy,read_customers,read_discounts,read_legal_policies,read_locales,read_markets,read_orders,read_products"
 optional_scopes = []
 use_legacy_install_flow = false
+
+[network_access]
+# Storefront consent uses Shopify-hosted assets and same-origin cart and proxy routes.
+allowed_sources = []
 
 [app_proxy]
 url = "/shopify/consent"

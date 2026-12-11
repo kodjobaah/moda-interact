@@ -1,48 +1,26 @@
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
-import { useState } from "react";
-import { Form, useActionData, useLoaderData } from "react-router";
 import { login } from "@/shopify.server";
-import { loginErrorMessage } from "./error.server";
 
 /** @param {{ request: Request }} args */
 export const loader = async ({ request }) => {
-  const errors = loginErrorMessage(await login(request));
-
-  return { errors };
-};
-
-/** @param {{ request: Request }} args */
-export const action = async ({ request }) => {
-  const errors = loginErrorMessage(await login(request));
-
-  return {
-    errors,
-  };
+  // Reinstall reconciliation supplies the shop from the Shopify session.
+  // The SDK validates the shop and redirects to Shopify's install surface.
+  if (new URL(request.url).searchParams.get("shop")) {
+    await login(request);
+  }
+  return null;
 };
 
 export default function Auth() {
-  const loaderData = useLoaderData();
-  const actionData = useActionData();
-  const [shop, setShop] = useState("");
-  const { errors } = actionData || loaderData;
-
   return (
     <AppProvider embedded={false}>
-      <s-page>
-        <Form method="post">
-          <s-section heading="Log in">
-            <s-text-field
-              name="shop"
-              label="Shop domain"
-              details="example.myshopify.com"
-              value={shop}
-              onChange={(e) => setShop(e.currentTarget.value ?? "")}
-              autocomplete="on"
-              error={errors.shop}
-            ></s-text-field>
-            <s-button type="submit">Log in</s-button>
-          </s-section>
-        </Form>
+      <s-page heading="Open Moda Interact in Shopify">
+        <s-section>
+          <s-paragraph>
+            Open Shopify Admin and select Moda Interact from Apps.
+          </s-paragraph>
+          <s-link href="https://admin.shopify.com/">Open Shopify Admin</s-link>
+        </s-section>
       </s-page>
     </AppProvider>
   );

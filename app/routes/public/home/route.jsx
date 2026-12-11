@@ -1,5 +1,4 @@
-import { redirect, Form, useLoaderData } from "react-router";
-import { login } from "@/shopify.server";
+import { redirect, useLoaderData } from "react-router";
 import MerchantPricingCatalogue from "@/components/merchant-pricing/MerchantPricingCatalogue";
 import { readActiveMerchantPricingCatalogue } from "@/services/merchant-pricing/merchant-pricing.server";
 import styles from "./styles.module.css";
@@ -14,7 +13,7 @@ function requestLocale(request) {
 export const loader = async ({ request }) => {
   const url = new URL(request.url);
 
-  // The public home page is intentionally the standalone connection/pricing
+  // The public home page is intentionally the standalone information and pricing
   // surface. Shopify launches carrying the platform host enter the authenticated
   // /app layout; the SDK remains the authority for installation identity.
   if (url.searchParams.has("shop") && url.searchParams.has("host")) {
@@ -37,7 +36,6 @@ export const loader = async ({ request }) => {
   }));
 
   return {
-    showForm: Boolean(login),
     merchantUi: {
       locale,
       timeZone: "UTC",
@@ -48,7 +46,7 @@ export const loader = async ({ request }) => {
 };
 
 export default function App() {
-  const { showForm, merchantUi, pricingCatalogue } = useLoaderData();
+  const { merchantUi, pricingCatalogue } = useLoaderData();
 
   return (
     <div className={`${styles.page} bg-forest-50 text-forest-900`}>
@@ -89,30 +87,12 @@ export default function App() {
               will verify the store and its Admin connection.
             </p>
 
-            {showForm && (
-              <Form className={styles.form} method="post" action="/auth/login">
-                <label className={styles.label}>
-                  <span>Shop domain</span>
-                  <input
-                    className={styles.input}
-                    type="text"
-                    name="shop"
-                    placeholder="your-store.myshopify.com"
-                    autoComplete="url"
-                    required
-                  />
-                  <small>Shopify checks the installation domain when you continue.</small>
-                </label>
-
-                <button className={`${styles.button} bg-forest-800 text-white`} type="submit">
-                  Connect your Shopify store
-                </button>
-              </Form>
-            )}
-
-            <p className={styles.reassurance}>
-              Takes less than a minute. You can disconnect Moda Interact from Shopify at any time.
-            </p>
+            <a
+              className={styles.websiteLink}
+              href="https://admin.shopify.com/"
+            >
+              Open Shopify Admin <span aria-hidden="true">↗</span>
+            </a>
           </section>
         </section>
 
