@@ -20,6 +20,9 @@ const keys = [
   "stopTitle",
   "stop",
   "plusTitle",
+  "statusCheckoutActive",
+  "plusActiveBody",
+  "plusManage",
   "plusBody",
   "plusVerify",
   "cartTitle",
@@ -113,6 +116,24 @@ describe("WhatsApp Customer Consent guidance (ARCH-045, superseded placement set
       'href="https://merchant.myshopify.com/admin/themes/current/editor?template=cart"',
     );
     expect(html).not.toContain('data-consent-card="plus-checkout"');
+  });
+
+  it("shows the verified Plus checkout and its management link without setup guidance", () => {
+    const checkoutEditorUrl =
+      "https://merchant.myshopify.com/admin/settings/checkout/editor";
+    const html = render("en", {
+      ...nonPlusActivation,
+      placement: "plus_checkout",
+      plusStatus: "active",
+      checkoutEditorUrl,
+    });
+    expect(html).toContain("Active on your checkout");
+    expect(html).toContain("Customers can opt in");
+    expect(html).toContain("Manage in checkout editor");
+    expect(html).toContain(`href="${checkoutEditorUrl}"`);
+    expect(html).not.toContain("Manage in theme editor");
+    expect(html).not.toContain("moda-whatsapp-checkout-consent");
+    expect(html).not.toContain("After saving");
   });
 
   it("explains the Plus checkout editor Add block and Save step without claiming automatic activation", () => {

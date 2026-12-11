@@ -108,6 +108,7 @@ export default function WhatsAppCustomerConsent({
     : isCart
       ? activation.cartStatus
       : "unavailable";
+  const isPlusActive = isPlus && status === "active";
   const cartAction = getCartPrimaryAction(activation);
   const cartPresence = activation.cartBlockPresence ?? "unknown";
   const cartStatusKey =
@@ -130,8 +131,8 @@ export default function WhatsAppCustomerConsent({
   const needsPreparation =
     (isPlus && status !== "active") || (isCart && cartAction.needsPreparation);
   const primaryLabel = isPlus
-    ? status === "active"
-      ? "activationManage"
+    ? isPlusActive
+      ? "plusManage"
       : "activationAction"
     : cartAction.key;
   const canOpenEditor = Boolean(editorUrl);
@@ -186,7 +187,7 @@ export default function WhatsAppCustomerConsent({
             </h3>
             {isCart && status !== "active" ? (
               <ConsentEditorInstructions placement="cart-page" t={t} />
-            ) : (
+            ) : !isPlusActive ? (
               <p>
                 {t(
                   isPlus
@@ -194,14 +195,21 @@ export default function WhatsAppCustomerConsent({
                     : "recoverySettings.whatsappConsent.cartActiveBody",
                 )}
               </p>
-            )}
+            ) : null}
             <p
               role="status"
               data-activation-status={status}
               className={`moda-recovery-consent-status moda-recovery-consent-status-${status}`}
             >
-              {t(statusKey)}
+              {t(
+                isPlusActive
+                  ? "recoverySettings.whatsappConsent.statusCheckoutActive"
+                  : statusKey,
+              )}
             </p>
+            {isPlusActive && (
+              <p>{t("recoverySettings.whatsappConsent.plusActiveBody")}</p>
+            )}
             {needsPreparation && canOpenEditor ? (
               <button
                 className="moda-recovery-consent-action"
@@ -225,12 +233,7 @@ export default function WhatsAppCustomerConsent({
               >
                 {t(`recoverySettings.whatsappConsent.${primaryLabel}`)}
               </a>
-            ) : (
-              <p role="alert">
-                {t("recoverySettings.whatsappConsent.statusUnavailable")}
-              </p>
-            )}
-            {resumingCart && onVerify && (
+            ) : resumingCart && onVerify ? (
               <button
                 type="button"
                 onClick={onVerify}
@@ -239,8 +242,12 @@ export default function WhatsAppCustomerConsent({
               >
                 {t("recoverySettings.whatsappConsent.activationRecheck")}
               </button>
+            ) : (
+              <p role="alert">
+                {t("recoverySettings.whatsappConsent.statusUnavailable")}
+              </p>
             )}
-            {actionFailed ? (
+            {actionFailed && !isPlusActive ? (
               <p role="alert">
                 {t("recoverySettings.whatsappConsent.activationFailed")}
               </p>
@@ -252,7 +259,7 @@ export default function WhatsAppCustomerConsent({
                 )}
               </p>
             ) : null}
-            {editorFallbackUrl ? (
+            {editorFallbackUrl && !isPlusActive ? (
               <a
                 href={editorFallbackUrl}
                 target="_blank"
@@ -261,13 +268,15 @@ export default function WhatsAppCustomerConsent({
                 {t("recoverySettings.whatsappConsent.activationOpenEditor")}
               </a>
             ) : null}
-            <p>
-              {t(
-                isPlus
-                  ? "recoverySettings.whatsappConsent.plusVerify"
-                  : "recoverySettings.whatsappConsent.cartVerify",
-              )}
-            </p>
+            {!isPlusActive && (
+              <p>
+                {t(
+                  isPlus
+                    ? "recoverySettings.whatsappConsent.plusVerify"
+                    : "recoverySettings.whatsappConsent.cartVerify",
+                )}
+              </p>
+            )}
           </article>
         )}
         {isCart ? (

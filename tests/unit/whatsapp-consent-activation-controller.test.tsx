@@ -77,7 +77,7 @@ afterEach(async () => {
 });
 
 describe("Shopify consent activation during automatic verification", () => {
-  it("verifies the drawer independently and lets a returning merchant recheck the cart", async () => {
+  it("shows only Continue setup and checks the cart automatically on return", async () => {
     const extensions = vi.fn().mockResolvedValue([
       {
         type: "theme_app_extension",
@@ -97,6 +97,28 @@ describe("Shopify consent activation during automatic verification", () => {
     });
     expect(extensions).toHaveBeenCalledOnce();
     expect(host.textContent).toContain("drawerEmbedEnabled");
+    const cart = host.querySelector('[data-consent-card="cart-block"]')!;
+    expect(cart.querySelectorAll("a, button")).toHaveLength(1);
+    expect(cart.querySelector("a")?.textContent).toContain(
+      "activationContinue",
+    );
+    await act(async () => window.dispatchEvent(new Event("focus")));
+    expect(router.verification.submit).toHaveBeenCalledWith(
+      { intent: "verify" },
+      { method: "post", action: "/app/consent-activate" },
+    );
+  });
+
+  it("offers a manual check when setup cannot open the editor", async () => {
+    await render({
+      ...activation,
+      gateState: "enabled",
+      setupPhase: "started",
+      cartStatus: "unavailable",
+      cartBlockPresence: "unknown",
+      cartThemeEditorUrl: null,
+    });
+    expect(host.textContent).not.toContain("activationContinue");
     const recheck = [...host.querySelectorAll("button")].find((button) =>
       button.textContent?.includes("activationRecheck"),
     );

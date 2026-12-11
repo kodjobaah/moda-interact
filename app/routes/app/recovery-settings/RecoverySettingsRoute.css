@@ -1480,6 +1480,17 @@
   overflow-wrap: anywhere;
 }
 
+.moda-recovery-consent-card[data-consent-card="plus-checkout"]
+  .moda-recovery-consent-status-active::before {
+  content: "";
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin-inline-end: 0.5em;
+  border-radius: 50%;
+  background: var(--recovery-green-600);
+}
+
 .moda-recovery-consent-editor-step {
   display: flex;
   align-items: flex-start;
