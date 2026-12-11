@@ -1,0 +1,205 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { buildShopifyDataExport } from "../../../app/services/privacy/shopify-data-export.mjs";
+import { parseShopifyDataRequest } from "../../../app/services/privacy/shopify-data-request.mjs";
+
+const state = vi.hoisted(() => ({
+  authenticate: vi.fn(),
+  findShop: vi.fn(),
+  upsert: vi.fn(),
+  log: vi.fn(),
+}));
+
+vi.mock("../../../app/shopify.server", () => ({
+  authenticate: { webhook: state.authenticate },
+}));
+vi.mock("../../../app/db.server", () => ({
+  default: {
+    shop: { findFirst: state.findShop },
+    shopifyCustomerDataRequest: { upsert: state.upsert },
+  },
+}));
+vi.mock(
+  "../../../app/services/webhooks/shopify-webhook-observability.server",
+  () => ({
+    recordShopifyWebhookReceived: state.log,
+    recordShopifyWebhookRouteOutcome: state.log,
+    recordShopifyWebhookRouteFailure: state.log,
+    recordShopifyWebhookAuthenticationFailure: state.log,
+  }),
+);
+
+const { action } =
+  await import("../../../app/routes/webhooks/customers/data-request/route.jsx");
+const shop = "owner.myshopify.com";
+const payload = {
+  shop_domain: shop,
+  customer: { id: 12, email: "person@example.com", phone: "5551234567" },
+  data_request: { id: "123456789012345678" },
+  orders_requested: [12345, "12345"],
+};
+const send = () =>
+  action({
+    request: new Request(
+      "https://app.example/webhooks/customers/data_request",
+      { method: "POST" },
+    ),
+  });
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  state.authenticate.mockResolvedValue({
+    shop,
+    payload,
+    eventId: "delivery-event",
+  });
+  state.findShop.mockResolvedValue({ id: "tenant-a" });
+});
+
+describe("Shopify customer data request intake", () => {
+  it("acknowledges only after storing one request ID per shop with no raw payload", async () => {
+    const response = await send();
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("");
+    const write = {
+      where: {
+        shopId_requestId: {
+          shopId: "tenant-a",
+          requestId: "123456789012345678",
+        },
+      },
+      create: {
+        shopId: "tenant-a",
+        requestId: "123456789012345678",
+        shopifyCustomerId: "12",
+        customerEmail: null,
+        orderIds: ["12345"],
+      },
+      update: {},
+      select: { requestId: true },
+    };
+    expect(state.upsert).toHaveBeenCalledWith(write);
+    await send();
+    expect(state.upsert).toHaveBeenNthCalledWith(2, write);
+    expect(JSON.stringify(state.log.mock.calls)).not.toContain(
+      "person@example.com",
+    );
+  });
+
+  it("accepts an email-only request and rejects an unsafe numeric ID", () => {
+    expect(
+      parseShopifyDataRequest({
+        ...payload,
+        customer: { email: " Person@Example.com " },
+      }),
+    ).toMatchObject({
+      shopifyCustomerId: null,
+      customerEmail: "person@example.com",
+    });
+    expect(
+      parseShopifyDataRequest({
+        ...payload,
+        customer: { id: 2 ** 53, email: "person@example.com" },
+      }),
+    ).toBeNull();
+  });
+
+  it("rejects a body for a different shop before any database lookup", async () => {
+    state.authenticate.mockResolvedValue({
+      shop,
+      payload: { ...payload, shop_domain: "other.myshopify.com" },
+    });
+    expect((await send()).status).toBe(400);
+    expect(state.findShop).not.toHaveBeenCalled();
+  });
+
+  it("preserves Shopify authentication failures", async () => {
+    const unauthorized = new Response(null, { status: 401 });
+    state.authenticate.mockRejectedValueOnce(unauthorized);
+    await expect(send()).rejects.toBe(unauthorized);
+    expect(state.upsert).not.toHaveBeenCalled();
+  });
+
+  it("lets Shopify retry after a failed durable write", async () => {
+    state.upsert.mockRejectedValueOnce(new Error("store unavailable"));
+    await expect(send()).rejects.toThrow("store unavailable");
+  });
+});
+
+describe("Shopify customer export", () => {
+  const request = {
+    requestId: "123",
+    shopId: "tenant-a",
+    shopifyCustomerId: "12",
+    customerEmail: null,
+    orderIds: ["42"],
+  };
+
+  const database = () => ({
+    customer: {
+      findMany: vi
+        .fn()
+        .mockResolvedValueOnce([{ id: "customer-a" }])
+        .mockResolvedValueOnce([]),
+    },
+    whatsAppConsentEvidence: { findMany: vi.fn().mockResolvedValue([]) },
+    checkoutRecovery: { findMany: vi.fn().mockResolvedValue([]) },
+    conversation: { findMany: vi.fn().mockResolvedValue([]) },
+  });
+
+  it("scopes the subject, consent, recovery and conversations to the originating shop", async () => {
+    const db = database();
+    const ids = { in: ["customer-a"] };
+    const scoped = { shopId: "tenant-a", customerId: ids };
+    const data = await buildShopifyDataExport(
+      db as unknown as Parameters<typeof buildShopifyDataExport>[0],
+      request,
+    );
+    expect(db.customer.findMany).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        where: {
+          shopId: "tenant-a",
+          shopifyCustomerId: { in: ["12", "gid://shopify/Customer/12"] },
+        },
+      }),
+    );
+    expect(db.whatsAppConsentEvidence.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: scoped }),
+    );
+    expect(db.checkoutRecovery.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: scoped }),
+    );
+    expect(db.conversation.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          OR: [
+            { ...scoped, checkoutRecoveryId: null },
+            {
+              checkoutRecovery: scoped,
+              OR: [{ shopId: "tenant-a" }, { shopId: null }],
+            },
+          ],
+        },
+      }),
+    );
+    expect(data.requestedOrderIds).toEqual(["42"]);
+  });
+
+  it("stops an ambiguous email-only export before reading any subject data", async () => {
+    const db = database();
+    db.customer.findMany
+      .mockReset()
+      .mockResolvedValue([{ id: "a" }, { id: "b" }]);
+    await expect(
+      buildShopifyDataExport(
+        db as unknown as Parameters<typeof buildShopifyDataExport>[0],
+        {
+          ...request,
+          shopifyCustomerId: null,
+          customerEmail: "person@example.com",
+        },
+      ),
+    ).rejects.toThrow("Email matches multiple customers");
+    expect(db.checkoutRecovery.findMany).not.toHaveBeenCalled();
+  });
+});
