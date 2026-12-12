@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "Die Anfragen konnten nicht geladen werden. Lade die Seite neu und versuche es erneut.",
   "privacyRequests.ambiguous": "Moda konnte dieser Anfrage keinen eindeutigen Kunden zuordnen. Wende dich mit der Anfrage-ID an den Moda-Support.",
   "privacyRequests.noMatch": "Der Export enthält keine passenden Kundendatensätze von Moda.",
+  "privacyRequests.shopifyCustomerId": "Shopify-Kunden-ID {identifier}",
+  "privacyRequests.customerEmail": "E-Mail-Adresse des Kunden {identifier}",
   "privacyRequests.downloadSent": "Der Export wurde zum Herunterladen an deinen Browser gesendet.",
   "privacyRequests.confirmationError": "Moda konnte den Download nicht erfassen. Du kannst die Anfrage erneut ausführen.",
   "privacyRequests.downloadError": "Die Anfrage konnte nicht abgeschlossen werden. Lade die Seite neu und versuche es erneut.",

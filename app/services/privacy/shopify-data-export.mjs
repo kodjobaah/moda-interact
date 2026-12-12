@@ -127,6 +127,11 @@ export async function buildShopifyDataExport(tx, request) {
   });
   return {
     requestId: request.requestId,
+    requestedCustomer: {
+      shopifyCustomerId: request.shopifyCustomerId,
+      email: request.customerEmail,
+    },
+    matchStatus: customers.length > 0 ? "matched" : "no_match",
     requestedOrderIds: request.orderIds,
     customers,
     consentEvidence,

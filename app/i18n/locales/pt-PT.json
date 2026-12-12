@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "Não foi possível carregar os pedidos. Atualize a página para tentar novamente.",
   "privacyRequests.ambiguous": "A Moda não conseguiu identificar um único cliente para este pedido. Contacte o apoio da Moda e indique o ID do pedido.",
   "privacyRequests.noMatch": "A exportação não contém registos de clientes correspondentes na Moda.",
+  "privacyRequests.shopifyCustomerId": "ID do cliente na Shopify {identifier}",
+  "privacyRequests.customerEmail": "E-mail do cliente {identifier}",
   "privacyRequests.downloadSent": "O ficheiro de exportação foi enviado para o navegador para ser descarregado.",
   "privacyRequests.confirmationError": "A Moda não conseguiu registar a transferência. Pode tentar novamente.",
   "privacyRequests.downloadError": "Não foi possível concluir o pedido. Atualize a página e tente novamente.",

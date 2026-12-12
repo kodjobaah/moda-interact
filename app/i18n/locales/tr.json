@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "Talepler yüklenemedi. Sayfayı yenileyip tekrar deneyin.",
   "privacyRequests.ambiguous": "Moda bu taleple eşleşen tek bir müşteriyi doğrulayamadı. Talep kimliğiyle Moda destek ekibine başvurun.",
   "privacyRequests.noMatch": "Dışa aktarılan dosya, Moda’da eşleşen müşteri kaydı içermiyor.",
+  "privacyRequests.shopifyCustomerId": "Shopify müşteri kimliği {identifier}",
+  "privacyRequests.customerEmail": "Müşterinin e-posta adresi {identifier}",
   "privacyRequests.downloadSent": "Dosya, indirilmek üzere tarayıcınıza gönderildi.",
   "privacyRequests.confirmationError": "Moda indirme işlemini kaydedemedi. Tekrar deneyebilirsiniz.",
   "privacyRequests.downloadError": "Talep tamamlanamadı. Sayfayı yenileyip tekrar deneyin.",

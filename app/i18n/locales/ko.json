@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "요청을 불러올 수 없습니다. 페이지를 새로고침하고 다시 시도하세요.",
   "privacyRequests.ambiguous": "Moda가 요청 대상 고객을 한 명으로 특정하지 못했습니다. 요청 ID를 첨부하여 Moda 지원팀에 문의하세요.",
   "privacyRequests.noMatch": "내보낸 파일에 일치하는 Moda 고객 기록이 없습니다.",
+  "privacyRequests.shopifyCustomerId": "Shopify 고객 ID {identifier}",
+  "privacyRequests.customerEmail": "고객 이메일 {identifier}",
   "privacyRequests.downloadSent": "다운로드할 수 있도록 내보낸 파일을 브라우저로 보냈습니다.",
   "privacyRequests.confirmationError": "Moda가 다운로드를 기록하지 못했습니다. 다시 시도할 수 있습니다.",
   "privacyRequests.downloadError": "요청을 완료할 수 없습니다. 페이지를 새로고침하고 다시 시도하세요.",

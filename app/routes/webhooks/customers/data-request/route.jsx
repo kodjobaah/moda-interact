@@ -2,6 +2,7 @@ import { authenticate } from "@/shopify.server";
 import db from "@/db.server";
 import {
   parseShopifyDataRequest,
+  readShopifyDataRequestBody,
   storeShopifyDataRequest,
 } from "@/services/privacy/shopify-data-request.mjs";
 import {
@@ -18,10 +19,12 @@ export const action = async ({ request }) => {
   const startedAt = Date.now();
   recordShopifyWebhookReceived({ request, route: WEBHOOK_ROUTE });
 
+  const payloadRequest = request.clone();
   let authenticated;
   try {
     authenticated = await authenticate.webhook(request);
   } catch (error) {
+    void payloadRequest.body?.cancel().catch(() => undefined);
     recordShopifyWebhookAuthenticationFailure({
       request,
       route: WEBHOOK_ROUTE,
@@ -31,11 +34,14 @@ export const action = async ({ request }) => {
     throw error;
   }
 
-  const { shop, topic, eventId, payload } = authenticated;
+  const { shop, topic, eventId } = authenticated;
 
   try {
-    const data = parseShopifyDataRequest(payload);
-    if (!data || (payload.shop_domain && payload.shop_domain !== shop)) {
+    const payload = readShopifyDataRequestBody(await payloadRequest.text());
+    const { data, reasonCode } = parseShopifyDataRequest(payload);
+    const shopDomainMismatch =
+      payload?.shop_domain && payload.shop_domain !== shop;
+    if (!data || shopDomainMismatch) {
       recordShopifyWebhookRouteOutcome({
         request,
         route: WEBHOOK_ROUTE,
@@ -43,6 +49,8 @@ export const action = async ({ request }) => {
         eventId: eventId ?? null,
         shopDomain: shop,
         outcome: "REJECTED_INVALID_CUSTOMERS_DATA_REQUEST",
+        statusCode: 400,
+        reasonCode: shopDomainMismatch ? "SHOP_DOMAIN_MISMATCH" : reasonCode,
         ackMs: Date.now() - startedAt,
       });
       return new Response(null, { status: 400 });

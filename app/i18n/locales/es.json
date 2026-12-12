@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "No se pudieron cargar las solicitudes. Actualiza la página para volver a intentarlo.",
   "privacyRequests.ambiguous": "Moda no pudo identificar a un único cliente para esta solicitud. Contacta con el equipo de soporte de Moda e indica el ID de la solicitud.",
   "privacyRequests.noMatch": "La exportación no contiene registros de clientes coincidentes en Moda.",
+  "privacyRequests.shopifyCustomerId": "ID de cliente de Shopify {identifier}",
+  "privacyRequests.customerEmail": "Correo electrónico del cliente {identifier}",
   "privacyRequests.downloadSent": "La exportación se ha enviado a tu navegador para su descarga.",
   "privacyRequests.confirmationError": "Moda no pudo registrar la descarga. Puedes volver a intentarlo.",
   "privacyRequests.downloadError": "No se pudo completar la solicitud. Actualiza la página y vuelve a intentarlo.",

@@ -37,11 +37,11 @@ const payload = {
   data_request: { id: "123456789012345678" },
   orders_requested: [12345, "12345"],
 };
-const send = () =>
+const send = (body = JSON.stringify(payload)) =>
   action({
     request: new Request(
       "https://app.example/webhooks/customers/data_request",
-      { method: "POST" },
+      { method: "POST", body },
     ),
   });
 
@@ -85,6 +85,24 @@ describe("Shopify customer data request intake", () => {
     );
   });
 
+  it("stores a data request for a Shopify customer with no orders", async () => {
+    state.authenticate.mockResolvedValue({
+      shop,
+      payload: { ...payload, orders_requested: [] },
+    });
+    expect(
+      (await send(JSON.stringify({ ...payload, orders_requested: [] }))).status,
+    ).toBe(200);
+    expect(state.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          shopifyCustomerId: "12",
+          orderIds: [],
+        }),
+      }),
+    );
+  });
+
   it("accepts an email-only request and rejects an unsafe numeric ID", () => {
     expect(
       parseShopifyDataRequest({
@@ -92,15 +110,14 @@ describe("Shopify customer data request intake", () => {
         customer: { email: " Person@Example.com " },
       }),
     ).toMatchObject({
-      shopifyCustomerId: null,
-      customerEmail: "person@example.com",
+      data: { shopifyCustomerId: null, customerEmail: "person@example.com" },
     });
     expect(
       parseShopifyDataRequest({
         ...payload,
         customer: { id: 2 ** 53, email: "person@example.com" },
       }),
-    ).toBeNull();
+    ).toEqual({ reasonCode: "INVALID_CUSTOMER_ID" });
   });
 
   it("rejects a body for a different shop before any database lookup", async () => {
@@ -108,8 +125,62 @@ describe("Shopify customer data request intake", () => {
       shop,
       payload: { ...payload, shop_domain: "other.myshopify.com" },
     });
-    expect((await send()).status).toBe(400);
+    expect(
+      (
+        await send(
+          JSON.stringify({ ...payload, shop_domain: "other.myshopify.com" }),
+        )
+      ).status,
+    ).toBe(400);
     expect(state.findShop).not.toHaveBeenCalled();
+    expect(state.log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        outcome: "REJECTED_INVALID_CUSTOMERS_DATA_REQUEST",
+        statusCode: 400,
+        reasonCode: "SHOP_DOMAIN_MISMATCH",
+      }),
+    );
+  });
+
+  it("persists the exact digits in signed JSON even when the SDK rounds numeric IDs", async () => {
+    const body =
+      '{"shop_domain":"owner.myshopify.com","data_request":{"id":9223372036854775807},' +
+      '"customer":{"id":9007199254740993,"email":"person123456789012345678@example.com"},' +
+      '"orders_requested":[9007199254740997,"9007199254740997"]}';
+    state.authenticate.mockResolvedValue({ shop, payload: JSON.parse(body) });
+    expect((await send(body)).status).toBe(200);
+    expect(state.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          shopId_requestId: {
+            shopId: "tenant-a",
+            requestId: "9223372036854775807",
+          },
+        },
+        create: expect.objectContaining({
+          shopifyCustomerId: "9007199254740993",
+          orderIds: ["9007199254740997"],
+        }),
+      }),
+    );
+  });
+
+  it("records the field category for a rejected request without logging its value", async () => {
+    const body = JSON.stringify({
+      ...payload,
+      data_request: { id: "malformed-value" },
+    });
+    expect((await send(body)).status).toBe(400);
+    expect(state.log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reasonCode: "INVALID_REQUEST_ID",
+        statusCode: 400,
+      }),
+    );
+    expect(JSON.stringify(state.log.mock.calls)).not.toContain(
+      "malformed-value",
+    );
+    expect(state.upsert).not.toHaveBeenCalled();
   });
 
   it("preserves Shopify authentication failures", async () => {

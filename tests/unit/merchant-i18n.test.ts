@@ -80,6 +80,14 @@ describe("merchant UI internationalisation", () => {
       const i18n = createMerchantI18n({ locale, timeZone: "UTC" });
       const date = i18n.formatDate("2026-12-11T12:00:00.000Z");
       expect(
+        i18n.t("privacyRequests.shopifyCustomerId", { identifier: "123456" }),
+      ).toContain("123456");
+      expect(
+        i18n.t("privacyRequests.customerEmail", {
+          identifier: "fixture@example.com",
+        }),
+      ).toContain("fixture@example.com");
+      expect(
         i18n.t("privacyRequests.request", { requestId: "123456" }),
       ).toContain("123456");
       expect(i18n.t("privacyRequests.received", { date })).toContain(date);

@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "Pyyntöjä ei voitu ladata. Päivitä sivu ja yritä uudelleen.",
   "privacyRequests.ambiguous": "Moda ei pystynyt yksilöimään pyynnön asiakasta. Ota yhteyttä Modan tukeen ja ilmoita pyynnön tunnus.",
   "privacyRequests.noMatch": "Vientitiedosto ei sisällä vastaavia Modan asiakastietoja.",
+  "privacyRequests.shopifyCustomerId": "Shopify-asiakastunnus {identifier}",
+  "privacyRequests.customerEmail": "Asiakkaan sähköposti {identifier}",
   "privacyRequests.downloadSent": "Vientitiedosto lähetettiin selaimeesi ladattavaksi.",
   "privacyRequests.confirmationError": "Moda ei voinut kirjata latausta. Voit yrittää uudelleen.",
   "privacyRequests.downloadError": "Pyyntöä ei voitu suorittaa. Päivitä sivu ja yritä uudelleen.",

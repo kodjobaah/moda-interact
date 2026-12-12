@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "ไม่สามารถโหลดคำขอได้ โปรดรีเฟรชหน้าแล้วลองอีกครั้ง",
   "privacyRequests.ambiguous": "Moda ไม่สามารถระบุลูกค้ารายเดียวสำหรับคำขอนี้ได้ โปรดติดต่อฝ่ายสนับสนุน Moda พร้อมแจ้งรหัสคำขอ",
   "privacyRequests.noMatch": "ไฟล์ส่งออกไม่มีข้อมูลลูกค้าของ Moda ที่ตรงกัน",
+  "privacyRequests.shopifyCustomerId": "รหัสลูกค้า Shopify {identifier}",
+  "privacyRequests.customerEmail": "อีเมลลูกค้า {identifier}",
   "privacyRequests.downloadSent": "ส่งไฟล์ไปยังเบราว์เซอร์ของคุณเพื่อดาวน์โหลดแล้ว",
   "privacyRequests.confirmationError": "Moda ไม่สามารถบันทึกการดาวน์โหลดได้ คุณสามารถลองอีกครั้ง",
   "privacyRequests.downloadError": "ไม่สามารถดำเนินการตามคำขอได้ โปรดรีเฟรชหน้าแล้วลองอีกครั้ง",

@@ -115,6 +115,7 @@ export function recordShopifyWebhookRouteOutcome(input: {
   shopDomain: string;
   shopId?: string | null;
   outcome: string;
+  reasonCode?: string;
   brandReadScopeGrantFromWebhook?: ShopifyBrandReadGrant;
   statusCode?: number;
   ackMs: number;
@@ -129,6 +130,7 @@ export function recordShopifyWebhookRouteOutcome(input: {
     queue: null,
     jobId: null,
     outcome: input.outcome,
+    ...(input.reasonCode ? { reasonCode: input.reasonCode } : {}),
     ...(input.brandReadScopeGrantFromWebhook
       ? { brandReadScopeGrantFromWebhook: input.brandReadScopeGrantFromWebhook }
       : {}),

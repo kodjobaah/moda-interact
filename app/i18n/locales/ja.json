@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "リクエストを読み込めませんでした。ページを更新して、もう一度お試しください。",
   "privacyRequests.ambiguous": "Modaはこのリクエストの対象となる顧客を一人に特定できませんでした。リクエストIDを添えてModaサポートにお問い合わせください。",
   "privacyRequests.noMatch": "エクスポートに含める、一致するModaの顧客データはありませんでした。",
+  "privacyRequests.shopifyCustomerId": "Shopify顧客ID {identifier}",
+  "privacyRequests.customerEmail": "顧客のメールアドレス {identifier}",
   "privacyRequests.downloadSent": "ダウンロード用のファイルをブラウザーに送信しました。",
   "privacyRequests.confirmationError": "Modaがダウンロードを記録できませんでした。もう一度お試しいただけます。",
   "privacyRequests.downloadError": "リクエストを完了できませんでした。ページを更新して、もう一度お試しください。",

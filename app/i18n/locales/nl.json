@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "De verzoeken konden niet worden geladen. Vernieuw de pagina en probeer het opnieuw.",
   "privacyRequests.ambiguous": "Moda kon voor dit verzoek geen unieke klant identificeren. Neem contact op met Moda Support en vermeld het verzoek-ID.",
   "privacyRequests.noMatch": "De export bevat geen overeenkomende klantgegevens van Moda.",
+  "privacyRequests.shopifyCustomerId": "Shopify-klant-ID {identifier}",
+  "privacyRequests.customerEmail": "E-mailadres van de klant {identifier}",
   "privacyRequests.downloadSent": "Het exportbestand is naar je browser gestuurd om te downloaden.",
   "privacyRequests.confirmationError": "Moda kon de download niet registreren. Je kunt het opnieuw proberen.",
   "privacyRequests.downloadError": "Het verzoek kon niet worden voltooid. Vernieuw de pagina en probeer het opnieuw.",

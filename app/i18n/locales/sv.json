@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "Det gick inte att läsa in förfrågningarna. Uppdatera sidan och försök igen.",
   "privacyRequests.ambiguous": "Moda kunde inte identifiera en enskild kund för förfrågan. Kontakta Modas support och ange förfrågans ID.",
   "privacyRequests.noMatch": "Exporten innehåller inga matchande kunduppgifter från Moda.",
+  "privacyRequests.shopifyCustomerId": "Shopify-kund-ID {identifier}",
+  "privacyRequests.customerEmail": "Kundens e-postadress {identifier}",
   "privacyRequests.downloadSent": "Exportfilen skickades till webbläsaren för nedladdning.",
   "privacyRequests.confirmationError": "Moda kunde inte registrera nedladdningen. Du kan försöka igen.",
   "privacyRequests.downloadError": "Det gick inte att slutföra förfrågan. Uppdatera sidan och försök igen.",

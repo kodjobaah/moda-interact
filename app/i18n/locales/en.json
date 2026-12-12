@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "Could not load requests. Refresh to try again.",
   "privacyRequests.ambiguous": "Moda could not identify a single customer for this request. Contact Moda support with the request ID.",
   "privacyRequests.noMatch": "The export contains no matching Moda customer records.",
+  "privacyRequests.shopifyCustomerId": "Shopify customer ID {identifier}",
+  "privacyRequests.customerEmail": "Customer email {identifier}",
   "privacyRequests.downloadSent": "The export was sent to your browser for download.",
   "privacyRequests.confirmationError": "Moda could not record the download. You can retry this request.",
   "privacyRequests.downloadError": "Could not complete the request. Refresh the page and try again.",

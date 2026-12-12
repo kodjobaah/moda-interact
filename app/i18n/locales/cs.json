@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "Žádosti se nepodařilo načíst. Obnovte stránku a zkuste to znovu.",
   "privacyRequests.ambiguous": "Moda nedokázala k žádosti jednoznačně přiřadit zákazníka. Obraťte se na podporu Moda a uveďte ID žádosti.",
   "privacyRequests.noMatch": "Export neobsahuje žádné odpovídající údaje zákazníků v aplikaci Moda.",
+  "privacyRequests.shopifyCustomerId": "ID zákazníka Shopify {identifier}",
+  "privacyRequests.customerEmail": "E-mail zákazníka {identifier}",
   "privacyRequests.downloadSent": "Soubor exportu byl odeslán do prohlížeče ke stažení.",
   "privacyRequests.confirmationError": "Moda nemohla zaznamenat stažení. Můžete to zkusit znovu.",
   "privacyRequests.downloadError": "Žádost se nepodařilo dokončit. Obnovte stránku a zkuste to znovu.",

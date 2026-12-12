@@ -4,6 +4,7 @@ import { createMerchantI18n } from "@/utils/merchant-i18n";
 import type { loader as appLoader } from "../route.jsx";
 
 type PrivacyRequest = { requestId: string; receivedAt: string };
+type CustomerIdentifier = { label: string; value: string };
 const endpoint = "/app/privacy/requests";
 
 export default function PrivacyPage() {
@@ -14,6 +15,8 @@ export default function PrivacyPage() {
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [noMatchIdentifier, setNoMatchIdentifier] =
+    useState<CustomerIdentifier>();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -38,6 +41,7 @@ export default function PrivacyPage() {
     setBusy(requestId);
     setError("");
     setNotice("");
+    setNoMatchIdentifier(undefined);
     const send = (intent: string) =>
       fetch(endpoint, {
         method: "POST",
@@ -85,11 +89,29 @@ export default function PrivacyPage() {
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setNotice(
-        data.customers.length === 0
-          ? "privacyRequests.noMatch"
-          : "privacyRequests.downloadSent",
-      );
+      if (data.customers.length === 0) {
+        const subject =
+          "requestedCustomer" in data ? data.requestedCustomer : null;
+        if (subject && typeof subject === "object") {
+          if (
+            "shopifyCustomerId" in subject &&
+            typeof subject.shopifyCustomerId === "string"
+          ) {
+            setNoMatchIdentifier({
+              label: "privacyRequests.shopifyCustomerId",
+              value: subject.shopifyCustomerId,
+            });
+          } else if ("email" in subject && typeof subject.email === "string") {
+            setNoMatchIdentifier({
+              label: "privacyRequests.customerEmail",
+              value: subject.email,
+            });
+          }
+        }
+        setNotice("privacyRequests.noMatch");
+      } else {
+        setNotice("privacyRequests.downloadSent");
+      }
       stage = "confirm-receipt";
       const confirmation = await send("confirm");
       if (confirmation.status !== 204) {
@@ -120,7 +142,19 @@ export default function PrivacyPage() {
       <s-section>
         <p>{i18n.t("privacyRequests.description")}</p>
         {error && <p role="alert">{i18n.t(error)}</p>}
-        {notice && <p role="status">{i18n.t(notice)}</p>}
+        {notice && (
+          <p role="status">
+            {i18n.t(notice)}
+            {noMatchIdentifier && (
+              <>
+                <br />
+                {i18n.t(noMatchIdentifier.label, {
+                  identifier: noMatchIdentifier.value,
+                })}
+              </>
+            )}
+          </p>
+        )}
         {!requests && !error && (
           <p role="status">{i18n.t("privacyRequests.loading")}</p>
         )}

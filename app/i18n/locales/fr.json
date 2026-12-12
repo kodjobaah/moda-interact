@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "Impossible de charger les demandes. Actualisez la page pour réessayer.",
   "privacyRequests.ambiguous": "Moda n’a pas pu identifier un seul client pour cette demande. Communiquez l’identifiant de la demande à l’assistance Moda.",
   "privacyRequests.noMatch": "L’export ne contient aucune donnée client correspondante dans Moda.",
+  "privacyRequests.shopifyCustomerId": "Identifiant client Shopify {identifier}",
+  "privacyRequests.customerEmail": "Adresse e-mail du client {identifier}",
   "privacyRequests.downloadSent": "Le fichier d’export a été envoyé à votre navigateur pour téléchargement.",
   "privacyRequests.confirmationError": "Moda n’a pas pu enregistrer le téléchargement. Vous pouvez réessayer.",
   "privacyRequests.downloadError": "Impossible de traiter la demande. Actualisez la page et réessayez.",

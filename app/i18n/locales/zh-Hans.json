@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "无法加载请求。请刷新页面并重试。",
   "privacyRequests.ambiguous": "Moda 无法为此请求确定唯一的客户。请提供请求 ID 并联系 Moda 支持团队。",
   "privacyRequests.noMatch": "导出文件不包含匹配的 Moda 客户记录。",
+  "privacyRequests.shopifyCustomerId": "Shopify 客户 ID {identifier}",
+  "privacyRequests.customerEmail": "客户邮箱 {identifier}",
   "privacyRequests.downloadSent": "导出文件已发送到您的浏览器以供下载。",
   "privacyRequests.confirmationError": "Moda 未能记录此次下载。您可以重试。",
   "privacyRequests.downloadError": "无法完成请求。请刷新页面并重试。",

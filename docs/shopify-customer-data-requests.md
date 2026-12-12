@@ -15,8 +15,9 @@ and closing the page before receiving it leaves the request available to retry.
 
 The app checks Shopify's current account-owner flag on each list or download
 operation. Moda records the Shopify user and fulfilment time once the browser
-confirms receipt of the file. A request with no matching records produces an
-empty export. An ambiguous customer match remains pending for support review.
+confirms receipt of the file. A request with no matching records produces a JSON response marked
+`no_match` with the requested Shopify customer ID or email. The Privacy page
+shows the same identifier alongside its no-match message. An ambiguous customer match remains pending for support review.
 
 The Privacy page shows requests in the app. Support still monitors pending
 requests and handles verified owner contact outside the app, including requests

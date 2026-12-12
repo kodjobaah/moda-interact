@@ -127,6 +127,12 @@ describe("Shopify privacy downloads", () => {
       "moda-customer-data-123.json",
     );
     expect(response.headers.get("X-Moda-Customer-Match")).toBe("none");
+    expect(await response.json()).toMatchObject({
+      requestId: "123",
+      requestedCustomer: { shopifyCustomerId: "456", email: null },
+      matchStatus: "no_match",
+      customers: [],
+    });
     expect(mocks.update).toHaveBeenLastCalledWith({
       where: { shopId: "owner-shop", requestId: "123", fulfilledAt: null },
       data: { exportedAt: expect.any(Date) },
@@ -146,6 +152,27 @@ describe("Shopify privacy downloads", () => {
         customerEmail: null,
         orderIds: [],
       },
+    });
+  });
+
+  it("identifies an email-only request when no records match", async () => {
+    mocks.request.mockResolvedValue({
+      shopId: "owner-shop",
+      requestId: "123",
+      shopifyCustomerId: null,
+      customerEmail: "fixture@example.com",
+      fulfilledAt: null,
+      orderIds: [],
+    });
+    const response = await action(requestArgs("download"));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      requestedCustomer: {
+        shopifyCustomerId: null,
+        email: "fixture@example.com",
+      },
+      matchStatus: "no_match",
+      customers: [],
     });
   });
 

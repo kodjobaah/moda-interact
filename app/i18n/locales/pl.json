@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "Nie udało się wczytać wniosków. Odśwież stronę i spróbuj ponownie.",
   "privacyRequests.ambiguous": "Moda nie mogła jednoznacznie zidentyfikować klienta dla tego wniosku. Skontaktuj się z pomocą Moda i podaj identyfikator wniosku.",
   "privacyRequests.noMatch": "Eksport nie zawiera pasujących danych klientów z Mody.",
+  "privacyRequests.shopifyCustomerId": "Identyfikator klienta Shopify {identifier}",
+  "privacyRequests.customerEmail": "Adres e-mail klienta {identifier}",
   "privacyRequests.downloadSent": "Plik eksportu wysłano do przeglądarki w celu pobrania.",
   "privacyRequests.confirmationError": "Moda nie mogła zarejestrować pobrania. Możesz spróbować ponownie.",
   "privacyRequests.downloadError": "Nie udało się zrealizować wniosku. Odśwież stronę i spróbuj ponownie.",

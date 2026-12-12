@@ -852,6 +852,8 @@
   "privacyRequests.loadError": "無法載入請求。請重新整理頁面並重試。",
   "privacyRequests.ambiguous": "Moda 無法確認此請求對應的單一顧客。請提供請求 ID 並聯絡 Moda 支援團隊。",
   "privacyRequests.noMatch": "匯出檔案中沒有相符的 Moda 顧客記錄。",
+  "privacyRequests.shopifyCustomerId": "Shopify 顧客 ID {identifier}",
+  "privacyRequests.customerEmail": "顧客電子郵件 {identifier}",
   "privacyRequests.downloadSent": "匯出檔案已傳送至您的瀏覽器供下載。",
   "privacyRequests.confirmationError": "Moda 無法記錄這次下載。您可以重試。",
   "privacyRequests.downloadError": "無法完成請求。請重新整理頁面並重試。",
