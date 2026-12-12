@@ -53,6 +53,7 @@ vi.mock("bullmq", async () => {
 });
 import { ingestShopifyWebhook } from "../../../app/services/webhooks/shopify-webhook-ingress.service";
 import {
+  recordShopifyCustomerDataRequestPayload,
   recordShopifyLifecycleFailure,
   recordShopifyWebhookRouteFailure,
 } from "../../../app/services/webhooks/shopify-webhook-observability.server";
@@ -83,6 +84,43 @@ function input(
     triggeredAt: "2026-11-01T00:00:00Z",
   };
 }
+it("writes the authenticated customer data request body verbatim to stdout", () => {
+  const log = vi.spyOn(console, "info").mockImplementation(() => {});
+  const rawBody = JSON.stringify({
+    customer: { email: "fixture@example.invalid", phone: "+12025550199" },
+    data_request: { id: "1234" },
+    note: "Bearer test-value " + "x".repeat(4500),
+  });
+  try {
+    recordShopifyCustomerDataRequestPayload({
+      request: new Request("https://app.test/webhooks/customers/data_request", {
+        method: "POST",
+        headers: {
+          "X-Shopify-Webhook-Id": "fixture-delivery",
+          "X-Shopify-Hmac-Sha256": "fixture-hmac",
+        },
+      }),
+      route: "/webhooks/customers/data_request",
+      eventId: "fixture-event",
+      shopDomain: "shop-a.myshopify.com",
+      rawBody,
+    });
+    expect(log).toHaveBeenCalledOnce();
+    const line = String(log.mock.calls[0]?.[0]);
+    expect(JSON.parse(line)).toMatchObject({
+      event: "shopify.webhook.customer_data_request.payload",
+      data: {
+        deliveryId: "fixture-delivery",
+        eventId: "fixture-event",
+        rawBody,
+      },
+    });
+    expect(line).not.toContain("fixture-hmac");
+  } finally {
+    log.mockRestore();
+  }
+});
+
 const sourceFailure = () =>
   Object.assign(
     new Error(

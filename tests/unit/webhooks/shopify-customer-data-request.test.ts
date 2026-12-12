@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
   findShop: vi.fn(),
   upsert: vi.fn(),
   log: vi.fn(),
+  payloadLog: vi.fn(),
 }));
 
 vi.mock("../../../app/shopify.server", () => ({
@@ -21,6 +22,7 @@ vi.mock("../../../app/db.server", () => ({
 vi.mock(
   "../../../app/services/webhooks/shopify-webhook-observability.server",
   () => ({
+    recordShopifyCustomerDataRequestPayload: state.payloadLog,
     recordShopifyWebhookReceived: state.log,
     recordShopifyWebhookRouteOutcome: state.log,
     recordShopifyWebhookRouteFailure: state.log,
@@ -56,7 +58,7 @@ beforeEach(() => {
 });
 
 describe("Shopify customer data request intake", () => {
-  it("acknowledges only after storing one request ID per shop with no raw payload", async () => {
+  it("acknowledges only after storing one request ID per shop with no raw payload in the outcome log", async () => {
     const response = await send();
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("");
@@ -165,12 +167,19 @@ describe("Shopify customer data request intake", () => {
     );
   });
 
-  it("records the field category for a rejected request without logging its value", async () => {
+  it("logs the signed raw body separately from the rejection outcome", async () => {
     const body = JSON.stringify({
       ...payload,
       data_request: { id: "malformed-value" },
     });
     expect((await send(body)).status).toBe(400);
+    expect(state.payloadLog).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        shopDomain: shop,
+        eventId: "delivery-event",
+        rawBody: body,
+      }),
+    );
     expect(state.log).toHaveBeenCalledWith(
       expect.objectContaining({
         reasonCode: "INVALID_REQUEST_ID",
@@ -188,6 +197,7 @@ describe("Shopify customer data request intake", () => {
     state.authenticate.mockRejectedValueOnce(unauthorized);
     await expect(send()).rejects.toBe(unauthorized);
     expect(state.upsert).not.toHaveBeenCalled();
+    expect(state.payloadLog).not.toHaveBeenCalled();
   });
 
   it("lets Shopify retry after a failed durable write", async () => {

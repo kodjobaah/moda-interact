@@ -21,10 +21,9 @@ import type { ShopifyBrandReadGrant } from "../shopify-brand/shopify-brand-read-
  * code and passed in; the shared library never reads service-specific
  * environment variables itself.
  */
-const logger = createLogger({
-  serviceName: "moda-interact",
-  environment: resolveDeploymentEnvironmentName(),
-});
+const serviceName = "moda-interact";
+const environment = resolveDeploymentEnvironmentName();
+const logger = createLogger({ serviceName, environment });
 
 /**
  * Records a Shopify webhook processing outcome: emits the structured log
@@ -63,6 +62,39 @@ export function recordShopifyWebhookReceived(input: {
     route: input.route,
     method: input.request.method,
   });
+}
+
+/** Records the original body of an authenticated Shopify customer data request. */
+export function recordShopifyCustomerDataRequestPayload(input: {
+  request: Request;
+  route: string;
+  eventId?: string | null;
+  shopDomain: string;
+  rawBody: string;
+}): void {
+  // Write this one event to the service log directly. The shared logger
+  // sanitizes and truncates strings, which would change the signed body.
+  try {
+    console.info(
+      JSON.stringify({
+        timestamp: new Date().toISOString(),
+        level: "info",
+        event: "shopify.webhook.customer_data_request.payload",
+        "service.namespace": "moda-interact",
+        "service.name": serviceName,
+        "deployment.environment.name": environment,
+        data: {
+          route: input.route,
+          deliveryId: webhookDeliveryId(input.request),
+          eventId: input.eventId ?? null,
+          shopDomain: input.shopDomain,
+          rawBody: input.rawBody,
+        },
+      }),
+    );
+  } catch {
+    // Logging must not affect the webhook response.
+  }
 }
 
 /**

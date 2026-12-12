@@ -6,6 +6,7 @@ import {
   storeShopifyDataRequest,
 } from "@/services/privacy/shopify-data-request.mjs";
 import {
+  recordShopifyCustomerDataRequestPayload,
   recordShopifyWebhookAuthenticationFailure,
   recordShopifyWebhookReceived,
   recordShopifyWebhookRouteFailure,
@@ -37,7 +38,15 @@ export const action = async ({ request }) => {
   const { shop, topic, eventId } = authenticated;
 
   try {
-    const payload = readShopifyDataRequestBody(await payloadRequest.text());
+    const rawBody = await payloadRequest.text();
+    recordShopifyCustomerDataRequestPayload({
+      request,
+      route: WEBHOOK_ROUTE,
+      eventId,
+      shopDomain: shop,
+      rawBody,
+    });
+    const payload = readShopifyDataRequestBody(rawBody);
     const { data, reasonCode } = parseShopifyDataRequest(payload);
     const shopDomainMismatch =
       payload?.shop_domain && payload.shop_domain !== shop;
