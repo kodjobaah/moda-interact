@@ -44,18 +44,39 @@ export default function PrivacyPage() {
         body: new URLSearchParams({ intent, requestId }),
       });
 
+    let stage = "fetch-export";
+    let status: number | undefined;
+    let mediaType: string | undefined;
     try {
       const response = await send("download");
+      status = response.status;
+      mediaType = response.headers
+        .get("Content-Type")
+        ?.split(";")[0]
+        ?.trim()
+        .toLowerCase();
       if (response.status === 409) {
         setError("privacyRequests.ambiguous");
         return;
       }
+      if (!response.ok) throw new Error("export-http-error");
+
+      stage = "read-export";
+      const json = await response.text();
+      const data: unknown = JSON.parse(json);
       if (
-        !response.ok ||
-        response.headers.get("Content-Type") !== "application/json"
-      )
-        throw new Error();
-      const file = await response.blob();
+        !data ||
+        typeof data !== "object" ||
+        !("requestId" in data) ||
+        data.requestId !== requestId ||
+        !("customers" in data) ||
+        !Array.isArray(data.customers)
+      ) {
+        throw new Error("unexpected-export");
+      }
+
+      stage = "start-download";
+      const file = new Blob([json], { type: "application/json" });
       const url = URL.createObjectURL(file);
       const link = document.createElement("a");
       link.href = url;
@@ -65,10 +86,11 @@ export default function PrivacyPage() {
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setNotice(
-        response.headers.get("X-Moda-Customer-Match") === "none"
+        data.customers.length === 0
           ? "privacyRequests.noMatch"
           : "privacyRequests.downloadSent",
       );
+      stage = "confirm-receipt";
       const confirmation = await send("confirm");
       if (confirmation.status !== 204) {
         setError("privacyRequests.confirmationError");
@@ -77,7 +99,16 @@ export default function PrivacyPage() {
       setRequests((current) =>
         current?.filter((item) => item.requestId !== requestId),
       );
-    } catch {
+    } catch (error) {
+      console.error("Privacy export failed", {
+        stage,
+        status,
+        mediaType:
+          mediaType && /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/.test(mediaType)
+            ? mediaType
+            : undefined,
+        errorType: error instanceof Error ? error.name : "UnknownError",
+      });
       setError("privacyRequests.downloadError");
     } finally {
       setBusy(undefined);
