@@ -1,5 +1,9 @@
 import { authenticate } from "@/shopify.server";
-import { shopifyOfflineCoordination } from "@/services/shopify-offline-coordination.server";
+import {
+  recordShopRedact,
+  removalWebhook,
+  shopifyShopNumber,
+} from "@/services/shop-removal/lifecycle.server";
 import {
   recordShopifyWebhookAuthenticationFailure,
   recordShopifyWebhookReceived,
@@ -30,19 +34,23 @@ export const action = async ({ request }) => {
   const { shop, topic, eventId } = authenticated;
 
   try {
-    await shopifyOfflineCoordination.withLifecycleLock(
-      shop,
-      async ({ transaction, shop: currentShop }) => {
-        const storedDomain = currentShop?.domain ?? shop;
-        // Session is keyed by shop domain rather than shopId, so it is not covered
-        // by the Shop row's cascading deletes and must be cleaned up separately.
-        await transaction.session.deleteMany({ where: { shop: storedDomain } });
-
-        // Deleting Shop cascades to its related merchant data.
-        await transaction.shop.deleteMany({
-          where: currentShop ? { id: currentShop.id } : { domain: shop },
-        });
-      },
+    const shopifyShopId = shopifyShopNumber(authenticated.payload?.shop_id);
+    if (
+      !shopifyShopId ||
+      (authenticated.payload?.shop_domain &&
+        authenticated.payload.shop_domain !== shop)
+    ) {
+      throw new Response(null, { status: 400 });
+    }
+    const outcome = await recordShopRedact(
+      shopifyShopId,
+      removalWebhook("shop/redact", {
+        ...authenticated,
+        webhookId:
+          authenticated.webhookId ??
+          request.headers.get("x-shopify-webhook-id") ??
+          undefined,
+      }),
     );
 
     recordShopifyWebhookRouteOutcome({
@@ -51,7 +59,7 @@ export const action = async ({ request }) => {
       topic: topic ?? "SHOP_REDACT",
       eventId: eventId ?? null,
       shopDomain: shop,
-      outcome: "PROCESSED_SHOP_REDACT",
+      outcome: `SHOP_REDACT_${outcome.toUpperCase()}`,
       ackMs: Date.now() - startedAt,
     });
 

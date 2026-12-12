@@ -35,6 +35,10 @@ const dbMock = {
     upsert: vi.fn(),
     updateMany: vi.fn(),
   },
+  shopRemoval: {
+    findUnique: vi.fn().mockResolvedValue(null),
+    create: vi.fn(),
+  },
   shopSettings: {
     findUnique: vi.fn(),
     upsert: vi.fn(),
@@ -75,6 +79,8 @@ beforeEach(() => {
   dbMock.$executeRawUnsafe.mockReset().mockResolvedValue(1);
   dbMock.shop.findUnique.mockReset().mockResolvedValue(null);
   dbMock.shop.upsert.mockReset();
+  dbMock.shopRemoval.findUnique.mockReset().mockResolvedValue(null);
+  dbMock.shopRemoval.create.mockReset();
   dbMock.shop.update.mockReset();
   dbMock.shop.updateMany.mockReset();
   dbMock.session.deleteMany.mockReset().mockResolvedValue({ count: 2 });
@@ -617,6 +623,13 @@ describe("reinstall admission failure diagnostics", () => {
 
 describe("ShopService.resolveShopifyShop", () => {
   it("creates the no-contract projection once and keeps repeated resolution read-only", async () => {
+    dbMock.shopRemoval.findUnique
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue({
+        activeShopId: shop.id,
+        shopDomain: shop.domain,
+        status: "INSTALLED",
+      });
     dbMock.shop.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({
       ...shop,
       storeLocale: null,
@@ -673,6 +686,11 @@ describe("ShopService.resolveShopifyShop", () => {
   it.each(["ACTIVE", "TRIALING"] as const)(
     "does not write an existing %s subscription projection during resolution",
     async (status) => {
+      dbMock.shopRemoval.findUnique.mockResolvedValue({
+        activeShopId: shop.id,
+        shopDomain: shop.domain,
+        status: "INSTALLED",
+      });
       dbMock.shop.findUnique.mockResolvedValue({
         ...shop,
         storeLocale: null,

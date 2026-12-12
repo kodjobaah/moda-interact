@@ -65,6 +65,13 @@ describe("APP_UNINSTALLED route persistence boundary", () => {
     expect(mocks.markUninstalled).toHaveBeenCalledWith(
       "merchant.myshopify.com",
       new Date("2026-11-04T20:00:00.000Z"),
+      {
+        domain: "merchant.myshopify.com",
+        eventId: "uninstall-event-1",
+        eventKey: "app/uninstalled:event:uninstall-event-1",
+        occurredAt: new Date("2026-11-04T20:00:00.000Z"),
+        shopifyShopId: null,
+      },
     );
     expect(mocks.webhookRouteOutcome).toHaveBeenCalledWith(
       expect.objectContaining({

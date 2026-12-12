@@ -1,4 +1,8 @@
 import { authenticate } from "@/shopify.server";
+import {
+  removalWebhook,
+  shopifyShopNumber,
+} from "@/services/shop-removal/lifecycle.server";
 import { shopService } from "@/services/shop/shop.service";
 import {
   recordShopifyWebhookAuthenticationFailure,
@@ -30,17 +34,32 @@ export const action = async ({ request }) => {
   const { shop, triggeredAt, topic, eventId } = authenticated;
 
   try {
-    const eventTime = triggeredAt ? new Date(triggeredAt) : new Date();
+    const delivery = removalWebhook("app/uninstalled", {
+      ...authenticated,
+      triggeredAt,
+      webhookId:
+        authenticated.webhookId ??
+        request.headers.get("x-shopify-webhook-id") ??
+        undefined,
+    });
     const result = await shopService.markUninstalled(
       shop,
-      Number.isNaN(eventTime.getTime()) ? new Date() : eventTime,
+      delivery.occurredAt ?? new Date(),
+      {
+        ...delivery,
+        shopifyShopId:
+          shopifyShopNumber(authenticated.payload?.admin_graphql_api_id) ??
+          shopifyShopNumber(authenticated.payload?.id),
+      },
     );
     const outcome =
       result.kind === "UNINSTALLED"
         ? "PROCESSED_APP_UNINSTALLED"
         : result.kind === "ALREADY_UNINSTALLED"
           ? "DUPLICATE_APP_UNINSTALLED"
-          : "APP_UNINSTALLED_SHOP_NOT_FOUND";
+          : result.kind === "REMOVAL_EVENT_RECORDED"
+            ? `APP_UNINSTALLED_${result.outcome.toUpperCase()}`
+            : "APP_UNINSTALLED_SHOP_NOT_FOUND";
 
     recordShopifyWebhookRouteOutcome({
       request,

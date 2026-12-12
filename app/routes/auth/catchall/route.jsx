@@ -16,7 +16,11 @@ export const loader = async (
       sessionShop: session.shop,
     });
     if (shop.status === "UNINSTALLED") {
-      const admission = await shopService.beginReinstallReconciliation(shop.id);
+      const admission = await shopService.beginReinstallReconciliation(
+        shop.id,
+        new Date(),
+        shop.shopifyShopId,
+      );
       if (admission.kind === "SCHEDULED") {
         await enqueueBillingSubscriptionReconcileBestEffort(admission.schedule);
       } else if (admission.kind === "AUTHENTICATION_REQUIRED") {

@@ -14,6 +14,7 @@ import { lockShopLifecycleRow } from "./discounts/shopify-discount-lifecycle.ser
 import { createDefaultShopifyPlatformConfigurationService } from "./platform-configuration/composition.server";
 import { recordShopifyOfflineRefreshEvent } from "./observability/shopify-runtime-observability.server";
 import prisma from "../db.server";
+import { lockShopRemovalIdentity } from "./shop-removal/lifecycle.server";
 import {
   CoordinatedShopifySessionStorage,
   getShopifySessionBinding,
@@ -77,7 +78,7 @@ export type CoordinatedShopifyAuthentication = Readonly<{
   withLifecycleLock<T>(
     integrationDomain: string,
     work: LifecycleWork<T>,
-    options?: { sessionId?: string | null },
+    options?: { sessionId?: string | null; shopifyShopId?: string },
   ): Promise<T>;
 }>;
 
@@ -683,13 +684,16 @@ export function createCoordinatedShopifyAuthentication(
     async withLifecycleLock<T>(
       integrationDomain: string,
       work: LifecycleWork<T>,
-      options: { sessionId?: string | null } = {},
+      options: { sessionId?: string | null; shopifyShopId?: string } = {},
     ): Promise<T> {
       return provider.withSdkInstallationSessionLock(
         integrationDomain,
         async (context) => {
           const transaction =
             context.transaction as unknown as Prisma.TransactionClient;
+          if (options.shopifyShopId) {
+            await lockShopRemovalIdentity(transaction, options.shopifyShopId);
+          }
           const shop = await transaction.shop.findUnique({
             where: { domain: integrationDomain },
             select: { id: true, domain: true, platform: true, status: true },

@@ -30,6 +30,13 @@ import {
   lockShopLifecycleRow,
   markDiscountCatalogueUnavailable,
 } from "../discounts/shopify-discount-lifecycle.service";
+import {
+  bindShopRemovalInstallation,
+  findInstallableRemoval,
+  recordShopRemovalUninstall,
+  shopifyShopNumber,
+  type RemovalWebhook,
+} from "../shop-removal/lifecycle.server";
 import { recordShopifyLifecycleFailure } from "../webhooks/shopify-webhook-observability.server";
 
 export interface ResolveShopifyShopInput {
@@ -401,6 +408,8 @@ export class ShopService {
     const shopifyGraphqlShop = result.data.shop;
     const shopDomain = normalizeShopDomain(shopifyGraphqlShop.myshopifyDomain);
     const shopifyShopId = shopifyGraphqlShop.shopifyShopId;
+    const removalShopId = shopifyShopNumber(shopifyShopId);
+    if (!removalShopId) throw new Error("Invalid Shopify shop identifier.");
     const primaryLocale = result.data?.shopLocales?.find(
       (shopLocale) => shopLocale.primary === true,
     )?.locale;
@@ -478,15 +487,44 @@ export class ShopService {
           existingSettings.defaultCountryCode !== defaultCountryCode));
 
     if (existingShop && existingSubscription && existingSettings) {
-      if (!shopNeedsRefresh && !settingsNeedsRefresh) {
-        return {
-          shop: existingShop,
-          subscription: existingSubscription,
-          settings: existingSettings,
-        };
+      if (
+        !shopNeedsRefresh &&
+        !settingsNeedsRefresh &&
+        existingShop.status === "ACTIVE"
+      ) {
+        const removal = await prisma.shopRemoval.findUnique({
+          where: { shopifyShopId: removalShopId },
+          select: { activeShopId: true, shopDomain: true, status: true },
+        });
+        if (
+          removal?.status === "INSTALLED" &&
+          removal.activeShopId === existingShop.id &&
+          removal.shopDomain === shopDomain
+        ) {
+          return {
+            shop: existingShop,
+            subscription: existingSubscription,
+            settings: existingSettings,
+          };
+        }
       }
-
       return prisma.$transaction(async (transaction) => {
+        const removal = await findInstallableRemoval(
+          transaction,
+          removalShopId,
+        );
+        // The initial profile reads precede the stable lock. Retry if the
+        // removal lifecycle changed while those reads were in flight.
+        if (
+          removal?.status === "REMOVED" ||
+          (existingShop.status !== "UNINSTALLED" &&
+            (removal?.status === "UNINSTALLED" ||
+              removal?.status === "PENDING_REMOVAL"))
+        ) {
+          throw new Response("Shop lifecycle changed. Please retry.", {
+            status: 503,
+          });
+        }
         const shop = shopNeedsRefresh
           ? await transaction.shop.update({
               where: { id: existingShop.id },
@@ -504,12 +542,27 @@ export class ShopService {
             })
           : existingSettings;
 
+        if (shop.status !== "UNINSTALLED") {
+          await bindShopRemovalInstallation(
+            transaction,
+            {
+              shopifyShopId: removalShopId,
+              shopDomain,
+              shopId: shop.id,
+            },
+            removal,
+          );
+        }
         return { shop, subscription: existingSubscription, settings };
       });
     }
 
     const bootstrap = () =>
       prisma.$transaction(async (transaction) => {
+        const removal = await findInstallableRemoval(
+          transaction,
+          removalShopId,
+        );
         const shop = await transaction.shop.upsert({
           where: { domain: shopDomain },
           create: {
@@ -527,8 +580,9 @@ export class ShopService {
           },
         });
 
+        const sameShop = shop.id === existingShop?.id;
         const subscription =
-          existingSubscription ??
+          (sameShop ? existingSubscription : null) ??
           (await transaction.subscription.upsert({
             where: { shopId: shop.id },
             create: {
@@ -549,24 +603,36 @@ export class ShopService {
             update: {},
           }));
 
-        const settings = !existingSettings
-          ? await transaction.shopSettings.upsert({
-              where: { shopId: shop.id },
-              create: {
-                shopId: shop.id,
-                defaultLanguageTag,
-                defaultTimeZone,
-                defaultCountryCode,
-              },
-              update: settingsUpdateContext,
-            })
-          : settingsNeedsRefresh
-            ? await transaction.shopSettings.update({
+        const settings =
+          !sameShop || !existingSettings
+            ? await transaction.shopSettings.upsert({
                 where: { shopId: shop.id },
-                data: settingsUpdateContext,
+                create: {
+                  shopId: shop.id,
+                  defaultLanguageTag,
+                  defaultTimeZone,
+                  defaultCountryCode,
+                },
+                update: settingsUpdateContext,
               })
-            : existingSettings;
+            : settingsNeedsRefresh
+              ? await transaction.shopSettings.update({
+                  where: { shopId: shop.id },
+                  data: settingsUpdateContext,
+                })
+              : existingSettings;
 
+        if (shop.status !== "UNINSTALLED") {
+          await bindShopRemovalInstallation(
+            transaction,
+            {
+              shopifyShopId: removalShopId,
+              shopDomain,
+              shopId: shop.id,
+            },
+            removal,
+          );
+        }
         return { shop, subscription, settings };
       });
     try {
@@ -622,10 +688,15 @@ export class ShopService {
   async beginReinstallReconciliation(
     shopId: string,
     now = new Date(),
+    authenticatedShopifyGid?: string | null,
   ): Promise<ReinstallAdmissionResult> {
     try {
       return await this.database.$transaction<ReinstallAdmissionResult>(
         async (transaction: Prisma.TransactionClient) => {
+          const stableShopId = shopifyShopNumber(authenticatedShopifyGid);
+          const removal = stableShopId
+            ? await findInstallableRemoval(transaction, stableShopId)
+            : null;
           await lockShopLifecycleRow(transaction, shopId);
           const shop = await transaction.shop.findUnique({
             where: { id: shopId },
@@ -639,6 +710,20 @@ export class ShopService {
             return { kind: "AUTHENTICATION_REQUIRED" };
           }
 
+          const bindReinstall = async (reinstalledAt: Date) => {
+            if (stableShopId)
+              await bindShopRemovalInstallation(
+                transaction,
+                {
+                  shopifyShopId: stableShopId,
+                  shopDomain: shop.domain,
+                  shopId,
+                },
+                removal,
+                reinstalledAt,
+              );
+          };
+
           const existingSubscription =
             await transaction.subscription.findUnique({
               where: { shopId },
@@ -646,6 +731,7 @@ export class ShopService {
             });
 
           if (shop.reinstallPendingAt) {
+            await bindReinstall(shop.reinstallPendingAt);
             if (!existingSubscription?.nextReconcileAt)
               return { kind: "NO_CHANGE" };
 
@@ -700,6 +786,7 @@ export class ShopService {
             };
           }
 
+          await bindReinstall(reinstallPendingAt);
           const subscription = await transaction.subscription.upsert({
             where: { shopId },
             update: { nextReconcileAt: now },
@@ -833,23 +920,71 @@ export class ShopService {
   async markUninstalled(
     domain: string,
     uninstalledAt: Date,
+    delivery?: RemovalWebhook & { shopifyShopId: string | null },
   ): Promise<ShopifyUninstallResult> {
     const normalizedDomain = normalizeShopDomain(domain);
+    const shopifyShopId = delivery
+      ? (delivery.shopifyShopId ??
+        shopifyShopNumber(
+          (
+            await this.database.shop.findUnique({
+              where: { domain: normalizedDomain },
+              select: { shopifyShopId: true },
+            })
+          )?.shopifyShopId,
+        ))
+      : null;
+    if (delivery && !shopifyShopId) throw new Response(null, { status: 503 });
 
     return this.coordination.withLifecycleLock<ShopifyUninstallResult>(
       normalizedDomain,
       async ({ transaction, shop }) => {
+        let reinstallPendingAt: Date | null = null;
+        if (delivery && shopifyShopId) {
+          const localShop = shop
+            ? await transaction.shop.findUnique({
+                where: { id: shop.id },
+                select: {
+                  id: true,
+                  domain: true,
+                  shopifyShopId: true,
+                  installedAt: true,
+                  uninstalledAt: true,
+                  reinstallPendingAt: true,
+                },
+              })
+            : null;
+          const verifiedShop =
+            localShop &&
+            (!localShop.shopifyShopId ||
+              shopifyShopNumber(localShop.shopifyShopId) === shopifyShopId)
+              ? localShop
+              : null;
+          const outcome = await recordShopRemovalUninstall(
+            transaction,
+            shopifyShopId,
+            verifiedShop,
+            delivery,
+          );
+          if (outcome !== "applied")
+            return { kind: "REMOVAL_EVENT_RECORDED", outcome };
+          reinstallPendingAt = verifiedShop?.reinstallPendingAt ?? null;
+        }
         if (!shop) {
           return { kind: "SHOP_NOT_FOUND" };
         }
 
-        let firstUninstalledAt = shop.uninstalledAt ?? null;
+        let firstUninstalledAt = reinstallPendingAt
+          ? null
+          : (shop.uninstalledAt ?? null);
         let deletedSessionCount: number | null = null;
         if (!firstUninstalledAt) {
           const transition = await transaction.shop.updateMany({
             where: {
               id: shop.id,
-              uninstalledAt: null,
+              ...(reinstallPendingAt
+                ? { reinstallPendingAt }
+                : { uninstalledAt: null }),
             },
             data: {
               status: "UNINSTALLED",
@@ -888,11 +1023,16 @@ export class ShopService {
           ? { kind: "ALREADY_UNINSTALLED", shopId: shop.id }
           : { kind: "UNINSTALLED", shopId: shop.id, deletedSessionCount };
       },
+      shopifyShopId ? { shopifyShopId } : undefined,
     );
   }
 }
 
 export type ShopifyUninstallResult =
+  | {
+      kind: "REMOVAL_EVENT_RECORDED";
+      outcome: "duplicate" | "stale" | "needs_reconciliation";
+    }
   | { kind: "SHOP_NOT_FOUND" }
   | { kind: "UNINSTALLED"; shopId: string; deletedSessionCount: number }
   | { kind: "ALREADY_UNINSTALLED"; shopId: string };
