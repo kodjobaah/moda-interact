@@ -35,7 +35,7 @@ export const action = async ({ request }) => {
     throw error;
   }
 
-  const { shop, topic, eventId } = authenticated;
+  const { shop, topic, eventId, webhookId } = authenticated;
 
   try {
     const rawBody = await payloadRequest.text();
@@ -47,7 +47,10 @@ export const action = async ({ request }) => {
       rawBody,
     });
     const payload = readShopifyDataRequestBody(rawBody);
-    const { data, reasonCode } = parseShopifyDataRequest(payload);
+    const { data, reasonCode } = parseShopifyDataRequest(payload, {
+      eventId,
+      webhookId,
+    });
     const shopDomainMismatch =
       payload?.shop_domain && payload.shop_domain !== shop;
     if (!data || shopDomainMismatch) {

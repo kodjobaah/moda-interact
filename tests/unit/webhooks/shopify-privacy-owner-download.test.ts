@@ -37,7 +37,7 @@ vi.mock("@/db.server", () => {
 
 import { action, loader } from "@/routes/app/privacy/requests";
 
-function requestArgs(intent?: string, bearer = true) {
+function requestArgs(intent?: string, bearer = true, requestId = "123") {
   return {
     request: new Request("https://moda.example/app/privacy/requests", {
       headers: bearer ? { Authorization: "Bearer fixture" } : {},
@@ -45,7 +45,7 @@ function requestArgs(intent?: string, bearer = true) {
         method: "POST",
         body: new URLSearchParams({
           intent,
-          requestId: "123",
+          requestId,
           shopId: "other-shop",
         }),
       }),
@@ -153,6 +153,24 @@ describe("Shopify privacy downloads", () => {
         orderIds: [],
       },
     });
+  });
+
+  it("downloads and confirms a request keyed by Shopify's webhook event", async () => {
+    const requestId = "event-4d2083ad-1501-40d3-8913-b96697fcad84";
+    mocks.request.mockResolvedValue({
+      shopId: "owner-shop",
+      requestId,
+      shopifyCustomerId: "456",
+      customerEmail: null,
+      fulfilledAt: null,
+      orderIds: [],
+    });
+    const response = await action(requestArgs("download", true, requestId));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ requestId });
+    expect((await action(requestArgs("confirm", true, requestId))).status).toBe(
+      204,
+    );
   });
 
   it("identifies an email-only request when no records match", async () => {

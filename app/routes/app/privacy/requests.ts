@@ -1,6 +1,7 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import db from "@/db.server";
 import { authenticatePrivacyOwner } from "@/shopify.server";
+import { isShopifyDataRequestKey } from "@/services/privacy/shopify-data-request.mjs";
 import {
   confirmShopifyPrivacyDownload,
   downloadShopifyPrivacyRequest,
@@ -47,7 +48,7 @@ export async function action({ request }: ActionFunctionArgs) {
   const form = await request.formData();
   const requestId = form.get("requestId");
   const intent = form.get("intent");
-  if (typeof requestId !== "string" || !/^[1-9][0-9]{0,19}$/.test(requestId)) {
+  if (typeof requestId !== "string" || !isShopifyDataRequestKey(requestId)) {
     return new Response(null, { status: 400, headers: privacyResponseHeaders });
   }
   if (intent === "download")

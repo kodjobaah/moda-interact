@@ -7,6 +7,18 @@ function shopifyId(value) {
   return /^[1-9][0-9]{0,19}$/.test(id) ? id : null;
 }
 
+const webhookIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** @param {unknown} value */
+export function isShopifyDataRequestKey(value) {
+  return (
+    typeof value === "string" &&
+    (shopifyId(value) !== null ||
+      (value.startsWith("event-") && webhookIdPattern.test(value.slice(6))) ||
+      (value.startsWith("delivery-") && webhookIdPattern.test(value.slice(9))))
+  );
+}
+
 // The Shopify SDK parses with JSON.parse, which rounds 64-bit numeric IDs.
 // Node 20 does not expose the original numeric token to a JSON reviver.
 // The signed body has already passed the SDK's JSON parse. Match quoted strings
@@ -27,9 +39,21 @@ export function readShopifyDataRequestBody(body) {
 
 /**
  * @param {{ data_request?: { id?: unknown }, customer?: { id?: unknown, email?: unknown }, orders_requested?: unknown } | null | undefined} payload
+ * @param {{eventId?: string | null, webhookId?: string | null}} [webhook]
  */
-export function parseShopifyDataRequest(payload) {
-  const requestId = shopifyId(payload?.data_request?.id);
+export function parseShopifyDataRequest(payload, webhook) {
+  const suppliedId = payload?.data_request?.id;
+  let requestId = shopifyId(suppliedId);
+  if (suppliedId == null) {
+    // Some Shopify deliveries omit data_request. Use the stable event ID
+    // for deduplication, or the delivery ID if Shopify supplies no event ID.
+    const { eventId, webhookId } = webhook ?? {};
+    if (eventId && webhookIdPattern.test(eventId)) {
+      requestId = `event-${eventId.toLowerCase()}`;
+    } else if (webhookId && webhookIdPattern.test(webhookId)) {
+      requestId = `delivery-${webhookId.toLowerCase()}`;
+    }
+  }
   if (!requestId) return { reasonCode: "INVALID_REQUEST_ID" };
 
   const rawCustomerId = payload?.customer?.id;

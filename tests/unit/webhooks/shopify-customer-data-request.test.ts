@@ -105,6 +105,40 @@ describe("Shopify customer data request intake", () => {
     );
   });
 
+  it("stores a Shopify payload without data_request and deduplicates by event ID", async () => {
+    const body = JSON.stringify({
+      shop_domain: shop,
+      customer: {
+        id: 31561965142073,
+        admin_graphql_api_id: "gid://shopify/Customer/31561965142073",
+        email: "customer@example.com",
+        phone: "+16135550100",
+      },
+      orders_requested: null,
+    });
+    const eventId = "4d2083ad-1501-40d3-8913-b96697fcad84";
+    for (const webhookId of [
+      "ddbbfd1e-e3a6-4af2-8e87-83b1f0fdc02c",
+      "9f848030-12c3-4102-8a50-ef5d548fb843",
+    ]) {
+      state.authenticate.mockResolvedValue({ shop, eventId, webhookId });
+      expect((await send(body)).status).toBe(200);
+    }
+    const requestId = `event-${eventId}`;
+    expect(state.upsert).toHaveBeenCalledTimes(2);
+    for (const [write] of state.upsert.mock.calls) {
+      expect(write).toMatchObject({
+        where: { shopId_requestId: { shopId: "tenant-a", requestId } },
+        create: {
+          requestId,
+          shopifyCustomerId: "31561965142073",
+          orderIds: [],
+        },
+        update: {},
+      });
+    }
+  });
+
   it("accepts an email-only request and rejects an unsafe numeric ID", () => {
     expect(
       parseShopifyDataRequest({
