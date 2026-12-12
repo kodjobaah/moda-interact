@@ -79,6 +79,7 @@ function createSyncService({
 }: SyncServiceOptions = {}) {
   let transactionCommitted = false;
   const transaction = {
+    $queryRawUnsafe: vi.fn().mockResolvedValue([]),
     $queryRaw: vi.fn().mockResolvedValue([]),
     merchantPricingPlan: { findUnique: vi.fn().mockResolvedValue(null) },
     subscription: {
@@ -115,7 +116,7 @@ function createSyncService({
       findUnique: vi.fn().mockResolvedValue({
         id: "shop-1",
         platform: ShopPlatform.SHOPIFY,
-        shopifyShopId: "gid://shop/1",
+        shopifyShopId: "gid://shopify/Shop/1",
       }),
     },
     $transaction: vi.fn(
@@ -547,12 +548,20 @@ describe("SubscriptionSyncService", () => {
     await service.syncSubscription("shop-1", paidToken);
 
     expect(database.$transaction).toHaveBeenCalledTimes(1);
+    expect(transaction.$queryRawUnsafe).toHaveBeenCalledWith(
+      expect.stringContaining("shopify-shop-removal:"),
+      "1",
+    );
+    expect(
+      transaction.$queryRawUnsafe.mock.invocationCallOrder[0],
+    ).toBeLessThan(transaction.$queryRaw.mock.invocationCallOrder[0]!);
     expect(
       subscriptionActivationService.finalizeInitialPaidActivation,
     ).toHaveBeenCalledWith(
       expect.objectContaining({
         transaction,
         expected: paidToken,
+        lockedShopifyShopId: "1",
         existingSubscription: expect.objectContaining({ id: "subscription-1" }),
       }),
     );

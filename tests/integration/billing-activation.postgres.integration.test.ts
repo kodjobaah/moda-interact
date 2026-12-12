@@ -238,6 +238,15 @@ describeWithDatabase(
           },
         }),
       ).toBe(1);
+      expect(
+        await database.shopRemovalEvent.count({
+          where: {
+            shopRemoval: { activeShopId: seed.shopId },
+            type: "LIFETIME_CREDITS_ASSIGNED",
+            installationGeneration: 1,
+          },
+        }),
+      ).toBe(1);
 
       expect(
         await database.billingOperation.findMany({

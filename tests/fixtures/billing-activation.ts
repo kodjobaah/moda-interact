@@ -8,6 +8,9 @@ export async function createPaidActivationFixture(
 ) {
   const suffix = `${label}-${randomUUID().replaceAll("-", "").slice(0, 10)}`;
   const shopId = `${suffix}-shop`;
+  const shopifyShopId = (
+    BigInt("0x" + randomUUID().replaceAll("-", "").slice(0, 16)) + 1n
+  ).toString();
   const planId = `${suffix}-billing-plan`;
   const planHandle = `${suffix}-growth`;
   const merchantPricingPlanId = `${suffix}-quote`;
@@ -16,10 +19,17 @@ export async function createPaidActivationFixture(
     data: {
       id: shopId,
       domain: `${suffix}.myshopify.com`,
-      shopifyShopId: `gid://shopify/Shop/${suffix}`,
+      shopifyShopId: `gid://shopify/Shop/${shopifyShopId}`,
       platform: "SHOPIFY",
       status: "ACTIVE",
       settings: { create: { onboardingCompleted: false } },
+    },
+  });
+  await database.shopRemoval.create({
+    data: {
+      shopifyShopId,
+      shopDomain: `${suffix}.myshopify.com`,
+      activeShopId: shopId,
     },
   });
   await database.billingPlan.create({

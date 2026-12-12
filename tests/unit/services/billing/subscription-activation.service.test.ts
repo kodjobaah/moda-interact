@@ -105,6 +105,8 @@ function createPaidFinalisationHarness({
   billingPeriod = null,
   periodCounter = null,
   lifetimeCounter = null,
+  removalStatus = "INSTALLED",
+  savedBalance = null,
   policy = { lifetimeFreeRecoveryAllowance: 5 },
   catalogueUsageEventHandles = ["paid-meter"],
 }: {
@@ -120,6 +122,8 @@ function createPaidFinalisationHarness({
   billingPeriod?: Record<string, unknown> | null;
   periodCounter?: Record<string, unknown> | null;
   lifetimeCounter?: Record<string, unknown> | null;
+  removalStatus?: string | null;
+  savedBalance?: number | null;
   policy?: { lifetimeFreeRecoveryAllowance: number } | null;
   catalogueUsageEventHandles?: string[] | null;
 } = {}) {
@@ -139,16 +143,77 @@ function createPaidFinalisationHarness({
       ...data,
     }),
   );
-  const billingPeriodCreate = vi.fn().mockResolvedValue({ id: "period-1" });
-  const periodCounterCreate = vi.fn().mockResolvedValue({});
-  const lifetimeCounterCreate = vi.fn().mockResolvedValue({});
+  let livePeriod = billingPeriod;
+  let liveLifetimeCounter = lifetimeCounter;
+  let livePeriodCounter: Record<string, unknown> | null;
+  const purchasedCounter = {
+    id: "purchased",
+    grantedQuantity: 20,
+    committedQuantity: 4,
+    reservedQuantity: 1,
+    refundingQuantity: 0,
+  };
+  const billingPeriodCreate = vi.fn(
+    async ({ data }: { data: Record<string, unknown> }) => {
+      livePeriod = { id: "period-1", ...data };
+      return livePeriod;
+    },
+  );
+  const periodCounterCreate = vi.fn(
+    async ({ data }: { data: Record<string, unknown> }) => {
+      livePeriodCounter = data;
+      return data;
+    },
+  );
+  const lifetimeCounterCreate = vi.fn(
+    async ({ data }: { data: Record<string, unknown> }) => {
+      liveLifetimeCounter = { id: "counter-1", ...data };
+      return liveLifetimeCounter;
+    },
+  );
+  const assignmentCreate = vi.fn().mockResolvedValue({ id: "event-1" });
   const normalizedPeriodCounter = periodCounter
     ? { currentAllowanceQuantity: null, ...periodCounter }
     : null;
+  livePeriodCounter = normalizedPeriodCounter;
   const queryRaw = vi.fn().mockResolvedValue([]);
   const transaction = {
     $queryRaw: queryRaw,
-    shop: { findUnique: vi.fn().mockResolvedValue({ status: shopStatus }) },
+    $queryRawUnsafe: vi.fn().mockResolvedValue([]),
+    shop: {
+      findUnique: vi.fn().mockResolvedValue({
+        status: shopStatus,
+        platform: "SHOPIFY",
+        shopifyShopId: "gid://shopify/Shop/1",
+      }),
+    },
+    shopRemoval: {
+      findUnique: vi.fn().mockResolvedValue(
+        removalStatus === null
+          ? null
+          : {
+              id: "removal-1",
+              activeShopId: "shop-1",
+              shopifyShopId: "1",
+              status: removalStatus,
+              installationGeneration: savedBalance === null ? 1 : 2,
+              remainingLifetimeCredits: savedBalance,
+              lastRemovalCompletedAt:
+                savedBalance === null
+                  ? null
+                  : new Date("2026-09-10T00:00:00.000Z"),
+            },
+      ),
+    },
+    shopRemovalEvent: {
+      findFirst: vi.fn(async ({ where }: { where: { type: string } }) =>
+        where.type === "REMOVAL_COMPLETED" && savedBalance !== null
+          ? { installationGeneration: 1 }
+          : null,
+      ),
+      create: assignmentCreate,
+    },
+    usageEvent: { count: vi.fn().mockResolvedValue(0) },
     billingPlan: { findUnique: vi.fn().mockResolvedValue(paidPlan) },
     merchantPricingPlan: {
       findUnique: vi.fn().mockResolvedValue(
@@ -162,19 +227,33 @@ function createPaidFinalisationHarness({
       ),
     },
     billingPeriod: {
-      findUnique: vi.fn().mockResolvedValue(billingPeriod),
+      findUnique: vi.fn(async () => livePeriod),
       create: billingPeriodCreate,
     },
     billingPeriodEntitlementCounter: {
-      findUnique: vi.fn().mockResolvedValue(normalizedPeriodCounter),
+      findUnique: vi.fn(async () => livePeriodCounter),
       create: periodCounterCreate,
     },
     shopEntitlementCounter: {
-      findUnique: vi.fn().mockResolvedValue(lifetimeCounter),
+      findUnique: vi.fn(
+        async ({
+          where,
+        }: {
+          where: { shopId_counter: { counter: string } };
+        }) =>
+          where.shopId_counter.counter === "PURCHASED_RECOVERY_CREDITS"
+            ? purchasedCounter
+            : liveLifetimeCounter,
+      ),
       create: lifetimeCounterCreate,
     },
     platformBillingPolicy: { findUnique: vi.fn().mockResolvedValue(policy) },
-    subscription: { update: subscriptionUpdate },
+    subscription: {
+      findUnique: vi
+        .fn()
+        .mockResolvedValue({ status: "NO_CONTRACT", billingPeriodId: null }),
+      update: subscriptionUpdate,
+    },
   };
   const database = { $transaction: vi.fn() };
   const service = new SubscriptionActivationService(
@@ -227,6 +306,7 @@ function createPaidFinalisationHarness({
       providerSubscription,
       expected,
       existingSubscription,
+      lockedShopifyShopId: "1",
       now,
     });
 
@@ -241,6 +321,8 @@ function createPaidFinalisationHarness({
     billingPeriodCreate,
     periodCounterCreate,
     lifetimeCounterCreate,
+    assignmentCreate,
+    purchasedCounter,
     subscriptionUpdate,
   };
 }
@@ -464,9 +546,11 @@ describe("SubscriptionActivationService", () => {
         currentAllowanceQuantity: null,
       }),
     });
-    expect(harness.lifetimeCounterCreate).toHaveBeenCalledWith({
-      data: expect.objectContaining({ grantedQuantity: 5 }),
-    });
+    expect(harness.lifetimeCounterCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ grantedQuantity: 5 }),
+      }),
+    );
     expect(harness.subscriptionUpdate).toHaveBeenCalledWith({
       where: { shopId: "shop-1" },
       data: expect.objectContaining({
@@ -654,6 +738,60 @@ describe("SubscriptionActivationService", () => {
     expect(harness.periodCounterCreate).not.toHaveBeenCalled();
     expect(harness.lifetimeCounterCreate).not.toHaveBeenCalled();
   });
+
+  it.each([0, 2])(
+    "uses a saved lifetime balance of %i once across activation and replay",
+    async (savedBalance) => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-09-14T00:00:00.000Z"));
+      const harness = createPaidFinalisationHarness({ savedBalance });
+      const purchasedBefore = { ...harness.purchasedCounter };
+
+      await harness.finalize();
+      await harness.finalize();
+
+      expect(harness.lifetimeCounterCreate).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            counter: "LIFETIME_FREE_RECOVERY_CREDITS",
+            grantedQuantity: savedBalance,
+          }),
+        }),
+      );
+      expect(harness.assignmentCreate).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            installationGeneration: 2,
+            previousLifetimeCredits: savedBalance,
+            configuredAllowance: 5,
+            assignedLifetimeCredits: savedBalance,
+            occurredAt: harness.now,
+          }),
+        }),
+      );
+      expect(harness.periodCounterCreate).toHaveBeenCalledExactlyOnceWith({
+        data: expect.objectContaining({ grantedQuantity: 25 }),
+      });
+      expect(harness.purchasedCounter).toEqual(purchasedBefore);
+    },
+  );
+
+  it.each([null, "PENDING_REMOVAL", "REMOVING"])(
+    "leaves billing unchanged for an unbound or fenced installation (%s)",
+    async (removalStatus) => {
+      const harness = createPaidFinalisationHarness({
+        removalStatus,
+        shopStatus: removalStatus ? "UNINSTALLED" : "ACTIVE",
+      });
+      await expect(harness.finalize()).rejects.toMatchObject({
+        code: "INVALID_INSTALLATION",
+      });
+      expect(harness.lifetimeCounterCreate).not.toHaveBeenCalled();
+      expect(harness.assignmentCreate).not.toHaveBeenCalled();
+      expect(harness.billingPeriodCreate).not.toHaveBeenCalled();
+      expect(harness.subscriptionUpdate).not.toHaveBeenCalled();
+    },
+  );
 
   it("preserves existing period and entitlement counters on replay", async () => {
     const existingPeriod = {

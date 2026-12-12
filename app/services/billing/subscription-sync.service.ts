@@ -8,6 +8,8 @@ import {
   SubscriptionProjectionStatus,
 } from "@prisma/client";
 import { APP_PRICING_BILLING_PERIOD_DRAIN_WINDOW_MS } from "@modainteract/moda-interact-shared/billing";
+import { lockShopifyShopRemovalIdentity } from "@modainteract/moda-interact-shared/billing/node";
+import { shopifyShopNumber } from "../shop-removal/lifecycle.server";
 
 import {
   deriveBillingPeriodPhase,
@@ -241,8 +243,24 @@ export class SubscriptionSyncService {
             : null;
     const now = new Date();
 
+    const matchesPaidSelection =
+      resolution.kind === "READY" &&
+      expectedInitialSelection?.planKind === BillingPlanKind.PAID_METERED &&
+      providerSubscription.planHandle ===
+        expectedInitialSelection.pendingShopifyPlanHandle;
+    const lockedShopifyShopId = matchesPaidSelection
+      ? shopifyShopNumber(shop.shopifyShopId)
+      : null;
+
     const projectedSubscription = await this.database.$transaction(
       async (transaction) => {
+        // Removal claims take the shop-identity lock before the shop row lock.
+        if (lockedShopifyShopId) {
+          await lockShopifyShopRemovalIdentity(
+            transaction,
+            lockedShopifyShopId,
+          );
+        }
         await lockSubscriptionLifecycleRows(transaction, shopId);
         const existingSubscription = await transaction.subscription.findUnique({
           where: { shopId },
@@ -272,13 +290,9 @@ export class SubscriptionSyncService {
           return null;
         }
         const initialPaidActivation = Boolean(
-          resolution.kind === "READY" &&
-          expectedInitialSelection &&
+          matchesPaidSelection &&
           existingSubscription?.planId === null &&
-          !existingSubscription.observedShopifyPlanHandle &&
-          expectedInitialSelection.planKind === BillingPlanKind.PAID_METERED &&
-          providerSubscription.planHandle ===
-            expectedInitialSelection.pendingShopifyPlanHandle,
+          !existingSubscription.observedShopifyPlanHandle,
         );
         if (initialPaidActivation) {
           const finalized =
@@ -289,6 +303,7 @@ export class SubscriptionSyncService {
                 providerSubscription,
                 expected: expectedInitialSelection!,
                 existingSubscription: existingSubscription!,
+                lockedShopifyShopId,
                 now,
               },
             );

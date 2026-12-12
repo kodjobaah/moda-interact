@@ -13,6 +13,10 @@ import {
   SubscriptionProjectionStatus,
 } from "@prisma/client";
 import { APP_PRICING_BILLING_PERIOD_DRAIN_WINDOW_MS } from "@modainteract/moda-interact-shared/billing";
+import {
+  ensureShopifyLifetimeRecoveryCredits,
+  ShopifyLifetimeRecoveryCreditGrantError,
+} from "@modainteract/moda-interact-shared/billing/node";
 
 import type { BillingPlanResolutionService } from "./billing-plan-resolution.service";
 import type { ProviderSubscription } from "./billing.types";
@@ -253,6 +257,7 @@ export class SubscriptionActivationService {
     providerSubscription,
     expected,
     existingSubscription,
+    lockedShopifyShopId,
     now,
   }: {
     transaction: Prisma.TransactionClient;
@@ -260,8 +265,24 @@ export class SubscriptionActivationService {
     providerSubscription: ProviderSubscription;
     expected: InitialPaidActivationToken;
     existingSubscription: ExistingInitialPaidSubscription;
+    lockedShopifyShopId: string | null;
     now: Date;
   }): Promise<Subscription> {
+    const installation = await transaction.shopRemoval.findUnique({
+      where: { activeShopId: shopId },
+      select: {
+        shopifyShopId: true,
+        installationGeneration: true,
+        status: true,
+      },
+    });
+    if (
+      !installation ||
+      installation.shopifyShopId !== lockedShopifyShopId ||
+      installation.status !== "INSTALLED"
+    ) {
+      throw new ShopifyLifetimeRecoveryCreditGrantError("INVALID_INSTALLATION");
+    }
     const transactionalShop = await transaction.shop.findUnique({
       where: { id: shopId },
       select: { status: true },
@@ -411,6 +432,15 @@ export class SubscriptionActivationService {
         },
       });
     }
+    await ensureShopifyLifetimeRecoveryCredits(transaction, {
+      shopId,
+      shopifyShopId: installation.shopifyShopId,
+      installationGeneration: installation.installationGeneration,
+      configuredAllowance:
+        lifetimeCounter?.grantedQuantity ??
+        policy!.lifetimeFreeRecoveryAllowance,
+    });
+
     const committedPeriod =
       billingPeriod ??
       (await transaction.billingPeriod.create({
@@ -436,18 +466,6 @@ export class SubscriptionActivationService {
             BillingPeriodEntitlementCounterKind.INCLUDED_RECOVERY_CREDITS,
           grantedQuantity: allowance!,
           currentAllowanceQuantity: null,
-        },
-      });
-    }
-    if (!lifetimeCounter) {
-      await transaction.shopEntitlementCounter.create({
-        data: {
-          shopId,
-          counter: EntitlementCounter.LIFETIME_FREE_RECOVERY_CREDITS,
-          grantedQuantity: policy!.lifetimeFreeRecoveryAllowance,
-          committedQuantity: 0,
-          reservedQuantity: 0,
-          refundingQuantity: 0,
         },
       });
     }
