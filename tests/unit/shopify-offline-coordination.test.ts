@@ -244,6 +244,40 @@ describe("App Shopify offline authentication coordination", () => {
     expect(session?.accessToken).toBe("old-access-token");
   });
 
+  it("lets the SDK authenticate a launch for an uninstalled shop without a stored session", async () => {
+    const app = fixture();
+    app.shop.status = "UNINSTALLED";
+    app.rows.clear();
+    const denied = new Response(null, { status: 401 });
+    const sdkAuthenticate = vi.fn(async () => {
+      expect(
+        await app.coordination.sessionStorage.loadSession("sdk-session-id"),
+      ).toBeUndefined();
+      throw denied;
+    });
+
+    await expect(
+      app.coordination.withAdminAuthentication(
+        request(app.domain),
+        sdkAuthenticate,
+      ),
+    ).rejects.toBe(denied);
+    expect(sdkAuthenticate).toHaveBeenCalledOnce();
+    expect(app.counts.commits).toBe(0);
+  });
+
+  it("reuses the new session while reinstall reconciliation is pending", async () => {
+    const app = fixture();
+    app.shop.status = "UNINSTALLED";
+    const session = await app.coordination.withAdminAuthentication(
+      request(app.domain),
+      () => app.coordination.sessionStorage.loadSession("sdk-session-id"),
+    );
+
+    expect(session?.shop).toBe(app.domain);
+    expect(app.counts.commits).toBe(1);
+  });
+
   it("provides the offline session binding while the SDK authenticates a signed App Proxy request", async () => {
     const app = fixture();
     const proxyRequest = new Request(

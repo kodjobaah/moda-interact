@@ -6,6 +6,10 @@ import {
 } from "../helpers/merchant-request-fixtures";
 
 const fixture = merchantFixture();
+const continueShopifyReinstall = vi.fn();
+vi.mock("../../app/services/shop/shopify-reinstall.server", () => ({
+  continueShopifyReinstall,
+}));
 vi.mock("../../app/shopify.server", () => ({
   authenticate: { admin: fixture.authenticateAdmin },
 }));
@@ -83,6 +87,35 @@ describe("merchant request context", () => {
       expect(fixture.readSettings).not.toHaveBeenCalled();
     },
   );
+  it("starts reinstall reconciliation after an authenticated embedded launch", async () => {
+    const args = input();
+    const shop = {
+      ...fixture.rows.shop,
+      status: "UNINSTALLED" as const,
+      reinstallPendingAt: null,
+    };
+    fixture.snapshot.mockResolvedValue({ ...fixture.rows, shop });
+    const redirect = new Response(null, {
+      status: 302,
+      headers: { Location: "/app/reinstalling" },
+    });
+    continueShopifyReinstall.mockRejectedValueOnce(redirect);
+    const next = vi.fn();
+
+    await expect(
+      merchantPageContextMiddleware(
+        {
+          ...args,
+          params: {},
+          url: new URL(args.request.url),
+          pattern: "/app",
+        },
+        next,
+      ),
+    ).rejects.toBe(redirect);
+    expect(continueShopifyReinstall).toHaveBeenCalledWith(shop, shop.domain);
+    expect(next).not.toHaveBeenCalled();
+  });
   it("isolates HTTP contexts and tenants", async () => {
     const a = await getMerchantRequestContext(input());
     await getMerchantRequestContext(input());

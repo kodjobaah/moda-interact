@@ -9,6 +9,8 @@ import { authenticate } from "../../shopify.server";
 import prisma from "../../db.server";
 import { shopService, recordMerchantResolutionFailure } from "./shop.service";
 
+import { continueShopifyReinstall } from "./shopify-reinstall.server";
+
 type Authentication = Awaited<ReturnType<typeof authenticate.admin>>;
 export type MerchantRequestContext = {
   authentication: Authentication;
@@ -51,6 +53,15 @@ async function resolveContext(
     seed?.shop ??
     (await shopService.getByDomain(session.shop)) ??
     (await repair()).shop;
+  if (
+    refresh &&
+    request.method === "GET" &&
+    shop.status === "UNINSTALLED" &&
+    !shop.reinstallPendingAt &&
+    new URL(request.url).pathname.replace(/\/$/, "") === "/app"
+  ) {
+    await continueShopifyReinstall(shop, session.shop);
+  }
   let subscription = seed ? Promise.resolve(seed.subscription) : undefined;
   let settings = seed ? Promise.resolve(seed.settings) : undefined;
   // A repair triggered by a missing Shop also seeds subsequent lazy reads.

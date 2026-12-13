@@ -13,7 +13,10 @@ import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prism
 import type { PrismaClient } from "@prisma/client";
 
 export type ShopifySessionCoordinationContext =
-  LockedSessionContext | SdkInstallationSessionContext;
+  | LockedSessionContext
+  | (Omit<SdkInstallationSessionContext, "sessionId"> & {
+      sessionId: string | null;
+    });
 
 export type SdkRefreshAttempt = {
   operationId: string;

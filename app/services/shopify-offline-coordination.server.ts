@@ -610,7 +610,18 @@ export function createCoordinatedShopifyAuthentication(
       options.surface === "webhook" ||
       (options.surface === "admin" && isOAuthCallback(options.request!));
 
-    if (shop && shop.status !== "ACTIVE" && !isBootstrapRequest)
+    // An embedded page launch after a managed reinstall can have no session.
+    // The SDK still verifies the launch and exchanges its token with Shopify.
+    const isReinstallPage =
+      shop?.status === "UNINSTALLED" &&
+      options.surface === "admin" &&
+      options.request?.method === "GET";
+    if (
+      shop &&
+      shop.status !== "ACTIVE" &&
+      !isBootstrapRequest &&
+      !isReinstallPage
+    )
       statusFailure();
     if (shop && shop.status === "ACTIVE") {
       const sessions = await database.session.findMany({
@@ -638,7 +649,23 @@ export function createCoordinatedShopifyAuthentication(
       throw new ShopifyOfflineTokenError("SESSION_MISSING");
     return invokeInLock(
       (work) =>
-        provider.withSdkInstallationSessionLock(integrationDomain, work),
+        provider.withSdkInstallationSessionLock(
+          integrationDomain,
+          async (context) => {
+            if (!isReinstallPage) return work(context);
+
+            // A previous page launch may already have stored the new session
+            // while billing reconciliation still has the shop as UNINSTALLED.
+            const sessions = await context.transaction.session.findMany({
+              where: { shop: context.shop, isOnline: false },
+              select: { id: true },
+              take: 2,
+            });
+            if (sessions.length > 1)
+              throw new ShopifyOfflineTokenError("SESSION_IDENTITY_CONFLICT");
+            return work({ ...context, sessionId: sessions[0]?.id ?? null });
+          },
+        ),
       authenticate,
       options.request?.signal,
     );
