@@ -1,5 +1,6 @@
 import { authenticate } from "@/shopify.server";
 import db from "@/db.server";
+import { intakeShopifyCustomerErasure } from "@/services/customer-erasure/intake.server";
 import {
   recordShopifyWebhookAuthenticationFailure,
   recordShopifyWebhookReceived,
@@ -9,121 +10,39 @@ import {
 
 const WEBHOOK_ROUTE = "/webhooks/customers/redact";
 
-// @ts-ignore
+/** @param {import("react-router").ActionFunctionArgs} args */
 export const action = async ({ request }) => {
   const startedAt = Date.now();
   recordShopifyWebhookReceived({ request, route: WEBHOOK_ROUTE });
-
+  const body = request.clone();
   let authenticated;
   try {
     authenticated = await authenticate.webhook(request);
   } catch (error) {
+    void body.body?.cancel().catch(() => undefined);
     recordShopifyWebhookAuthenticationFailure({
-      request,
-      route: WEBHOOK_ROUTE,
-      error,
-      ackMs: Date.now() - startedAt,
+      request, route: WEBHOOK_ROUTE, error, ackMs: Date.now() - startedAt,
     });
     throw error;
   }
 
-  const { shop, topic, payload, eventId } = authenticated;
-
+  const { shop, topic, eventId, webhookId, triggeredAt } = authenticated;
+  const telemetry = { request, route: WEBHOOK_ROUTE, topic: topic ?? "CUSTOMERS_REDACT",
+    eventId: eventId ?? null, shopDomain: shop };
   try {
-    const shopifyCustomerId = payload.customer?.id
-      ? String(payload.customer.id)
-      : null;
-
-    if (!shopifyCustomerId) {
-      recordShopifyWebhookRouteOutcome({
-        request,
-        route: WEBHOOK_ROUTE,
-        topic: topic ?? "CUSTOMERS_REDACT",
-        eventId: eventId ?? null,
-        shopDomain: shop,
-        outcome: "IGNORED_MISSING_CUSTOMER_ID",
-        ackMs: Date.now() - startedAt,
-      });
-      return new Response();
-    }
-
-    const shopRecord = await db.shop.findUnique({ where: { domain: shop } });
-
-    if (!shopRecord) {
-      recordShopifyWebhookRouteOutcome({
-        request,
-        route: WEBHOOK_ROUTE,
-        topic: topic ?? "CUSTOMERS_REDACT",
-        eventId: eventId ?? null,
-        shopDomain: shop,
-        outcome: "IGNORED_UNKNOWN_SHOP",
-        ackMs: Date.now() - startedAt,
-      });
-      return new Response();
-    }
-
-    const customer = await db.customer.findUnique({
-      where: {
-        shopId_shopifyCustomerId: {
-          shopId: shopRecord.id,
-          shopifyCustomerId,
-        },
-      },
+    const result = await intakeShopifyCustomerErasure(db, await body.text(), {
+      shop, eventId, webhookId, triggeredAt, receivedAt: new Date(startedAt),
     });
-
-    if (!customer) {
-      recordShopifyWebhookRouteOutcome({
-        request,
-        route: WEBHOOK_ROUTE,
-        topic: topic ?? "CUSTOMERS_REDACT",
-        eventId: eventId ?? null,
-        shopDomain: shop,
-        shopId: shopRecord.id,
-        outcome: "IGNORED_UNKNOWN_CUSTOMER",
-        ackMs: Date.now() - startedAt,
-      });
-      return new Response();
-    }
-
-    // CheckoutRecovery keeps a required-in-practice link to Customer for recovery
-    // and billing history, so we anonymise rather than hard-delete the row.
-    await db.customer.update({
-      where: { id: customer.id },
-      data: {
-        email: null,
-        phone: null,
-        firstName: null,
-        lastName: null,
-      },
-    });
-
-    await db.customerPhone.updateMany({
-      where: { customerId: customer.id, endedAt: null },
-      data: { endedAt: new Date() },
-    });
-
     recordShopifyWebhookRouteOutcome({
-      request,
-      route: WEBHOOK_ROUTE,
-      topic: topic ?? "CUSTOMERS_REDACT",
-      eventId: eventId ?? null,
-      shopDomain: shop,
-      shopId: shopRecord.id,
-      outcome: "PROCESSED_CUSTOMERS_REDACT",
-      ackMs: Date.now() - startedAt,
+      ...telemetry, ...result, ackMs: Date.now() - startedAt,
     });
-
-    return new Response();
-  } catch (error) {
+    return new Response(null, { status: 200 });
+  } catch {
+    // Prisma and parser exceptions may embed raw input. Keep the details out of logs.
     recordShopifyWebhookRouteFailure({
-      request,
-      route: WEBHOOK_ROUTE,
-      topic: topic ?? "CUSTOMERS_REDACT",
-      eventId: eventId ?? null,
-      shopDomain: shop,
-      error,
+      ...telemetry, error: new Error("CUSTOMER_ERASURE_INTAKE_FAILED"),
       ackMs: Date.now() - startedAt,
     });
-    throw error;
+    return new Response(null, { status: 503 });
   }
 };

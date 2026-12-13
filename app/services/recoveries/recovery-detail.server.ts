@@ -129,7 +129,14 @@ async function ownedRecovery(
     LEFT JOIN "commerce"."ShopHumanMessagingRestriction" restriction ON restriction."shopId"=r."shopId"
     LEFT JOIN LATERAL (SELECT "id", "kind", "state" FROM "whatsapp"."MerchantConversationSendCommand"
       WHERE "conversationId"=v."id" AND "shopId"=r."shopId" ORDER BY "createdAt" DESC, "id" DESC LIMIT 1) recent ON true
-    WHERE r."shopId" = ${shopId} AND r."id" = ${recoveryId} LIMIT 1`);
+    WHERE r."shopId" = ${shopId} AND r."id" = ${recoveryId}
+      AND NOT EXISTS (
+        SELECT 1 FROM commerce."CustomerErasure" e
+        WHERE e."shopId" = r."shopId" AND e.source = 'SHOPIFY'
+          AND e.status IN ('PENDING', 'RUNNING')
+          AND e.selectors->>'resolvedCustomerId' = r."customerId"
+      )
+    LIMIT 1`);
   return rows[0] ?? null;
 }
 
@@ -257,7 +264,14 @@ async function sectionOwner(
     LEFT JOIN "commerce"."Customer" c ON c."id" = r."customerId" AND c."shopId" = r."shopId"
     LEFT JOIN "whatsapp"."Conversation" v ON v."checkoutRecoveryId" = r."id"
       AND v."type"='RECOVERY' AND (v."shopId" IS NULL OR v."shopId"=r."shopId")
-    WHERE r."shopId" = ${shopId} AND r."id" = ${recoveryId} LIMIT 1`);
+    WHERE r."shopId" = ${shopId} AND r."id" = ${recoveryId}
+      AND NOT EXISTS (
+        SELECT 1 FROM commerce."CustomerErasure" e
+        WHERE e."shopId" = r."shopId" AND e.source = 'SHOPIFY'
+          AND e.status IN ('PENDING', 'RUNNING')
+          AND e.selectors->>'resolvedCustomerId' = r."customerId"
+      )
+    LIMIT 1`);
   return rows[0] ?? null;
 }
 

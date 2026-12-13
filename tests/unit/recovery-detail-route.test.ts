@@ -23,6 +23,10 @@ const mocks = vi.hoisted(() => ({
   messages: vi.fn(),
   related: vi.fn(),
   delivery: vi.fn(),
+  erasurePending: vi.fn().mockResolvedValue(false),
+}));
+vi.mock("../../app/services/customer-erasure/fence.server", () => ({
+  isRecoveryErasurePending: mocks.erasurePending,
 }));
 vi.mock("../../app/services/shop/merchant-request-context.server", () => ({
   getMerchantRequestContext: async ({ request }: { request: Request }) => {

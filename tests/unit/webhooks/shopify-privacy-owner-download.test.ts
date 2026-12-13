@@ -11,11 +11,17 @@ const mocks = vi.hoisted(() => ({
   consent: vi.fn(),
   recovery: vi.fn(),
   conversation: vi.fn(),
+  erasure: vi.fn(),
 }));
 
 vi.mock("@/shopify.server", () => ({ authenticatePrivacyOwner: mocks.auth }));
 vi.mock("@/db.server", () => {
   const tx = {
+    $queryRawUnsafe: vi.fn().mockResolvedValue([]),
+    shop: {
+      findFirst: async () => ({ shopifyShopId: "gid://shopify/Shop/101" }),
+    },
+    customerErasure: { findFirst: mocks.erasure },
     shopifyCustomerDataRequest: {
       findMany: mocks.list,
       findUnique: mocks.request,
@@ -75,6 +81,7 @@ describe("Shopify privacy downloads", () => {
       orderIds: [],
     });
     mocks.update.mockResolvedValue({ count: 1 });
+    mocks.erasure.mockResolvedValue(null);
     for (const mock of [
       mocks.customer,
       mocks.consent,

@@ -2,6 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { createLogger } from "@modainteract/moda-interact-shared/logging";
 import prisma from "../../db.server";
+import { lockShopifyCustomerErasureScope } from "../customer-erasure/fence.server";
+import { findPendingCustomerErasure } from "../customer-erasure/intake.server";
 import {
   configuredFollowUpIsDue,
   customerServiceWindow,
@@ -58,7 +60,7 @@ type Context = {
   };
 };
 
-/** Lock ordering: Shop -> Conversation -> command / outreach attempt.
+/** Lock ordering: shop lifecycle -> customer erasure -> Shop -> Conversation -> command / outreach attempt.
  * Every command originates from a trusted Shopify session shopId, never from submitted JSON.
  */
 async function lockedContext(
@@ -66,11 +68,15 @@ async function lockedContext(
   shopId: string,
   recoveryId: string,
 ): Promise<Context> {
+  await lockShopifyCustomerErasureScope(tx, shopId);
   const owned = await tx.checkoutRecovery.findFirst({
     where: { id: recoveryId, shopId },
     select: { id: true, status: true, customerId: true },
   });
   if (!owned) return refused("not_found", 404);
+  if (owned.customerId && await findPendingCustomerErasure(tx, shopId, owned.customerId)) {
+    return refused("not_found", 404);
+  }
   const shop = await tx.$queryRaw<TrustedRecoveryShop[]>(Prisma.sql`
     SELECT "id", "status"::text, "platform"::text, "defaultLanguageTag" FROM "commerce"."Shop"
     WHERE "id"=${shopId} FOR UPDATE`);

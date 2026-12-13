@@ -78,6 +78,8 @@ function fixture(input?: {
       ? new Date("2026-10-17T01:00:00.000Z")
       : options.followUpDueAt;
   const tx = {
+    $queryRawUnsafe: vi.fn(async () => []),
+    customerErasure: { findFirst: vi.fn().mockResolvedValue(null) },
     checkoutRecovery: {
       findFirst: vi.fn(async () =>
         options.owned
@@ -103,6 +105,7 @@ function fixture(input?: {
         : [context],
     ),
     shop: {
+      findFirst: vi.fn().mockResolvedValue({ shopifyShopId: "gid://shopify/Shop/101" }),
       findUnique: vi.fn(async () => ({
         status: "ACTIVE",
         platform: "SHOPIFY",
@@ -226,6 +229,17 @@ describe("ARCH-040 Shopify human commands", () => {
       admitRecoveryHumanSend("shop-1", "recovery-1", sendInput, db),
     ).rejects.toMatchObject({ code: "not_found" });
     expect(tx.merchantConversationSendCommand.create).not.toHaveBeenCalled();
+  });
+  it("does not admit merchant sends or control changes during customer erasure", async () => {
+    const { tx, db } = fixture();
+    tx.customerErasure.findFirst.mockResolvedValue({ id: "active-erasure" });
+    await expect(admitRecoveryHumanSend("shop-1", "recovery-1", sendInput, db))
+      .rejects.toMatchObject({ code: "not_found", status: 404 });
+    await expect(changeRecoveryControl("shop-1", "recovery-1", {
+      expectedControlRevision: 1, targetMode: "AI",
+    }, db)).rejects.toMatchObject({ code: "not_found", status: 404 });
+    expect(tx.merchantConversationSendCommand.create).not.toHaveBeenCalled();
+    expect(tx.conversation.updateMany).not.toHaveBeenCalled();
   });
   it("requires a HUMAN CAS revision and does not switch mode as part of send", async () => {
     const { db, tx } = fixture({ mode: "AI" });

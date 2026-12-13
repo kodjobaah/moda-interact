@@ -1,39 +1,54 @@
 import { parseArgs } from "node:util";
 import { PrismaClient } from "@prisma/client";
 
-const demoDomain = "product-demo-plus.myshopify.com";
-const firstName = "Karine";
-const lastName = "Ruby";
-const email = "karine.ruby@example.com";
-const phone = "+16135550142";
-const adminUrl = "https://admin.shopify.com/store/product-demo-plus";
-const appUrl = `${adminUrl}/apps/moda-interact-production/app`;
-const checkouts = [
-  {
-    title: "The Collection Snowboard: Liquid",
-    price: "749.95",
-    outcome: "EXPIRED",
-    messages: [
-      "Hi Karine! You left the Liquid snowboard in your basket. It’s worth a look if you’re after a board for groomed runs. Can we help with sizing?",
-      "Thanks. I’m a beginner. What size should I start with?",
-      "Start with the manufacturer’s size chart and use your weight and boot size. If you share those, we can help narrow down the options.",
-    ],
+const demoCustomers = {
+  "product-demo-plus": {
+    firstName: "Karine",
+    lastName: "Ruby",
+    email: "karine.ruby@example.com",
+    phone: "+16135550142",
+    currency: "USD",
   },
-  {
-    title: "Selling Plans Ski Wax",
-    price: "24.95",
-    outcome: "EXPIRED",
-    messages: [
-      "Hi Karine! The ski wax is still in your basket. Can we help you choose a wax for your next trip?",
-      "Would this work on my snowboard too?",
-      "Check the product instructions for snowboard compatibility and the recommended temperature range before applying it.",
-    ],
+  "shop-test-removal": {
+    firstName: "Ayumu",
+    lastName: "Hirano",
+    email: "ayumu.hirano@example.com",
+    phone: "+16135550127",
+    currency: "GBP",
+    shopifyCustomerId: "26232080499014",
+    shopifyShopId: "gid://shopify/Shop/103899726150",
   },
-];
+};
+
+function recoveryFixtures(firstName) {
+  return [
+    {
+      title: "The Collection Snowboard: Liquid",
+      price: "749.95",
+      outcome: "EXPIRED",
+      messages: [
+        `Hi ${firstName}! You left the Liquid snowboard in your basket. It’s worth a look if you’re after a board for groomed runs. Can we help with sizing?`,
+        "Thanks. I’m a beginner. What size should I start with?",
+        "Start with the manufacturer’s size chart and use your weight and boot size. If you share those, we can help narrow down the options.",
+      ],
+    },
+    {
+      title: "Selling Plans Ski Wax",
+      price: "24.95",
+      outcome: "EXPIRED",
+      messages: [
+        `Hi ${firstName}! The ski wax is still in your basket. Can we help you choose a wax for your next trip?`,
+        "Would this work on my snowboard too?",
+        "Check the product instructions for snowboard compatibility and the recommended temperature range before applying it.",
+      ],
+    },
+  ];
+}
 
 async function run() {
   const { values } = parseArgs({
     options: {
+      target: { type: "string", default: "product-demo-plus" },
       "customer-id": { type: "string" },
       apply: { type: "boolean" },
       "verify-erased": { type: "boolean" },
@@ -47,9 +62,26 @@ async function run() {
     (values.apply && verifyErased)
   ) {
     throw new Error(
-      "Usage: node scripts/seed-shopify-demo-erasure.mjs --customer-id <Shopify customer ID> [--apply | --verify-erased]",
+      "Usage: node scripts/seed-shopify-demo-erasure.mjs --customer-id <Shopify customer ID> [--target product-demo-plus|shop-test-removal] [--apply | --verify-erased]",
     );
   }
+  if (!Object.hasOwn(demoCustomers, values.target)) {
+    throw new Error("Select one of the two named demo stores.");
+  }
+  const fixture = demoCustomers[values.target];
+  if (
+    fixture.shopifyCustomerId &&
+    fixture.shopifyCustomerId !== shopifyCustomerId
+  ) {
+    throw new Error(
+      "The Shopify customer ID does not match the verified test profile.",
+    );
+  }
+  const { firstName, lastName, email, phone, currency } = fixture;
+  const demoDomain = `${values.target}.myshopify.com`;
+  const adminUrl = `https://admin.shopify.com/store/${values.target}`;
+  const appUrl = `${adminUrl}/apps/moda-interact-production/app`;
+  const checkouts = recoveryFixtures(firstName);
 
   const db = new PrismaClient();
   try {
@@ -57,12 +89,20 @@ async function run() {
       async (tx) => {
         const shop = await tx.shop.findFirst({
           where: { domain: demoDomain, platform: "SHOPIFY", status: "ACTIVE" },
-          select: { id: true },
+          select: { id: true, shopifyShopId: true },
         });
         if (!shop)
           throw new Error(
-            "The active Northline Supply demo store was not found.",
+            `The active Shopify demo store ${demoDomain} was not found.`,
           );
+        if (
+          fixture.shopifyShopId &&
+          shop.shopifyShopId !== fixture.shopifyShopId
+        ) {
+          throw new Error(
+            "The database shop ID does not match the verified production demo store.",
+          );
+        }
 
         const fixtureId = `demo-erasure-${shop.id}-${shopifyCustomerId}`;
         const customerId = `${fixtureId}-customer`;
@@ -171,10 +211,19 @@ async function run() {
               "This demo identity already has conflicting or partially erased data in Moda. Existing records were left untouched.",
             );
           }
-          return { state: "existing", recoveries };
+          return {
+            state: "existing",
+            recoveries,
+            shopifyShopId: shop.shopifyShopId,
+          };
         }
 
-        if (!values.apply) return { state: "preview", recoveries };
+        if (!values.apply)
+          return {
+            state: "preview",
+            recoveries,
+            shopifyShopId: shop.shopifyShopId,
+          };
 
         // Keep the phone as display data. This fixture creates no consent, dispatches or jobs.
         await tx.customer.create({
@@ -204,7 +253,7 @@ async function run() {
               customerId,
               checkoutToken: id,
               status: "EXPIRED",
-              currency: "USD",
+              currency,
               totalPrice: price,
               lineItems: [{ title, quantity: 1, price }],
               detectedAt,
@@ -246,7 +295,11 @@ async function run() {
             },
           });
         }
-        return { state: "created", recoveries };
+        return {
+          state: "created",
+          recoveries,
+          shopifyShopId: shop.shopifyShopId,
+        };
       },
       { isolationLevel: "Serializable" },
     );
@@ -265,14 +318,16 @@ async function run() {
     }
 
     console.log(`Shopify customer: ${adminUrl}/customers/${shopifyCustomerId}`);
+    if (result.shopifyShopId)
+      console.log(`Shopify shop: ${result.shopifyShopId} (${demoDomain})`);
     if (result.state === "preview") {
       console.log(
-        "Ready to seed Karine Ruby after confirming this is the synthetic Shopify customer. Rerun with --apply.",
+        `Ready to seed ${firstName} ${lastName}. Rerun with --apply to create synthetic conversation history.`,
       );
       return;
     }
     console.log(
-      `Karine Ruby fixture ${result.state}. Search for Karine Ruby in Moda Interact → Recoveries.`,
+      `${firstName} ${lastName} fixture ${result.state}. Search for ${firstName} ${lastName} in Moda Interact → Recoveries.`,
     );
     for (const { id } of result.recoveries)
       console.log(`${appUrl}/recoveries/${id}`);

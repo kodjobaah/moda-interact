@@ -1,4 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
+import { lockShopifyCustomerErasureScope } from "../customer-erasure/fence.server";
+import { findPendingCustomerErasure } from "../customer-erasure/intake.server";
 import {
   AmbiguousShopifyPrivacySubjectError,
   buildShopifyDataExport,
@@ -13,6 +15,7 @@ export async function downloadShopifyPrivacyRequest(
 ): Promise<Response> {
   try {
     return await db.$transaction(async (tx) => {
+      await lockShopifyCustomerErasureScope(tx, shopId);
       const key = { shopId, requestId };
       const request = await tx.shopifyCustomerDataRequest.findUnique({
         where: { shopId_requestId: key },
@@ -25,6 +28,11 @@ export async function downloadShopifyPrivacyRequest(
       }
 
       const data = await buildShopifyDataExport(tx, request);
+      for (const customer of data.customers) {
+        if (await findPendingCustomerErasure(tx, shopId, customer.id)) {
+          return new Response(null, { status: 409, headers: privacyResponseHeaders });
+        }
+      }
       const response = new Response(JSON.stringify(data, null, 2) + "\n", {
         headers: {
           ...privacyResponseHeaders,

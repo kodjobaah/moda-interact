@@ -1,4 +1,6 @@
 import { data, type LoaderFunctionArgs } from "react-router";
+import prisma from "@/db.server";
+import { isRecoveryErasurePending } from "@/services/customer-erasure/fence.server";
 import { requireRecoveryHistory } from "../recoveries/access.server";
 import {
   normalizeRecoveryQuery,
@@ -180,6 +182,14 @@ export async function loadRecoveryDetail({
     [result.messages, result.related, result.delivery].some(
       (part) => part.state === "error" || part.state === "invalid",
     );
+  if (await isRecoveryErasurePending(prisma, shopId, identity.recoveryId)) {
+    return data({
+      ...result, detail: null, templates: [], state: "unavailable" as const,
+      messages: { state: "unavailable" as const, page: null },
+      related: { state: "unavailable" as const, page: null },
+      delivery: { state: "unavailable" as const, page: null },
+    }, { status: 404, headers });
+  }
   return data(result, { headers, ...(partialExport ? { status: 503 } : {}) });
 }
 export async function loadRecoverySection(
