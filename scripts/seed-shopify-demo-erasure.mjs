@@ -10,13 +10,22 @@ const demoCustomers = {
     currency: "USD",
   },
   "shop-test-removal": {
-    firstName: "Ayumu",
-    lastName: "Hirano",
-    email: "ayumu.hirano@example.com",
-    phone: "+16135550127",
-    currency: "GBP",
-    shopifyCustomerId: "26232080499014",
-    shopifyShopId: "gid://shopify/Shop/103899726150",
+    "26232080499014": {
+      firstName: "Ayumu",
+      lastName: "Hirano",
+      email: "ayumu.hirano@example.com",
+      phone: "+16135550127",
+      currency: "GBP",
+      shopifyShopId: "gid://shopify/Shop/103899726150",
+    },
+    "26232080466246": {
+      firstName: "Russell",
+      lastName: "Winfield",
+      email: "russel.winfield@example.com",
+      phone: "+16135550135",
+      currency: "GBP",
+      shopifyShopId: "gid://shopify/Shop/103899726150",
+    },
   },
 };
 
@@ -68,11 +77,11 @@ async function run() {
   if (!Object.hasOwn(demoCustomers, values.target)) {
     throw new Error("Select one of the two named demo stores.");
   }
-  const fixture = demoCustomers[values.target];
-  if (
-    fixture.shopifyCustomerId &&
-    fixture.shopifyCustomerId !== shopifyCustomerId
-  ) {
+  const fixture =
+    values.target === "shop-test-removal"
+      ? demoCustomers["shop-test-removal"][shopifyCustomerId]
+      : demoCustomers["product-demo-plus"];
+  if (!fixture) {
     throw new Error(
       "The Shopify customer ID does not match the verified test profile.",
     );

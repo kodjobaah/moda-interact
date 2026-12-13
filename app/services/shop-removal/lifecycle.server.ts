@@ -2,7 +2,6 @@ import type { Prisma, ShopRemoval } from "@prisma/client";
 import db from "@/db.server";
 
 const DAY_MS = 86_400_000;
-const SHOPIFY_REDACT_DELAY_MS = 2 * DAY_MS;
 
 export type RemovalWebhookOutcome =
   "applied" | "duplicate" | "stale" | "needs_reconciliation";
@@ -288,7 +287,7 @@ export async function recordShopRedact(
       Boolean(
         row.uninstalledAt &&
         event.occurredAt &&
-        +event.occurredAt < +row.uninstalledAt + SHOPIFY_REDACT_DELAY_MS,
+        event.occurredAt < row.uninstalledAt,
       );
     const failureCode =
       row.shopDomain !== event.domain

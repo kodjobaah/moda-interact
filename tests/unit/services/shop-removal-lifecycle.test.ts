@@ -30,7 +30,7 @@ const initial = {
   removalDeadlineAt: null,
 } as unknown as ShopRemoval;
 
-function fixture(row: ShopRemoval = initial) {
+function fixture(row: ShopRemoval = initial, removalDelaySeconds = 60) {
   const events = new Map<string, { id: string; occurredAt: Date }>();
   let removal = { ...row };
   const tx = {
@@ -57,7 +57,7 @@ function fixture(row: ShopRemoval = initial) {
       }),
     },
     shopRemovalPolicy: {
-      findUniqueOrThrow: vi.fn(async () => ({ removalDelaySeconds: 60 })),
+      findUniqueOrThrow: vi.fn(async () => ({ removalDelaySeconds })),
     },
     shopEntitlementCounter: {
       findUnique: vi.fn(async () => ({
@@ -98,40 +98,61 @@ describe("Shopify removal lifecycle", () => {
     expect(shopifyShopNumber(Number.MAX_SAFE_INTEGER + 1)).toBeNull();
   });
 
-  it("records a first uninstall and its zero balance once, then schedules only after redact", async () => {
-    const f = fixture();
-    const shop = {
-      id: "shop",
-      domain,
-      installedAt: new Date("2026-12-01"),
-      uninstalledAt: null,
-      reinstallPendingAt: null,
-    };
-    const event = removalWebhook("app/uninstalled", {
-      shop: domain,
-      eventId: "uninstall",
-      triggeredAt: uninstallTime.toISOString(),
-    });
-    expect(
-      await recordShopRemovalUninstall(f.client, shopifyShopId, shop, event),
-    ).toBe("applied");
-    expect(
-      await recordShopRemovalUninstall(f.client, shopifyShopId, shop, event),
-    ).toBe("duplicate");
-    expect(f.current()).toMatchObject({
+  it.each([0, 60])(
+    "accepts an immediate redact and preserves the configured %i-second removal delay",
+    async (delay) => {
+      const f = fixture(initial, delay);
+      const shop = {
+        id: "shop",
+        domain,
+        installedAt: new Date("2026-12-01"),
+        uninstalledAt: null,
+        reinstallPendingAt: null,
+      };
+      const event = removalWebhook("app/uninstalled", {
+        shop: domain,
+        eventId: "uninstall",
+        triggeredAt: uninstallTime.toISOString(),
+      });
+      expect(
+        await recordShopRemovalUninstall(f.client, shopifyShopId, shop, event),
+      ).toBe("applied");
+      expect(
+        await recordShopRemovalUninstall(f.client, shopifyShopId, shop, event),
+      ).toBe("duplicate");
+      expect(f.current()).toMatchObject({
+        status: "UNINSTALLED",
+        remainingLifetimeCredits: 0,
+        removalDueAt: new Date(+uninstallTime + delay * 1_000),
+        removalDeadlineAt: new Date("2027-01-11T00:00:00Z"),
+      });
+      expect(await f.redact("redact", uninstallTime)).toBe("applied");
+      expect(await f.redact("redact", uninstallTime)).toBe("duplicate");
+      expect(f.current()).toMatchObject({
+        status: "PENDING_REMOVAL",
+        redactReceivedAt: uninstallTime,
+        removalDueAt: new Date(+uninstallTime + delay * 1_000),
+      });
+      expect(f.tx.shopRemovalEvent.create).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("rejects a redact from before the current uninstall", async () => {
+    const f = fixture({
+      ...initial,
       status: "UNINSTALLED",
-      remainingLifetimeCredits: 0,
-      removalDueAt: new Date("2026-12-12T00:01:00Z"),
+      uninstalledAt: uninstallTime,
+      removalDueAt: uninstallTime,
       removalDeadlineAt: new Date("2027-01-11T00:00:00Z"),
     });
-    expect(await f.redact("redact", new Date("2026-12-14T00:00:00Z"))).toBe(
-      "applied",
-    );
-    expect(await f.redact("redact", new Date("2026-12-14T00:00:00Z"))).toBe(
-      "duplicate",
-    );
-    expect(f.current().status).toBe("PENDING_REMOVAL");
-    expect(f.tx.shopRemovalEvent.create).toHaveBeenCalledTimes(2);
+    expect(await f.redact("old", new Date(+uninstallTime - 1))).toBe("stale");
+    expect(f.tx.shopRemoval.update).not.toHaveBeenCalled();
+    expect(f.tx.shopRemovalEvent.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        type: "REDACT_IGNORED",
+        failureCode: "STALE_INSTALLATION",
+      }),
+    });
   });
 
   it("records an out-of-order redact without marking an installed shop for removal", async () => {
