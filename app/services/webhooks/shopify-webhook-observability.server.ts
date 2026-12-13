@@ -97,6 +97,33 @@ export function recordShopifyCustomerDataRequestPayload(input: {
   }
 }
 
+function describeWebhookAuthenticationDenial(status: number) {
+  // authenticate.webhook maps InvalidHmac to 401 and other validation failures
+  // to 400. Use fixed messages so response text and headers stay private.
+  switch (status) {
+    case 401:
+      return {
+        reasonCode: "WEBHOOK_HMAC_INVALID",
+        message: "Shopify webhook HMAC validation failed.",
+      };
+    case 400:
+      return {
+        reasonCode: "WEBHOOK_REQUEST_INVALID",
+        message: "Shopify webhook request validation failed.",
+      };
+    case 405:
+      return {
+        reasonCode: "WEBHOOK_METHOD_NOT_ALLOWED",
+        message: "Shopify webhooks require a POST request.",
+      };
+    default:
+      return {
+        reasonCode: "WEBHOOK_AUTHENTICATION_DENIED",
+        message: `Shopify webhook authentication returned HTTP ${status}.`,
+      };
+  }
+}
+
 /**
  * Records a failed Shopify authentication attempt without logging untrusted
  * provider headers, payload data or an exception message that could contain
@@ -108,23 +135,36 @@ export function recordShopifyWebhookAuthenticationFailure(input: {
   error: unknown;
   ackMs: number;
 }): void {
+  const { error } = input;
+  const denial =
+    error instanceof Response
+      ? describeWebhookAuthenticationDenial(error.status)
+      : null;
+
   logBillingBoundaryFailure(
     {
       event: "shopify.webhook.authentication_failed",
       operation: "authenticate_webhook",
       stage: "authentication",
       origin: "internal",
-      error: input.error,
+      error,
+      ...(denial
+        ? {
+            reasonCode: denial.reasonCode,
+            diagnosticError: Object.assign(new Error(denial.message), {
+              name: "Response",
+            }),
+          }
+        : {}),
     },
     diagnosticLogger(
-      input.error instanceof Response ? "sdk_response" : "sdk_exception",
+      denial ? "sdk_response" : "sdk_exception",
       {
         route: input.route,
         method: input.request.method,
-        statusCode: errorStatusCode(input.error),
-        errorType: errorType(input.error),
-        classification:
-          input.error instanceof Response ? "sdk_denial" : "sdk_exception",
+        statusCode: errorStatusCode(error),
+        errorType: errorType(error),
+        classification: denial ? "sdk_denial" : "sdk_exception",
         ackMs: input.ackMs,
       },
       "warn",

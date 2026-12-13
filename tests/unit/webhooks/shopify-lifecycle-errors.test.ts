@@ -59,30 +59,65 @@ describe("Shopify lifecycle Shared diagnostics", () => {
     expect(serialized).not.toContain("HMAC_SENTINEL");
   });
 
-  it("classifies a Shopify 401 Response without serializing its body", () => {
-    const output = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const request = new Request(
-      "https://example.test/webhooks/app/uninstalled",
-      { method: "POST" },
-    );
-    const denial = new Response("RESPONSE_BODY_SENTINEL", { status: 401 });
+  it.each([
+    [401, "WEBHOOK_HMAC_INVALID", "Shopify webhook HMAC validation failed."],
+    [
+      400,
+      "WEBHOOK_REQUEST_INVALID",
+      "Shopify webhook request validation failed.",
+    ],
+    [
+      405,
+      "WEBHOOK_METHOD_NOT_ALLOWED",
+      "Shopify webhooks require a POST request.",
+    ],
+    [
+      503,
+      "WEBHOOK_AUTHENTICATION_DENIED",
+      "Shopify webhook authentication returned HTTP 503.",
+    ],
+  ])(
+    "describes a Shopify %i Response without exposing response or request data",
+    (status, reasonCode, message) => {
+      const output = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const request = new Request(
+        "https://example.test/webhooks/customers/redact",
+        {
+          method: "POST",
+          headers: { "x-shopify-hmac-sha256": "HMAC_SENTINEL" },
+          body: "REQUEST_BODY_SENTINEL",
+        },
+      );
+      const denial = new Response("RESPONSE_BODY_SENTINEL", {
+        status,
+        statusText: "RESPONSE_STATUS_SENTINEL",
+        headers: { "x-test": "RESPONSE_HEADER_SENTINEL" },
+      });
 
-    recordShopifyWebhookAuthenticationFailure({
-      request,
-      route: "/webhooks/app/uninstalled",
-      error: denial,
-      ackMs: 3,
-    });
+      recordShopifyWebhookAuthenticationFailure({
+        request,
+        route: "/webhooks/customers/redact",
+        error: denial,
+        ackMs: 3,
+      });
 
-    const record = emittedRecord(output);
-    expect(record.data).toMatchObject({
-      classification: "sdk_denial",
-      origin: "sdk_response",
-      statusCode: 401,
-      errorType: "Response",
-    });
-    expect(JSON.stringify(record)).not.toContain("RESPONSE_BODY_SENTINEL");
-  });
+      const record = emittedRecord(output);
+      expect(record.event).toBe("shopify.webhook.authentication_failed");
+      expect(record.data).toMatchObject({
+        classification: "sdk_denial",
+        origin: "sdk_response",
+        statusCode: status,
+        errorType: "Response",
+        reasonCode,
+        error: { name: "Response", message },
+      });
+      const serialized = JSON.stringify(record);
+      expect(serialized).not.toContain("SENTINEL");
+      expect(serialized).not.toContain("[object Response]");
+      expect(request.bodyUsed).toBe(false);
+      expect(denial.bodyUsed).toBe(false);
+    },
+  );
 
   it("emits safe original wording, database code and bounded causes without secret or PII sentinels", () => {
     const output = vi.spyOn(console, "error").mockImplementation(() => {});
