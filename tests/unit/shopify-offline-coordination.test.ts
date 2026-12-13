@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import { ShopifyOfflineTokenError } from "@modainteract/moda-interact-shared/shopify/node";
 import { createCoordinatedShopifyAuthentication } from "../../app/services/shopify-offline-coordination.server";
 
+import { withoutShopifySession } from "../../app/services/shopify-session-storage.server";
+
 type Row = Record<string, unknown> & {
   id: string;
   shop: string;
@@ -222,6 +224,24 @@ describe("App Shopify offline authentication coordination", () => {
     expect(source).toContain(
       "shopifyOfflineCoordination.withAppProxyAuthentication(",
     );
+  });
+
+  it("omits the expired offline session only during shop lifecycle authentication", async () => {
+    const app = fixture();
+
+    await expect(
+      withoutShopifySession(() =>
+        app.coordination.sessionStorage.loadSession("sdk-session-id"),
+      ),
+    ).resolves.toBeUndefined();
+    expect(app.database.session.findUnique).not.toHaveBeenCalled();
+    expect(app.nativeFetch).not.toHaveBeenCalled();
+
+    const session = await app.coordination.withAdminAuthentication(
+      request(app.domain),
+      () => app.coordination.sessionStorage.loadSession("sdk-session-id"),
+    );
+    expect(session?.accessToken).toBe("old-access-token");
   });
 
   it("provides the offline session binding while the SDK authenticates a signed App Proxy request", async () => {

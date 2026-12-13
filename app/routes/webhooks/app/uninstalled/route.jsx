@@ -1,4 +1,4 @@
-import { authenticate } from "@/shopify.server";
+import { authenticateShopLifecycleWebhook } from "@/shopify.server";
 import {
   removalWebhook,
   shopifyShopNumber,
@@ -20,7 +20,10 @@ export const action = async ({ request }) => {
 
   let authenticated;
   try {
-    authenticated = await authenticate.webhook(request);
+    authenticated = await authenticateShopLifecycleWebhook(
+      request,
+      "APP_UNINSTALLED",
+    );
   } catch (error) {
     recordShopifyWebhookAuthenticationFailure({
       request,

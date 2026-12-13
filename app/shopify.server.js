@@ -13,7 +13,10 @@ import { setAbstractFetchFunc } from "@shopify/shopify-api/runtime";
 import { RequestedTokenType } from "@shopify/shopify-api";
 import { createDefaultShopifyPlatformConfigurationService } from "./services/platform-configuration/composition.server";
 import { shopifyOfflineCoordination } from "./services/shopify-offline-coordination.server";
-import { getShopifySessionBinding } from "./services/shopify-session-storage.server";
+import {
+  getShopifySessionBinding,
+  withoutShopifySession,
+} from "./services/shopify-session-storage.server";
 
 // React Router's Node ESM server import waits for top-level await before any
 // route module can receive the synchronous Shopify authentication exports.
@@ -152,6 +155,21 @@ function authenticateWebhook(request) {
     shopify.authenticate.webhook(request),
   );
 }
+/**
+ * The SDK verifies the signature before loading a session. Shop removal
+ * webhooks use the signed payload even after Shopify revokes the session.
+ * @param {Request} request
+ * @param {"APP_UNINSTALLED" | "SHOP_REDACT"} expectedTopic
+ */
+export async function authenticateShopLifecycleWebhook(request, expectedTopic) {
+  const context = await withoutShopifySession(() =>
+    shopify.authenticate.webhook(request),
+  );
+  if (context.topic !== expectedTopic)
+    throw new Response(null, { status: 400 });
+  return context;
+}
+
 /** @param {Request} request */
 function authenticateAppProxy(request) {
   return shopifyOfflineCoordination.withAppProxyAuthentication(request, () =>

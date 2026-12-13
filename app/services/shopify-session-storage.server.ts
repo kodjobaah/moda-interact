@@ -59,6 +59,13 @@ type ShopifyStoredSessionRow = {
 };
 
 const sessionBinding = new AsyncLocalStorage<SessionBinding>();
+const shopLifecycleWebhook = new AsyncLocalStorage<boolean>();
+
+export function withoutShopifySession<T>(
+  authenticate: () => Promise<T>,
+): Promise<T> {
+  return shopLifecycleWebhook.run(true, authenticate);
+}
 
 function credentialFingerprint(input: {
   shop: string;
@@ -232,6 +239,8 @@ export class CoordinatedShopifySessionStorage implements SessionStorage {
   }
 
   async loadSession(id: string): Promise<Session | undefined> {
+    if (shopLifecycleWebhook.getStore()) return undefined;
+
     const binding = this.getOpenBinding();
     if (binding) {
       const row = (await binding.context.transaction.session.findUnique({

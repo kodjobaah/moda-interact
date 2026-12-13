@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../../../app/shopify.server", () => ({
-  authenticate: { webhook: mocks.authenticateWebhook },
+  authenticateShopLifecycleWebhook: mocks.authenticateWebhook,
 }));
 vi.mock("../../../app/services/shop/shop.service", () => ({
   shopService: { markUninstalled: mocks.markUninstalled },
@@ -37,7 +37,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.authenticateWebhook.mockResolvedValue({
     shop: "merchant.myshopify.com",
-    session: { id: "old-session" },
+    session: undefined,
     topic: "APP_UNINSTALLED",
     eventId: "uninstall-event-1",
     triggeredAt: "2026-11-04T20:00:00.000Z",

@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   recordRedact: vi.fn(),
 }));
 vi.mock("@/shopify.server", () => ({
-  authenticate: { webhook: mocks.authenticateWebhook },
+  authenticateShopLifecycleWebhook: mocks.authenticateWebhook,
 }));
 vi.mock("@/db.server", () => ({ default: {} }));
 vi.mock("@/services/shop-removal/lifecycle.server", async (importOriginal) => ({
