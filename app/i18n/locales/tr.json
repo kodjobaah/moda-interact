@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "Süresi doldu",
   "recoveries.status.CANCELLED": "İptal edildi",
   "recoveries.status.DETECTED": "Algılandı",
+  "recoveries.status.capacityBlocked": "Kullanılabilir kurtarma kredisi yok",
   "recoveries.status.MESSAGE_SENT": "Mesaj gönderildi",
   "recoveries.status.ENGAGED": "Etkileşime girdi",
   "recoveryDetail.exportPdf": "PDF olarak dışa aktar",

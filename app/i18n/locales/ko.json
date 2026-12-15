@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "만료됨",
   "recoveries.status.CANCELLED": "취소됨",
   "recoveries.status.DETECTED": "감지됨",
+  "recoveries.status.capacityBlocked": "사용 가능한 복구 크레딧이 없습니다",
   "recoveries.status.MESSAGE_SENT": "메시지 전송됨",
   "recoveries.status.ENGAGED": "참여함",
   "recoveryDetail.exportPdf": "PDF로 내보내기",

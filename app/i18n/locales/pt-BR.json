@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "Expirado",
   "recoveries.status.CANCELLED": "Cancelado",
   "recoveries.status.DETECTED": "Detectado",
+  "recoveries.status.capacityBlocked": "Nenhum crédito de recuperação disponível",
   "recoveries.status.MESSAGE_SENT": "Mensagem enviada",
   "recoveries.status.ENGAGED": "Engajado",
   "recoveryDetail.exportPdf": "Exportar para PDF",

@@ -13,6 +13,7 @@ export type RecoveryListRow = {
   id: string;
   customer: { displayName: string | null; email: string | null } | null;
   status: CheckoutRecoveryStatus;
+  capacityBlocked?: true;
   totalPrice: string | null;
   currency: string | null;
   detectedAt: string;
@@ -131,6 +132,7 @@ export async function readRecoveryPage(
     Array<{
       id: string;
       status: CheckoutRecoveryStatus;
+      creditsExhausted: boolean;
       totalPrice: string | null;
       currency: string | null;
       detectedAt: Date;
@@ -141,6 +143,7 @@ export async function readRecoveryPage(
     }>
   >(Prisma.sql`
     SELECT r."id", r."status", r."totalPrice"::text AS "totalPrice", r."currency", r."detectedAt",
+      (r."admissionBlockReason" IS NOT DISTINCT FROM 'RECOVERY_CAPACITY_EXHAUSTED') AS "creditsExhausted",
       c."id" AS "customerId", c."firstName", c."lastName", c."email"
     FROM commerce."CheckoutRecovery" r
     LEFT JOIN commerce."Customer" c ON c."id" = r."customerId" AND c."shopId" = r."shopId"
@@ -154,6 +157,9 @@ export async function readRecoveryPage(
     return {
       id: row.id,
       status: row.status,
+      ...(row.status === CheckoutRecoveryStatus.DETECTED && row.creditsExhausted
+        ? { capacityBlocked: true as const }
+        : {}),
       totalPrice: row.totalPrice,
       currency: row.currency,
       detectedAt,

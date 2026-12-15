@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "已過期",
   "recoveries.status.CANCELLED": "已取消",
   "recoveries.status.DETECTED": "已偵測",
+  "recoveries.status.capacityBlocked": "沒有可用的恢復點數",
   "recoveries.status.MESSAGE_SENT": "訊息已傳送",
   "recoveries.status.ENGAGED": "已互動",
   "recoveryDetail.exportPdf": "匯出為 PDF",

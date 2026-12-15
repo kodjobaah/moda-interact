@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "Vanhentunut",
   "recoveries.status.CANCELLED": "Peruutettu",
   "recoveries.status.DETECTED": "Havaittu",
+  "recoveries.status.capacityBlocked": "Palautushyvityksiä ei ole saatavilla",
   "recoveries.status.MESSAGE_SENT": "Viesti lähetetty",
   "recoveries.status.ENGAGED": "Sitoutunut",
   "recoveryDetail.exportPdf": "Vie PDF-tiedostoksi",

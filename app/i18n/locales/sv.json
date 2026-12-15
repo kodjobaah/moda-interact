@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "Utgången",
   "recoveries.status.CANCELLED": "Avbruten",
   "recoveries.status.DETECTED": "Upptäckt",
+  "recoveries.status.capacityBlocked": "Inga återställningskrediter tillgängliga",
   "recoveries.status.MESSAGE_SENT": "Meddelande skickat",
   "recoveries.status.ENGAGED": "Engagerad",
   "recoveryDetail.exportPdf": "Exportera som PDF",

@@ -244,6 +244,28 @@ describe("tenant-bound bounded reads", () => {
       },
     });
   });
+  it("projects the credit block only while the recovery is detected", async () => {
+    const { db, calls } = reader([
+      [
+        { ...row("blocked"), creditsExhausted: true },
+        row("pending"),
+        {
+          ...row("sent"),
+          status: CheckoutRecoveryStatus.MESSAGE_SENT,
+          creditsExhausted: true,
+        },
+      ],
+    ]);
+    const result = await readRecoveryPage("shop-a", normalize(), db);
+    expect(result.items.map((item) => item.capacityBlocked)).toEqual([
+      true,
+      undefined,
+      undefined,
+    ]);
+    expect(calls[0].text).toContain('r."admissionBlockReason"');
+    expect(JSON.stringify(result)).not.toContain("creditsExhausted");
+  });
+
   it("supports tied-key next/previous traversal using original keys without row lookup", async () => {
     const query = normalize("pageSize=2");
     const first = await readRecoveryPage(
@@ -394,7 +416,7 @@ it.skipIf(!process.env.RECOVERY_TEST_DATABASE_URL)(
         `CREATE TABLE "${schema}"."Customer" (id text PRIMARY KEY, "shopId" text, "firstName" text, "lastName" text, email text)`,
       );
       await client.query(
-        `CREATE TABLE "${schema}"."CheckoutRecovery" (id text PRIMARY KEY, "shopId" text, "customerId" text, status "${schema}"."CheckoutRecoveryStatus", "detectedAt" timestamp(3), "totalPrice" numeric, currency text)`,
+        `CREATE TABLE "${schema}"."CheckoutRecovery" (id text PRIMARY KEY, "shopId" text, "customerId" text, status "${schema}"."CheckoutRecoveryStatus", "detectedAt" timestamp(3), "totalPrice" numeric, currency text, "admissionBlockReason" text)`,
       );
       await client.query(
         `CREATE INDEX ON "${schema}"."CheckoutRecovery" ("shopId", "detectedAt", id)`,
@@ -476,9 +498,12 @@ it.skipIf(!process.env.RECOVERY_TEST_DATABASE_URL)(
       ];
       for (const values of fixtures)
         await client.query(
-          `INSERT INTO "${schema}"."CheckoutRecovery" VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+          `INSERT INTO "${schema}"."CheckoutRecovery" (id,"shopId","customerId",status,"detectedAt","totalPrice",currency) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
           values,
         );
+      await client.query(
+        `UPDATE "${schema}"."CheckoutRecovery" SET "admissionBlockReason" = 'RECOVERY_CAPACITY_EXHAUSTED' WHERE id = 'r4'`,
+      );
       const sqls: Prisma.Sql[] = [];
       const db = {
         $queryRaw: async (sql: Prisma.Sql) => {
@@ -559,6 +584,8 @@ it.skipIf(!process.env.RECOVERY_TEST_DATABASE_URL)(
       );
       expect(ongoing.items.map((row) => row.id)).toEqual(["r4", "r3"]);
       expect(ongoing.items[0].customer).toBeNull();
+      expect(ongoing.items[0].capacityBlocked).toBe(true);
+      expect(ongoing.items[1].capacityBlocked).toBeUndefined();
       const completed = await readRecoveryPage(
         "shop-a",
         normalize("status=COMPLETED"),

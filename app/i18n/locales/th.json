@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "หมดอายุแล้ว",
   "recoveries.status.CANCELLED": "ยกเลิกแล้ว",
   "recoveries.status.DETECTED": "ตรวจพบแล้ว",
+  "recoveries.status.capacityBlocked": "ไม่มีเครดิตสำหรับกู้คืนการชำระเงิน",
   "recoveries.status.MESSAGE_SENT": "ส่งข้อความแล้ว",
   "recoveries.status.ENGAGED": "มีส่วนร่วมแล้ว",
   "recoveryDetail.exportPdf": "ส่งออกเป็น PDF",

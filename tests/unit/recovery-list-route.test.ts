@@ -250,6 +250,28 @@ describe("recovery list presentation and navigation", () => {
     );
     expect(routes).toContain("recoveries/:recoveryId");
   });
+  it("shows the credit shortage and links to Billing only for blocked rows", async () => {
+    mocks.page.mockResolvedValue({
+      items: [
+        { ...row, status: "DETECTED", capacityBlocked: true },
+        { ...row, id: "other", status: "DETECTED" },
+      ],
+      previousCursor: null,
+      nextCursor: null,
+    });
+    const data = await loadRecoveryList(request("host=YWJj&embedded=1"));
+    const html = await renderStaticRoute(
+      createElement(RecoveryList, { data, onRefresh: () => {} }),
+      "/",
+      "*",
+    );
+    expect(html).toContain("No recovery credits available");
+    expect(html).toContain(">Detected<");
+    expect(html.match(/Add top-up/g)).toHaveLength(1);
+    expect(html).toContain(
+      "/app/billing/options?shop=owned.myshopify.com&amp;host=YWJj&amp;embedded=1",
+    );
+  });
   it("renders localized error, empty and busy states with accessible semantics", async () => {
     const data = await loadRecoveryList(request());
     for (const state of ["never-used", "empty", "error", "invalid"] as const) {

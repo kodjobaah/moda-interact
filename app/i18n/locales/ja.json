@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "期限切れ",
   "recoveries.status.CANCELLED": "キャンセル済み",
   "recoveries.status.DETECTED": "検出済み",
+  "recoveries.status.capacityBlocked": "利用できるリカバリークレジットがありません",
   "recoveries.status.MESSAGE_SENT": "メッセージ送信済み",
   "recoveries.status.ENGAGED": "エンゲージ済み",
   "recoveryDetail.exportPdf": "PDF にエクスポート",

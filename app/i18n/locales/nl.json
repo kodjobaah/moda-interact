@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "Verlopen",
   "recoveries.status.CANCELLED": "Geannuleerd",
   "recoveries.status.DETECTED": "Gedetecteerd",
+  "recoveries.status.capacityBlocked": "Geen hersteltegoeden beschikbaar",
   "recoveries.status.MESSAGE_SENT": "Bericht verzonden",
   "recoveries.status.ENGAGED": "Betrokken",
   "recoveryDetail.exportPdf": "Exporteren als PDF",

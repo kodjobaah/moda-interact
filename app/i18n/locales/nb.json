@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "Utløpt",
   "recoveries.status.CANCELLED": "Kansellert",
   "recoveries.status.DETECTED": "Oppdaget",
+  "recoveries.status.capacityBlocked": "Ingen gjenopprettingskreditter tilgjengelig",
   "recoveries.status.MESSAGE_SENT": "Melding sendt",
   "recoveries.status.ENGAGED": "Engasjert",
   "recoveryDetail.exportPdf": "Eksporter som PDF",

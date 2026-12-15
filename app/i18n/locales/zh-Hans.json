@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "已过期",
   "recoveries.status.CANCELLED": "已取消",
   "recoveries.status.DETECTED": "已检测",
+  "recoveries.status.capacityBlocked": "没有可用的恢复额度",
   "recoveries.status.MESSAGE_SENT": "消息已发送",
   "recoveries.status.ENGAGED": "已互动",
   "recoveryDetail.exportPdf": "导出为 PDF",

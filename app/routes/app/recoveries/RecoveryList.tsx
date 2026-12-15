@@ -20,6 +20,7 @@ export default function RecoveryList({
   const i18n = createMerchantI18n(data.merchantUi);
   const t = i18n.t;
   const { filters, embed, page } = data;
+  const billingUrl = `/app/billing/options?${new URLSearchParams(embed)}`;
   const clear = recoveryListUrl(
     {
       ...filters,
@@ -241,8 +242,17 @@ export default function RecoveryList({
                           <span
                             className={`recovery-list__status recovery-list__status--${row.status}`}
                           >
-                            {t(`recoveries.status.${row.status}`)}
+                            {row.capacityBlocked
+                              ? t("recoveries.status.capacityBlocked")
+                              : t(`recoveries.status.${row.status}`)}
                           </span>
+                          {row.capacityBlocked ? (
+                            <div>
+                              <Link to={billingUrl}>
+                                {t("billingCommerce.actions.topup")}
+                              </Link>
+                            </div>
+                          ) : null}
                         </dd>
                       </div>
                       <div>

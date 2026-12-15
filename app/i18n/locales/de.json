@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "Abgelaufen",
   "recoveries.status.CANCELLED": "Abgebrochen",
   "recoveries.status.DETECTED": "Erkannt",
+  "recoveries.status.capacityBlocked": "Keine Wiederherstellungsguthaben verfügbar",
   "recoveries.status.MESSAGE_SENT": "Nachricht gesendet",
   "recoveries.status.ENGAGED": "Interagiert",
   "recoveryDetail.exportPdf": "Als PDF exportieren",

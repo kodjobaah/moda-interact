@@ -485,6 +485,7 @@
   "recoveries.status.EXPIRED": "Vypršelo",
   "recoveries.status.CANCELLED": "Zrušeno",
   "recoveries.status.DETECTED": "Zjištěno",
+  "recoveries.status.capacityBlocked": "Nejsou k dispozici žádné kredity na obnovu",
   "recoveries.status.MESSAGE_SENT": "Zpráva odeslána",
   "recoveries.status.ENGAGED": "Zapojeno",
   "recoveryDetail.exportPdf": "Exportovat do PDF",
