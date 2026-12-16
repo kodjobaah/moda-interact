@@ -111,11 +111,22 @@ export default function RecoveryListRoute() {
         </Link>
       </nav>
       {data.view === "history" ? (
-        <RecoveryList
-          data={data.history}
-          busy={busy}
-          onRefresh={() => revalidator.revalidate()}
-        />
+        <>
+          {actionResult && (
+            <p role="status">
+              {t(
+                actionResult.ok
+                  ? "recoveries.manualSaved"
+                  : "recoveries.manualUnavailable",
+              )}
+            </p>
+          )}
+          <RecoveryList
+            data={data.history}
+            busy={busy}
+            onRefresh={() => revalidator.revalidate()}
+          />
+        </>
       ) : (
         <main
           className="recovery-list moda-page-shell moda-page-shell--wide"

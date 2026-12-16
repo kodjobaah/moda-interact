@@ -1,7 +1,18 @@
-import type { PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 
 type Database = Pick<PrismaClient, "$queryRaw">;
 const PAGE_SIZE = 25;
+
+const capacityRetryEligible = Prisma.sql`
+  r."admissionBlockReason" = 'RECOVERY_CAPACITY_EXHAUSTED'
+  AND (r."manualApprovalGrantedAt" IS NULL OR r."admissionBlockedAt" > r."manualApprovalGrantedAt"
+    OR EXISTS (
+      SELECT 1 FROM "commerce"."RecoveryOutreachAttempt" a
+      WHERE a."checkoutRecoveryId" = r.id AND a.sequence = 1 AND a.status = 'CAPACITY_BLOCKED'
+        AND a."sentAt" IS NULL AND a."outboundMessageId" IS NULL
+        AND a."updatedAt" > r."manualApprovalGrantedAt"
+    ))
+`;
 
 export async function readManualApprovals(
   db: Database,
@@ -23,9 +34,10 @@ export async function readManualApprovals(
       }[]
     >`
       SELECT id, "detectedAt", "totalPrice"::text AS amount, currency, "lineItems"
-      FROM "commerce"."CheckoutRecovery"
+      FROM "commerce"."CheckoutRecovery" r
       WHERE "shopId" = ${shopId} AND status = 'DETECTED'
-        AND "manualApprovalRequestedAt" IS NOT NULL AND "manualApprovalGrantedAt" IS NULL
+        AND (("manualApprovalRequestedAt" IS NOT NULL AND "manualApprovalGrantedAt" IS NULL)
+          OR (${capacityRetryEligible}))
       ORDER BY "detectedAt" DESC, id DESC
       LIMIT ${PAGE_SIZE + 1} OFFSET ${(page - 1) * PAGE_SIZE}
     `,
@@ -87,18 +99,23 @@ export async function approveManualRecovery(
     WITH requested AS (
       SELECT DISTINCT jsonb_array_elements_text(${JSON.stringify(recoveryIds)}::jsonb) AS id
     ), eligible AS (
-      SELECT r.id
+      SELECT r.id, COALESCE((${capacityRetryEligible}), false) AS "capacityRetry"
       FROM "commerce"."CheckoutRecovery" r
       JOIN requested ON requested.id = r.id
       JOIN "commerce"."Shop" s ON s.id = r."shopId"
       WHERE r."shopId" = ${shopId} AND s.status = 'ACTIVE' AND r.status = 'DETECTED'
-        AND r."manualApprovalRequestedAt" IS NOT NULL
+        AND (r."manualApprovalRequestedAt" IS NOT NULL OR (${capacityRetryEligible}))
       ORDER BY r.id
       FOR UPDATE OF r
     )
     UPDATE "commerce"."CheckoutRecovery" r
-    SET "manualApprovalGrantedAt" = COALESCE(r."manualApprovalGrantedAt", CURRENT_TIMESTAMP)
-    WHERE r.id IN (SELECT id FROM eligible)
+    SET "manualApprovalRequestedAt" = COALESCE(r."manualApprovalRequestedAt", CURRENT_TIMESTAMP),
+        "manualApprovalGrantedAt" = CASE WHEN eligible."capacityRetry" THEN CURRENT_TIMESTAMP
+          ELSE COALESCE(r."manualApprovalGrantedAt", CURRENT_TIMESTAMP) END,
+        "manualApprovalQueuedAt" = CASE WHEN eligible."capacityRetry" THEN NULL
+          ELSE r."manualApprovalQueuedAt" END
+    FROM eligible
+    WHERE r.id = eligible.id
       AND (SELECT count(*) FROM eligible) = (SELECT count(*) FROM requested)
     RETURNING r.id
   `;

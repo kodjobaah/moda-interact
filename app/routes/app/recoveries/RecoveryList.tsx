@@ -251,6 +251,16 @@ export default function RecoveryList({
                               <Link to={billingUrl}>
                                 {t("billingCommerce.actions.topup")}
                               </Link>
+                              <Form method="post">
+                                <button
+                                  type="submit"
+                                  name="recoveryId"
+                                  value={row.id}
+                                  disabled={busy}
+                                >
+                                  {t("recoveries.manualSend")}
+                                </button>
+                              </Form>
                             </div>
                           ) : null}
                         </dd>
