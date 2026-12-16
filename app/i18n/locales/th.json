@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "รออนุมัติ",
+  "recoveries.manualSend": "ส่งข้อความเตือน",
+  "recoveries.manualSendSelected": "ส่งข้อความเตือนที่เลือก",
+  "recoveries.manualEnable": "ต้องอนุมัติก่อนส่ง",
+  "recoveries.manualSwitchAutomatic": "อนุญาตให้ส่งข้อความเตือนอัตโนมัติ",
+  "recoveries.manualHelp": "เลือกตะกร้าที่ต้องการติดต่อลูกค้า การอนุมัติแต่ละครั้งอนุญาตให้ส่งเฉพาะข้อความแรก",
+  "recoveries.manualEmpty": "ไม่มีตะกร้าที่รออนุมัติ",
+  "recoveries.manualSaved": "บันทึกแล้ว",
+  "recoveries.manualUnavailable": "ไม่สามารถบันทึกการเปลี่ยนแปลงได้ โปรดรีเฟรชแล้วลองอีกครั้ง",
   "billingCommerce.plans.awaitingShopifyConfirmation": "กำลังรอการยืนยันจาก Shopify",
   "billingSetup.pageTitle": "การตั้งค่า Moda Interact",
   "billingSetup.confirmedTitle": "ยืนยันแผนของคุณแล้ว",

@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "Onay bekliyor",
+  "recoveries.manualSend": "Hatırlatma gönder",
+  "recoveries.manualSendSelected": "Seçili hatırlatmaları gönder",
+  "recoveries.manualEnable": "Göndermeden önce onay iste",
+  "recoveries.manualSwitchAutomatic": "Otomatik hatırlatmalara izin ver",
+  "recoveries.manualHelp": "Hangi sepetler için iletişime geçeceğinizi seçin. Her onay yalnızca ilk mesaja izin verir.",
+  "recoveries.manualEmpty": "Onay bekleyen sepet yok.",
+  "recoveries.manualSaved": "Kaydedildi.",
+  "recoveries.manualUnavailable": "Değişiklik kaydedilemedi. Sayfayı yenileyip tekrar deneyin.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "Shopify onayı bekleniyor.",
   "billingSetup.pageTitle": "Moda Interact kurulumu",
   "billingSetup.confirmedTitle": "Planınız onaylandı",

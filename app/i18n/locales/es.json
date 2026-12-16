@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "Pendiente de aprobación",
+  "recoveries.manualSend": "Enviar recordatorio",
+  "recoveries.manualSendSelected": "Enviar recordatorios seleccionados",
+  "recoveries.manualEnable": "Requerir aprobación antes del envío",
+  "recoveries.manualSwitchAutomatic": "Permitir recordatorios automáticos",
+  "recoveries.manualHelp": "Elige qué carritos recuperar. Cada aprobación permite enviar solo el primer mensaje.",
+  "recoveries.manualEmpty": "No hay carritos pendientes de aprobación.",
+  "recoveries.manualSaved": "Guardado.",
+  "recoveries.manualUnavailable": "No se pudo guardar el cambio. Actualiza la página y vuelve a intentarlo.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "Esperando la confirmación de Shopify.",
   "billingSetup.pageTitle": "Configuración de Moda Interact",
   "billingSetup.confirmedTitle": "Tu plan está confirmado",

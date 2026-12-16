@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "待批准",
+  "recoveries.manualSend": "发送提醒",
+  "recoveries.manualSendSelected": "发送所选提醒",
+  "recoveries.manualEnable": "发送前需要批准",
+  "recoveries.manualSwitchAutomatic": "允许自动提醒",
+  "recoveries.manualHelp": "选择要联系的购物车。每次批准只允许发送第一条消息。",
+  "recoveries.manualEmpty": "没有待批准的购物车。",
+  "recoveries.manualSaved": "已保存。",
+  "recoveries.manualUnavailable": "无法保存更改。请刷新页面后重试。",
   "billingCommerce.plans.awaitingShopifyConfirmation": "正在等待 Shopify 确认。",
   "billingSetup.pageTitle": "Moda Interact 设置",
   "billingSetup.confirmedTitle": "您的套餐已确认",

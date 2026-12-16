@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "Oczekuje na zatwierdzenie",
+  "recoveries.manualSend": "Wyślij przypomnienie",
+  "recoveries.manualSendSelected": "Wyślij wybrane przypomnienia",
+  "recoveries.manualEnable": "Wymagaj zatwierdzenia przed wysłaniem",
+  "recoveries.manualSwitchAutomatic": "Zezwalaj na automatyczne przypomnienia",
+  "recoveries.manualHelp": "Wybierz koszyki, o których chcesz przypomnieć. Każde zatwierdzenie dotyczy tylko pierwszej wiadomości.",
+  "recoveries.manualEmpty": "Żaden koszyk nie oczekuje na zatwierdzenie.",
+  "recoveries.manualSaved": "Zapisano.",
+  "recoveries.manualUnavailable": "Nie udało się zapisać zmiany. Odśwież stronę i spróbuj ponownie.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "Oczekiwanie na potwierdzenie od Shopify.",
   "billingSetup.pageTitle": "Konfiguracja Moda Interact",
   "billingSetup.confirmedTitle": "Twój plan został potwierdzony",

@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "Afventer godkendelse",
+  "recoveries.manualSend": "Send påmindelse",
+  "recoveries.manualSendSelected": "Send valgte påmindelser",
+  "recoveries.manualEnable": "Kræv godkendelse før afsendelse",
+  "recoveries.manualSwitchAutomatic": "Tillad automatiske påmindelser",
+  "recoveries.manualHelp": "Vælg, hvilke kurve du vil følge op på. Hver godkendelse gælder kun den første besked.",
+  "recoveries.manualEmpty": "Ingen kurve afventer godkendelse.",
+  "recoveries.manualSaved": "Gemt.",
+  "recoveries.manualUnavailable": "Ændringen kunne ikke gemmes. Opdater siden, og prøv igen.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "Venter på bekræftelse fra Shopify.",
   "billingSetup.pageTitle": "Opsætning af Moda Interact",
   "billingSetup.confirmedTitle": "Din plan er bekræftet",

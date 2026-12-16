@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "Väntar på godkännande",
+  "recoveries.manualSend": "Skicka påminnelse",
+  "recoveries.manualSendSelected": "Skicka valda påminnelser",
+  "recoveries.manualEnable": "Kräv godkännande före utskick",
+  "recoveries.manualSwitchAutomatic": "Tillåt automatiska påminnelser",
+  "recoveries.manualHelp": "Välj vilka varukorgar du vill följa upp. Varje godkännande gäller bara det första meddelandet.",
+  "recoveries.manualEmpty": "Inga varukorgar väntar på godkännande.",
+  "recoveries.manualSaved": "Sparat.",
+  "recoveries.manualUnavailable": "Ändringen kunde inte sparas. Uppdatera sidan och försök igen.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "Väntar på bekräftelse från Shopify.",
   "billingSetup.pageTitle": "Konfiguration av Moda Interact",
   "billingSetup.confirmedTitle": "Din plan är bekräftad",

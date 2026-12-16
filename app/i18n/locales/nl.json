@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "Wacht op goedkeuring",
+  "recoveries.manualSend": "Herinnering sturen",
+  "recoveries.manualSendSelected": "Geselecteerde herinneringen sturen",
+  "recoveries.manualEnable": "Goedkeuring vereisen vóór verzending",
+  "recoveries.manualSwitchAutomatic": "Automatische herinneringen toestaan",
+  "recoveries.manualHelp": "Kies welke winkelwagens je wilt opvolgen. Elke goedkeuring geldt alleen voor het eerste bericht.",
+  "recoveries.manualEmpty": "Geen winkelwagens wachten op goedkeuring.",
+  "recoveries.manualSaved": "Opgeslagen.",
+  "recoveries.manualUnavailable": "De wijziging kon niet worden opgeslagen. Vernieuw de pagina en probeer het opnieuw.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "Wachten op bevestiging van Shopify.",
   "billingSetup.pageTitle": "Moda Interact instellen",
   "billingSetup.confirmedTitle": "Je abonnement is bevestigd",

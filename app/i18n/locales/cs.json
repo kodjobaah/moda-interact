@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "Čeká na schválení",
+  "recoveries.manualSend": "Odeslat připomínku",
+  "recoveries.manualSendSelected": "Odeslat vybrané připomínky",
+  "recoveries.manualEnable": "Vyžadovat schválení před odesláním",
+  "recoveries.manualSwitchAutomatic": "Povolit automatické připomínky",
+  "recoveries.manualHelp": "Vyberte košíky, které chcete připomenout. Každé schválení povoluje pouze první zprávu.",
+  "recoveries.manualEmpty": "Žádný košík nečeká na schválení.",
+  "recoveries.manualSaved": "Uloženo.",
+  "recoveries.manualUnavailable": "Změnu se nepodařilo uložit. Obnovte stránku a zkuste to znovu.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "Čekáme na potvrzení od Shopify.",
   "billingSetup.pageTitle": "Nastavení Moda Interact",
   "billingSetup.confirmedTitle": "Váš tarif je potvrzen",

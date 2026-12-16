@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "En attente d’approbation",
+  "recoveries.manualSend": "Envoyer la relance",
+  "recoveries.manualSendSelected": "Envoyer les relances sélectionnées",
+  "recoveries.manualEnable": "Exiger une approbation avant l’envoi",
+  "recoveries.manualSwitchAutomatic": "Autoriser les relances automatiques",
+  "recoveries.manualHelp": "Choisissez les paniers à relancer. Chaque approbation autorise uniquement le premier message.",
+  "recoveries.manualEmpty": "Aucun panier n’est en attente d’approbation.",
+  "recoveries.manualSaved": "Enregistré.",
+  "recoveries.manualUnavailable": "Impossible d’enregistrer la modification. Actualisez et réessayez.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "En attente de confirmation de Shopify.",
   "billingSetup.pageTitle": "Configuration de Moda Interact",
   "billingSetup.confirmedTitle": "Votre forfait est confirmé",

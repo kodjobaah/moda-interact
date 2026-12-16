@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "待核准",
+  "recoveries.manualSend": "傳送提醒",
+  "recoveries.manualSendSelected": "傳送所選提醒",
+  "recoveries.manualEnable": "傳送前須核准",
+  "recoveries.manualSwitchAutomatic": "允許自動提醒",
+  "recoveries.manualHelp": "選擇要聯絡的購物車。每次核准只允許傳送第一則訊息。",
+  "recoveries.manualEmpty": "沒有待核准的購物車。",
+  "recoveries.manualSaved": "已儲存。",
+  "recoveries.manualUnavailable": "無法儲存變更。請重新整理頁面後再試。",
   "billingCommerce.plans.awaitingShopifyConfirmation": "正在等待 Shopify 確認。",
   "billingSetup.pageTitle": "Moda Interact 設定",
   "billingSetup.confirmedTitle": "您的方案已確認",

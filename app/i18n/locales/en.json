@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "Awaiting approval",
+  "recoveries.manualSend": "Send recovery",
+  "recoveries.manualSendSelected": "Send selected recoveries",
+  "recoveries.manualEnable": "Require approval before sending",
+  "recoveries.manualSwitchAutomatic": "Allow automatic outreach",
+  "recoveries.manualHelp": "Choose which checkouts to contact. Each approval allows only the first message.",
+  "recoveries.manualEmpty": "No checkouts are awaiting approval.",
+  "recoveries.manualSaved": "Saved.",
+  "recoveries.manualUnavailable": "The change could not be saved. Refresh and try again.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "Waiting for confirmation from Shopify.",
   "billingSetup.pageTitle": "Moda Interact setup",
   "billingSetup.confirmedTitle": "Your plan is confirmed",

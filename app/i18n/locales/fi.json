@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "Odottaa hyväksyntää",
+  "recoveries.manualSend": "Lähetä muistutus",
+  "recoveries.manualSendSelected": "Lähetä valitut muistutukset",
+  "recoveries.manualEnable": "Vaadi hyväksyntä ennen lähettämistä",
+  "recoveries.manualSwitchAutomatic": "Salli automaattiset muistutukset",
+  "recoveries.manualHelp": "Valitse, mistä ostoskoreista lähetät muistutuksen. Kukin hyväksyntä koskee vain ensimmäistä viestiä.",
+  "recoveries.manualEmpty": "Yksikään ostoskori ei odota hyväksyntää.",
+  "recoveries.manualSaved": "Tallennettu.",
+  "recoveries.manualUnavailable": "Muutosta ei voitu tallentaa. Päivitä sivu ja yritä uudelleen.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "Odotetaan vahvistusta Shopifylta.",
   "billingSetup.pageTitle": "Moda Interactin käyttöönotto",
   "billingSetup.confirmedTitle": "Sopimuksesi on vahvistettu",

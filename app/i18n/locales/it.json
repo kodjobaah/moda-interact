@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "In attesa di approvazione",
+  "recoveries.manualSend": "Invia promemoria",
+  "recoveries.manualSendSelected": "Invia i promemoria selezionati",
+  "recoveries.manualEnable": "Richiedi l’approvazione prima dell’invio",
+  "recoveries.manualSwitchAutomatic": "Consenti promemoria automatici",
+  "recoveries.manualHelp": "Scegli quali carrelli recuperare. Ogni approvazione autorizza solo il primo messaggio.",
+  "recoveries.manualEmpty": "Nessun carrello è in attesa di approvazione.",
+  "recoveries.manualSaved": "Salvato.",
+  "recoveries.manualUnavailable": "Impossibile salvare la modifica. Aggiorna la pagina e riprova.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "In attesa della conferma di Shopify.",
   "billingSetup.pageTitle": "Configurazione di Moda Interact",
   "billingSetup.confirmedTitle": "Il tuo piano è confermato",

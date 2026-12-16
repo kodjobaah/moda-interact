@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "承認待ち",
+  "recoveries.manualSend": "リマインダーを送信",
+  "recoveries.manualSendSelected": "選択したリマインダーを送信",
+  "recoveries.manualEnable": "送信前に承認を求める",
+  "recoveries.manualSwitchAutomatic": "自動リマインダーを許可",
+  "recoveries.manualHelp": "連絡するカートを選択します。承認ごとに最初のメッセージだけが送信されます。",
+  "recoveries.manualEmpty": "承認待ちのカートはありません。",
+  "recoveries.manualSaved": "保存しました。",
+  "recoveries.manualUnavailable": "変更を保存できませんでした。ページを更新して再試行してください。",
   "billingCommerce.plans.awaitingShopifyConfirmation": "Shopify からの確認を待っています。",
   "billingSetup.pageTitle": "Moda Interact の設定",
   "billingSetup.confirmedTitle": "プランが確認されました",

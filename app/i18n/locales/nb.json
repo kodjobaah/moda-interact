@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "Venter på godkjenning",
+  "recoveries.manualSend": "Send påminnelse",
+  "recoveries.manualSendSelected": "Send valgte påminnelser",
+  "recoveries.manualEnable": "Krev godkjenning før sending",
+  "recoveries.manualSwitchAutomatic": "Tillat automatiske påminnelser",
+  "recoveries.manualHelp": "Velg hvilke handlekurver du vil følge opp. Hver godkjenning gjelder bare den første meldingen.",
+  "recoveries.manualEmpty": "Ingen handlekurver venter på godkjenning.",
+  "recoveries.manualSaved": "Lagret.",
+  "recoveries.manualUnavailable": "Endringen kunne ikke lagres. Oppdater siden og prøv igjen.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "Venter på bekreftelse fra Shopify.",
   "billingSetup.pageTitle": "Oppsett av Moda Interact",
   "billingSetup.confirmedTitle": "Abonnementet ditt er bekreftet",

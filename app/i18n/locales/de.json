@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "Wartet auf Freigabe",
+  "recoveries.manualSend": "Erinnerung senden",
+  "recoveries.manualSendSelected": "Ausgewählte Erinnerungen senden",
+  "recoveries.manualEnable": "Freigabe vor dem Senden verlangen",
+  "recoveries.manualSwitchAutomatic": "Automatische Erinnerungen erlauben",
+  "recoveries.manualHelp": "Wählen Sie aus, welche Warenkörbe Sie nachverfolgen möchten. Jede Freigabe erlaubt nur die erste Nachricht.",
+  "recoveries.manualEmpty": "Keine Warenkörbe warten auf Freigabe.",
+  "recoveries.manualSaved": "Gespeichert.",
+  "recoveries.manualUnavailable": "Die Änderung konnte nicht gespeichert werden. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "Warten auf Bestätigung von Shopify.",
   "billingSetup.pageTitle": "Moda-Interact-Einrichtung",
   "billingSetup.confirmedTitle": "Dein Tarif ist bestätigt",

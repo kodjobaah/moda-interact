@@ -1,4 +1,13 @@
 {
+  "recoveries.manualAwaiting": "A aguardar aprovação",
+  "recoveries.manualSend": "Enviar lembrete",
+  "recoveries.manualSendSelected": "Enviar lembretes selecionados",
+  "recoveries.manualEnable": "Exigir aprovação antes do envio",
+  "recoveries.manualSwitchAutomatic": "Permitir lembretes automáticos",
+  "recoveries.manualHelp": "Escolha os carrinhos que pretende recuperar. Cada aprovação só autoriza a primeira mensagem.",
+  "recoveries.manualEmpty": "Nenhum carrinho aguarda aprovação.",
+  "recoveries.manualSaved": "Guardado.",
+  "recoveries.manualUnavailable": "Não foi possível guardar a alteração. Atualize a página e tente novamente.",
   "billingCommerce.plans.awaitingShopifyConfirmation": "A aguardar confirmação da Shopify.",
   "billingSetup.pageTitle": "Configuração do Moda Interact",
   "billingSetup.confirmedTitle": "O seu plano está confirmado",
