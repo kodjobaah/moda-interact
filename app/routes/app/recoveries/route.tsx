@@ -1,7 +1,5 @@
 import {
   data as routeData,
-  Form,
-  Link,
   useActionData,
   useLoaderData,
   useNavigation,
@@ -23,7 +21,10 @@ import {
 } from "./manual-approval.server";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { loadRecoveryList } from "./loader.server";
-import RecoveryList from "./RecoveryList";
+import { RecoveryListContent } from "./RecoveryList";
+import { RecoveryPage } from "./RecoveryPage";
+import { RecoveryViewTabs } from "./RecoveryViewTabs";
+import { ManualApprovalPanel } from "./ManualApprovalPanel";
 
 export async function loader(args: LoaderFunctionArgs) {
   const params = new URL(args.request.url).searchParams;
@@ -73,12 +74,9 @@ export default function RecoveryListRoute() {
   const navigation = useNavigation();
   const revalidator = useRevalidator();
   const actionResult = useActionData<typeof action>();
-  const selected = data.view === "awaiting-approval";
-  const embed = data.view === "history" ? data.history.embed : data.embed;
-  const merchantUi =
-    data.view === "history" ? data.history.merchantUi : data.merchantUi;
-  const i18n = createMerchantI18n(merchantUi);
-  const t = i18n.t;
+  const awaitingApproval = data.view === "awaiting-approval";
+  const { embed, merchantUi } = awaitingApproval ? data : data.history;
+  const { t } = createMerchantI18n(merchantUi);
   const approvalsUrl = (page = 1) =>
     "/app/recoveries?" +
     new URLSearchParams({
@@ -86,133 +84,51 @@ export default function RecoveryListRoute() {
       view: "awaiting-approval",
       approvalPage: String(page),
     });
-  const approvals = data.view === "awaiting-approval" ? data.approvals : null;
-  const busy = navigation.state !== "idle" || revalidator.state !== "idle";
-  const formatAmount = (amount: string | null, currency: string | null) => {
-    if (amount === null || !currency) return t("common.unavailable");
-    try {
-      return i18n.formatMoney(amount, currency);
-    } catch {
-      return t("common.unavailable");
-    }
-  };
-  return (
+  const afterHeader = (
     <>
-      <nav aria-label={t("recoveries.title")}>
-        <Link
-          to={"/app/recoveries?" + new URLSearchParams(embed)}
-          aria-current={!selected ? "page" : undefined}
-        >
-          {t("recoveries.title")}
-        </Link>
-        {" · "}
-        <Link to={approvalsUrl()} aria-current={selected ? "page" : undefined}>
-          {t("recoveries.manualAwaiting")}
-        </Link>
-      </nav>
-      {data.view === "history" ? (
-        <>
-          {actionResult && (
-            <p role="status">
-              {t(
-                actionResult.ok
-                  ? "recoveries.manualSaved"
-                  : "recoveries.manualUnavailable",
-              )}
-            </p>
+      <RecoveryViewTabs
+        view={data.view}
+        historyUrl={"/app/recoveries?" + new URLSearchParams(embed)}
+        approvalsUrl={approvalsUrl()}
+        merchantUi={merchantUi}
+      />
+      {actionResult && (
+        <p role={actionResult.ok ? "status" : "alert"}>
+          {t(
+            actionResult.ok
+              ? "recoveries.manualSaved"
+              : "recoveries.manualUnavailable",
           )}
-          <RecoveryList
-            data={data.history}
-            busy={busy}
-            onRefresh={() => revalidator.revalidate()}
-          />
-        </>
-      ) : (
-        <main
-          className="recovery-list moda-page-shell moda-page-shell--wide"
-          aria-busy={busy}
-        >
-          <h1>{t("recoveries.manualAwaiting")}</h1>
-          {actionResult && (
-            <p role="status">
-              {t(
-                actionResult.ok
-                  ? "recoveries.manualSaved"
-                  : "recoveries.manualUnavailable",
-              )}
-            </p>
-          )}
-          {!approvals ? (
-            <p>{t("common.unavailable")}</p>
-          ) : (
-            <>
-              <Form method="post">
-                <button
-                  type="submit"
-                  name="enabled"
-                  value={String(!approvals.enabled)}
-                  disabled={busy}
-                >
-                  {t(
-                    approvals.enabled
-                      ? "recoveries.manualSwitchAutomatic"
-                      : "recoveries.manualEnable",
-                  )}
-                </button>
-              </Form>
-              <p>{t("recoveries.manualHelp")}</p>
-              {!approvals.items.length && <p>{t("recoveries.manualEmpty")}</p>}
-              <Form method="post">
-                <ul>
-                  {approvals.items.map((item) => (
-                    <li key={item.id}>
-                      <label>
-                        <input
-                          type="checkbox"
-                          name="selectedRecoveryId"
-                          value={item.id}
-                          disabled={busy}
-                        />
-                        {formatAmount(item.amount, item.currency)}
-                      </label>{" "}
-                      <time dateTime={item.detectedAt}>
-                        {i18n.formatDate(item.detectedAt, {})}
-                      </time>
-                      {item.titles.length > 0 && (
-                        <p>{item.titles.join(", ")}</p>
-                      )}
-                      <button
-                        type="submit"
-                        name="recoveryId"
-                        value={item.id}
-                        disabled={busy}
-                      >
-                        {t("recoveries.manualSend")}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                {approvals.items.length > 0 && (
-                  <button type="submit" disabled={busy}>
-                    {t("recoveries.manualSendSelected")}
-                  </button>
-                )}
-              </Form>
-              {approvals.page > 1 && (
-                <Link to={approvalsUrl(approvals.page - 1)}>
-                  {t("usage.previous")}
-                </Link>
-              )}
-              {approvals.hasNext && (
-                <Link to={approvalsUrl(approvals.page + 1)}>
-                  {t("usage.next")}
-                </Link>
-              )}
-            </>
-          )}
-        </main>
+        </p>
       )}
     </>
+  );
+  const busy = navigation.state !== "idle" || revalidator.state !== "idle";
+  const refresh = () => revalidator.revalidate();
+
+  return (
+    <RecoveryPage
+      merchantUi={merchantUi}
+      busy={busy}
+      onRefresh={refresh}
+      afterHeader={afterHeader}
+    >
+      {awaitingApproval ? (
+        <ManualApprovalPanel
+          key={data.approvals?.page}
+          approvals={data.approvals}
+          merchantUi={merchantUi}
+          busy={busy}
+          approvalsUrl={approvalsUrl}
+        />
+      ) : (
+        <RecoveryListContent
+          data={data.history}
+          busy={busy}
+          onRefresh={refresh}
+        />
+      )}
+    </RecoveryPage>
   );
 }
 

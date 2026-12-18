@@ -30,15 +30,20 @@ export async function readManualApprovals(
         detectedAt: Date;
         amount: string | null;
         currency: string | null;
+        firstName: string | null;
+        lastName: string | null;
+        email: string | null;
         lineItems: unknown;
       }[]
     >`
-      SELECT id, "detectedAt", "totalPrice"::text AS amount, currency, "lineItems"
+      SELECT r.id, r."detectedAt", r."totalPrice"::text AS amount, r.currency,
+        r."lineItems", c."firstName", c."lastName", c.email
       FROM "commerce"."CheckoutRecovery" r
-      WHERE "shopId" = ${shopId} AND status = 'DETECTED'
+      LEFT JOIN "commerce"."Customer" c ON c.id = r."customerId" AND c."shopId" = r."shopId"
+      WHERE r."shopId" = ${shopId} AND r.status = 'DETECTED'
         AND (("manualApprovalRequestedAt" IS NOT NULL AND "manualApprovalGrantedAt" IS NULL)
           OR (${capacityRetryEligible}))
-      ORDER BY "detectedAt" DESC, id DESC
+      ORDER BY r."detectedAt" DESC, r.id DESC
       LIMIT ${PAGE_SIZE + 1} OFFSET ${(page - 1) * PAGE_SIZE}
     `,
   ]);
@@ -47,33 +52,41 @@ export async function readManualApprovals(
     enabled: settings[0]!.enabled,
     page,
     hasNext: rows.length > PAGE_SIZE,
-    items: rows.slice(0, PAGE_SIZE).map(({ lineItems, ...row }) => ({
-      ...row,
-      detectedAt: row.detectedAt.toISOString(),
-      titles: Array.isArray(lineItems)
-        ? lineItems
-            .flatMap((item: unknown) => {
-              if (
-                !item ||
-                typeof item !== "object" ||
-                !("title" in item) ||
-                typeof item.title !== "string" ||
-                !item.title.trim()
-              )
-                return [];
-              const quantity = "quantity" in item ? item.quantity : null;
-              const name = item.title.trim().slice(0, 160);
-              return [
-                typeof quantity === "number" &&
-                Number.isSafeInteger(quantity) &&
-                quantity > 0
-                  ? String(quantity) + " × " + name
-                  : name,
-              ];
-            })
-            .slice(0, 100)
-        : [],
-    })),
+    items: rows
+      .slice(0, PAGE_SIZE)
+      .map(({ lineItems, firstName, lastName, email, ...row }) => ({
+        ...row,
+        detectedAt: row.detectedAt.toISOString(),
+        customer: {
+          displayName:
+            [firstName?.trim(), lastName?.trim()].filter(Boolean).join(" ") ||
+            null,
+          email: email?.trim() || null,
+        },
+        titles: Array.isArray(lineItems)
+          ? lineItems
+              .flatMap((item: unknown) => {
+                if (
+                  !item ||
+                  typeof item !== "object" ||
+                  !("title" in item) ||
+                  typeof item.title !== "string" ||
+                  !item.title.trim()
+                )
+                  return [];
+                const quantity = "quantity" in item ? item.quantity : null;
+                const name = item.title.trim().slice(0, 160);
+                return [
+                  typeof quantity === "number" &&
+                  Number.isSafeInteger(quantity) &&
+                  quantity > 0
+                    ? String(quantity) + " × " + name
+                    : name,
+                ];
+              })
+              .slice(0, 100)
+          : [],
+      })),
   };
 }
 

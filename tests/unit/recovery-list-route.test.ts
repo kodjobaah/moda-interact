@@ -213,6 +213,60 @@ describe("independent recovery list loader", () => {
 });
 
 describe("recovery list presentation and navigation", () => {
+  it("keeps both views inside the Recoveries shell and highlights the active view", async () => {
+    const { default: RecoveryListRoute, loader } =
+      await import("../../app/routes/app/recoveries/route");
+    const history = await renderStaticRoute(
+      createElement(RecoveryListRoute),
+      "/app/recoveries?host=YWJj&embedded=1",
+      "/app/recoveries",
+      loader,
+    );
+    expect(history).toMatch(
+      /<main[^>]*class="recovery-list [^"]+"[\s\S]*<nav class="recovery-list__views"/,
+    );
+    expect(history).toMatch(/<a[^>]*aria-current="page"[^>]*>Recoveries<\/a>/);
+    expect(history).toContain(
+      "host=YWJj&amp;embedded=1&amp;view=awaiting-approval",
+    );
+
+    mocks.exists
+      .mockResolvedValueOnce([{ enabled: true }])
+      .mockResolvedValueOnce([
+        {
+          id: "approval-1",
+          detectedAt: new Date("2026-09-20T08:30:00Z"),
+          amount: "55.00",
+          currency: "GBP",
+          firstName: "Ada",
+          lastName: "Lovelace",
+          email: "ada@example.test",
+          lineItems: [{ title: "Canvas bag", quantity: 2 }],
+        },
+      ]);
+    const awaiting = await renderStaticRoute(
+      createElement(RecoveryListRoute),
+      "/app/recoveries?view=awaiting-approval&approvalPage=2&host=YWJj",
+      "/app/recoveries",
+      loader,
+    );
+    expect(awaiting).toMatch(
+      /<a[^>]*aria-current="page"[^>]*>Awaiting approval<\/a>/,
+    );
+    expect(awaiting).toContain('aria-labelledby="recoveries-approvals-title"');
+    expect(awaiting).toContain("Ada Lovelace");
+    expect(awaiting).toContain("ada@example.test");
+    expect(awaiting).toContain("2 × Canvas bag");
+    expect(awaiting).toContain("£55.00");
+    expect(awaiting).toContain('name="recoveryId" value="approval-1"');
+    expect(awaiting).toMatch(
+      /<button[^>]*disabled=""[^>]*>Send selected recoveries<\/button>/,
+    );
+    expect(awaiting).toContain("approvalPage=1");
+    expect(mocks.exists.mock.calls.at(-1)?.[0].join(" ")).toContain(
+      'c."shopId" = r."shopId"',
+    );
+  });
   it("serializes only normalized filters, retains cursor for return context, and resets it on explicit changes", async () => {
     const data = await loadRecoveryList(request());
     const next = recoveryListUrl(data.filters, data.embed, "next-cursor");

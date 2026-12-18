@@ -1,6 +1,7 @@
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+  type LoaderFunction,
   createStaticHandler,
   createStaticRouter,
   StaticRouterProvider,
@@ -11,8 +12,9 @@ export async function renderStaticRoute(
   element: ReactElement,
   pathname = "/",
   routePath = pathname,
+  loader?: LoaderFunction,
 ): Promise<string> {
-  const handler = createStaticHandler([{ path: routePath, element }]);
+  const handler = createStaticHandler([{ path: routePath, element, loader }]);
   const context = await handler.query(
     new Request(new URL(pathname, "https://app.test")),
   );

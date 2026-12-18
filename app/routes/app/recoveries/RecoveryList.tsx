@@ -5,18 +5,36 @@ import {
   recoveryListUrl,
   type RecoveryListData,
 } from "./recovery-list-state";
-import "./RecoveryList.css";
 import { recoveryDetailUrl } from "../recovery-detail/state";
+import { RecoveryPage } from "./RecoveryPage";
+
+type RecoveryListProps = {
+  data: RecoveryListData;
+  busy?: boolean;
+  onRefresh: () => void;
+};
 
 export default function RecoveryList({
   data,
   busy = false,
   onRefresh,
-}: {
-  data: RecoveryListData;
-  busy?: boolean;
-  onRefresh: () => void;
-}) {
+}: RecoveryListProps) {
+  return (
+    <RecoveryPage
+      merchantUi={data.merchantUi}
+      busy={busy}
+      onRefresh={onRefresh}
+    >
+      <RecoveryListContent data={data} busy={busy} onRefresh={onRefresh} />
+    </RecoveryPage>
+  );
+}
+
+export function RecoveryListContent({
+  data,
+  busy = false,
+  onRefresh,
+}: RecoveryListProps) {
   const i18n = createMerchantI18n(data.merchantUi);
   const t = i18n.t;
   const { filters, embed, page } = data;
@@ -48,25 +66,7 @@ export default function RecoveryList({
       ? i18n.formatDate(`${value}T12:00:00Z`, { timeZone: "UTC" })
       : value;
   return (
-    <main
-      className="recovery-list moda-page-shell moda-page-shell--wide"
-      aria-labelledby="recoveries-title"
-      aria-busy={busy}
-    >
-      <header className="recovery-list__header">
-        <div>
-          <h1 id="recoveries-title">{t("recoveries.title")}</h1>
-          <p>{t("recoveries.description")}</p>
-        </div>
-        <button
-          type="button"
-          className="recovery-list__button"
-          onClick={onRefresh}
-          disabled={busy}
-        >
-          {t("pending.refresh")}
-        </button>
-      </header>
+    <>
       <section
         className="recovery-list__filters"
         aria-label={t("recoveries.filters")}
@@ -306,6 +306,6 @@ export default function RecoveryList({
           )}
         </nav>
       </section>
-    </main>
+    </>
   );
 }
