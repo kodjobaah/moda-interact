@@ -33,11 +33,20 @@ export async function readManualApprovals(
         firstName: string | null;
         lastName: string | null;
         email: string | null;
+        phone: string | null;
         lineItems: unknown;
       }[]
     >`
       SELECT r.id, r."detectedAt", r."totalPrice"::text AS amount, r.currency,
-        r."lineItems", c."firstName", c."lastName", c.email
+        r."lineItems", c."firstName", c."lastName", c.email,
+        (
+          SELECT CASE
+            WHEN count(DISTINCT p.phone) = 1 THEN min(p.phone)
+            WHEN count(*) = 0 THEN c.phone
+          END
+          FROM "commerce"."CustomerPhone" p
+          WHERE p."customerId" = c.id AND p."endedAt" IS NULL
+        ) AS phone
       FROM "commerce"."CheckoutRecovery" r
       LEFT JOIN "commerce"."Customer" c ON c.id = r."customerId" AND c."shopId" = r."shopId"
       WHERE r."shopId" = ${shopId} AND r.status = 'DETECTED'
@@ -54,7 +63,7 @@ export async function readManualApprovals(
     hasNext: rows.length > PAGE_SIZE,
     items: rows
       .slice(0, PAGE_SIZE)
-      .map(({ lineItems, firstName, lastName, email, ...row }) => ({
+      .map(({ lineItems, firstName, lastName, email, phone, ...row }) => ({
         ...row,
         detectedAt: row.detectedAt.toISOString(),
         customer: {
@@ -62,6 +71,7 @@ export async function readManualApprovals(
             [firstName?.trim(), lastName?.trim()].filter(Boolean).join(" ") ||
             null,
           email: email?.trim() || null,
+          phone: phone?.trim().slice(0, 64) || null,
         },
         titles: Array.isArray(lineItems)
           ? lineItems

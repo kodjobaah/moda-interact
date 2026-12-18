@@ -241,7 +241,19 @@ describe("recovery list presentation and navigation", () => {
           firstName: "Ada",
           lastName: "Lovelace",
           email: "ada@example.test",
+          phone: " +44 7700 900123 ",
           lineItems: [{ title: "Canvas bag", quantity: 2 }],
+        },
+        {
+          id: "approval-2",
+          detectedAt: new Date("2026-09-20T08:00:00Z"),
+          amount: "18.00",
+          currency: "GBP",
+          firstName: null,
+          lastName: null,
+          email: null,
+          phone: null,
+          lineItems: [],
         },
       ]);
     const awaiting = await renderStaticRoute(
@@ -256,6 +268,9 @@ describe("recovery list presentation and navigation", () => {
     expect(awaiting).toContain('aria-labelledby="recoveries-approvals-title"');
     expect(awaiting).toContain("Ada Lovelace");
     expect(awaiting).toContain("ada@example.test");
+    expect(awaiting.match(/<span dir="ltr">[^<]*<\/span>/g)).toEqual([
+      '<span dir="ltr">+44 7700 900123</span>',
+    ]);
     expect(awaiting).toContain("2 × Canvas bag");
     expect(awaiting).toContain("£55.00");
     expect(awaiting).toContain('name="recoveryId" value="approval-1"');

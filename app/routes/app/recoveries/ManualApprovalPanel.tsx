@@ -132,7 +132,7 @@ function ManualApprovalRow({
   onSelectionChange: (id: string, checked: boolean) => void;
 }) {
   const { t } = i18n;
-  const { displayName, email } = item.customer;
+  const { displayName, email, phone } = item.customer;
   const amount = () => {
     if (item.amount === null || !item.currency) return t("common.unavailable");
     try {
@@ -158,6 +158,7 @@ function ManualApprovalRow({
         <span className="recovery-list__approval-checkout">
           <strong dir="auto">{displayName || email || t("chart.guest")}</strong>
           {displayName && email && <span dir="auto">{email}</span>}
+          {phone && <span dir="ltr">{phone}</span>}
           <span className="recovery-list__approval-meta">
             <strong>{amount()}</strong>
             <time dateTime={item.detectedAt}>
