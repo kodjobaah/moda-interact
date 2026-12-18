@@ -341,15 +341,16 @@ describe("usage route and bounded readers", () => {
   });
   it("resolves current-page recovery/conversation/message and reservation links in one tenant-constrained batch", async () => {
     mocks.events.mockResolvedValue(
-      ["recovery", "conversation", "message", "missing"].map(event),
+      ["recovery", "conversation", "message", "detected", "missing"].map(event),
     );
     mocks.raw.mockResolvedValue(
-      ["recovery", "conversation", "message"].map((sourceId) => ({
+      ["recovery", "conversation", "message", "detected"].map((sourceId) => ({
         eventId: `event-${sourceId}`,
         logicalKey: null,
         logicalIdentity: null,
         recoveryId: "owned",
         detectedAt: period().periodStart,
+      sent: sourceId !== "detected",
         firstName: "Ada",
         lastName: null,
         email: null,
@@ -374,6 +375,7 @@ describe("usage route and bounded readers", () => {
         .every((e) => e.sourceRecovery?.recoveryId === "owned"),
     ).toBe(true);
     expect(data.usageEvents[3].sourceRecovery).toBeNull();
+    expect(data.usageEvents[4].sourceRecovery).toBeNull();
   });
   it("fails closed for ambiguous source IDs", async () => {
     mocks.raw.mockResolvedValue(
@@ -383,6 +385,7 @@ describe("usage route and bounded readers", () => {
         logicalIdentity: null,
         recoveryId,
         detectedAt: period().periodStart,
+      sent: true,
         firstName: null,
         lastName: null,
         email: null,
@@ -406,6 +409,7 @@ describe("usage route and bounded readers", () => {
         logicalKey: null,
         logicalIdentity: null,
         detectedAt: period().periodStart,
+      sent: true,
         firstName: null,
         lastName: null,
         email: null,
@@ -422,6 +426,7 @@ describe("usage route and bounded readers", () => {
     const common = {
       recoveryId: "owned",
       detectedAt: period().periodStart,
+      sent: true,
       firstName: null,
       lastName: null,
       email: null,
@@ -447,6 +452,7 @@ describe("usage route and bounded readers", () => {
     const common = {
       eventId: "retry-debit",
       detectedAt: period().periodStart,
+      sent: true,
       firstName: null,
       lastName: null,
       email: null,

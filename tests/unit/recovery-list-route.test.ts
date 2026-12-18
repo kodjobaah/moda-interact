@@ -45,7 +45,7 @@ vi.mock("../../app/services/billing/billing.service", () => ({
 }));
 vi.mock("../../app/db.server", () => ({
   default: {
-    checkoutRecovery: { findFirst: mocks.exists },
+    $queryRaw: mocks.exists,
   },
 }));
 vi.mock("../../app/services/recoveries/recovery-readers.server", () => ({
@@ -87,7 +87,7 @@ beforeEach(() => {
     previousCursor: null,
     nextCursor: "next-boundary",
   });
-  mocks.exists.mockResolvedValue({ id: "exists" });
+  mocks.exists.mockResolvedValue([{ id: "exists" }]);
 });
 
 describe("independent recovery list loader", () => {
@@ -189,11 +189,13 @@ describe("independent recovery list loader", () => {
       nextCursor: null,
     });
     expect((await loadRecoveryList(request("q=nobody"))).state).toBe("empty");
-    expect(mocks.exists).toHaveBeenCalledWith({
-      where: { shopId: "owned-shop" },
-      select: { id: true },
-    });
-    mocks.exists.mockResolvedValue(null);
+    expect(mocks.exists).toHaveBeenCalledWith(
+      expect.objectContaining({
+        values: ["owned-shop"],
+        text: expect.stringContaining('r."messageSentAt" IS NOT NULL'),
+      }),
+    );
+    mocks.exists.mockResolvedValue([]);
     expect((await loadRecoveryList(request())).state).toBe("never-used");
   });
   it("keeps filters and embed context on read failure, without raw error content", async () => {

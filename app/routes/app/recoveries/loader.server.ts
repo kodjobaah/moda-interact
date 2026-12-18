@@ -1,11 +1,13 @@
 import { recordRecoveryFailure } from "../../../services/recoveries/recovery-observability.server";
 import type { LoaderFunctionArgs } from "react-router";
+import { Prisma } from "@prisma/client";
 import db from "../../../db.server";
 import { requireRecoveryHistory } from "./access.server";
 import {
   normalizeRecoveryQuery,
   decodeRecoveryCursor,
   RecoveryQueryError,
+  recoveryHasSentMessage,
 } from "../../../services/recoveries/recovery-query.server";
 import { readRecoveryPage } from "../../../services/recoveries/recovery-readers.server";
 import { type ListFilters, type RecoveryListData } from "./recovery-list-state";
@@ -80,11 +82,11 @@ export async function loadRecoveryList({
     result.page = await readRecoveryPage(shopId, query);
     if (!result.page.items.length) {
       // A single indexed existence lookup distinguishes no history from an empty range.
-      const exists = await db.checkoutRecovery.findFirst({
-        where: { shopId: shopId },
-        select: { id: true },
-      });
-      result.state = exists ? "empty" : "never-used";
+      const [history] = await db.$queryRaw<{ id: string }[]>(Prisma.sql`
+        SELECT r."id" FROM commerce."CheckoutRecovery" r
+        WHERE r."shopId" = ${shopId} AND ${recoveryHasSentMessage}
+        LIMIT 1`);
+      result.state = history ? "empty" : "never-used";
     }
   } catch (error) {
     recordRecoveryFailure("read_list", shopId, error);

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { CheckoutRecoveryStatus } from "@prisma/client";
+import { CheckoutRecoveryStatus, Prisma } from "@prisma/client";
 import { merchantUiContext } from "../../utils/merchant-i18n.js";
 
 export type RecoveryFilter =
@@ -140,6 +140,20 @@ export const ongoingStatuses = [
   CheckoutRecoveryStatus.MESSAGE_SENT,
   CheckoutRecoveryStatus.ENGAGED,
 ];
+
+/** Merchant history uses confirmed sends, including older recoveries without a send timestamp. */
+export const recoveryHasSentMessage = Prisma.sql`
+  r."status" <> 'DETECTED' AND (
+    r."messageSentAt" IS NOT NULL OR EXISTS (
+      SELECT 1 FROM whatsapp."Conversation" conversation
+      JOIN whatsapp."ConversationMessage" message ON message."conversationId" = conversation."id"
+      WHERE conversation."checkoutRecoveryId" = r."id"
+        AND (conversation."shopId" IS NULL OR conversation."shopId" = r."shopId")
+        AND message."direction" = 'OUTBOUND' AND message."status" IN ('SENT', 'DELIVERED', 'READ')
+        AND message."providerMessageId" IS NOT NULL AND message."sentAt" IS NOT NULL
+        AND message."failedAt" IS NULL
+    )
+  )`;
 
 type Boundary = {
   direction: "next" | "previous";

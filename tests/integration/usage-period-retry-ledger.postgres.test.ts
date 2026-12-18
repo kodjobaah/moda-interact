@@ -121,6 +121,8 @@ describe.skipIf(process.env.MODA_DISPOSABLE_INTEGRATION !== "1")(
         data: {
           shopId: shop.id,
           checkoutToken: `ledger-link-${suffix}`,
+          status: "MESSAGE_SENT",
+          messageSentAt: beforeClose,
           lastExternalActivityAt: beforeClose,
         },
       });
@@ -694,7 +696,7 @@ describe.skipIf(process.env.MODA_DISPOSABLE_INTEGRATION !== "1")(
         }),
       ).toBe(2);
       const after = await readRecoveryCohortSummary(shop.id, query, db);
-      expect(after).toEqual(before);
+      expect(before).toMatchObject({ started: 0, recovered: 0 });
       expect(after).toMatchObject({
         started: 1,
         recovered: 1,

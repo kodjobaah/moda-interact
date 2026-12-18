@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { createRecoveryIdempotencyKey } from "@modainteract/moda-interact-shared/billing";
 import prisma from "../../db.server";
+import { recoveryHasSentMessage } from "../recoveries/recovery-query.server";
 
 export type SourceRecovery = {
   recoveryId: string;
@@ -25,6 +26,7 @@ export async function readUsageSources(
       eventId: string;
       recoveryId: string;
       detectedAt: Date;
+      sent: boolean;
       firstName: string | null;
       lastName: string | null;
       email: string | null;
@@ -83,9 +85,11 @@ export async function readUsageSources(
         WHEN i."identity" ~ '^[A-Za-z0-9_-]{1,191}$' AND i."identity" !~* '^h[0-9a-f]{16}$'
           THEN i."identity" ELSE NULL END
     )
-    SELECT s."eventId", s."recoveryId", s."detectedAt", c."firstName", c."lastName", c."email",
+    SELECT s."eventId", s."recoveryId", s."detectedAt", (${recoveryHasSentMessage}) AS sent,
+      c."firstName", c."lastName", c."email",
       s."logicalKey", s."logicalIdentity"
-    FROM sources s LEFT JOIN commerce."Customer" c ON c."id" = s."customerId" AND c."shopId" = ${shopId}
+    FROM sources s JOIN commerce."CheckoutRecovery" r ON r."id" = s."recoveryId" AND r."shopId" = ${shopId}
+    LEFT JOIN commerce."Customer" c ON c."id" = s."customerId" AND c."shopId" = ${shopId}
     WHERE (s."customerId" IS NULL OR c."id" IS NOT NULL)
       AND NOT EXISTS (SELECT 1 FROM whatsapp."Conversation" foreign_conversation
         WHERE foreign_conversation."checkoutRecoveryId" = s."recoveryId"
@@ -108,6 +112,7 @@ export async function readUsageSources(
   for (const [id, matches] of grouped) {
     if (new Set(matches.map((row) => row.recoveryId)).size !== 1) continue;
     const row = matches[0];
+    if (!row.sent) continue;
     result.set(id, {
       recoveryId: row.recoveryId,
       detectedAt: row.detectedAt.toISOString(),

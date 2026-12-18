@@ -5,6 +5,7 @@ import {
   decodeRecoveryCursor,
   encodeRecoveryCursor,
   ongoingStatuses,
+  recoveryHasSentMessage,
   type RecoveryQuery,
 } from "./recovery-query.server";
 
@@ -35,7 +36,8 @@ export type RecoverySummary = {
   unknownValueCount: number;
 };
 const cohort = (shopId: string, query: RecoveryQuery) =>
-  Prisma.sql`r."shopId" = ${shopId} AND r."detectedAt" >= ${new Date(query.start)} AND r."detectedAt" < ${new Date(query.end)}`;
+  Prisma.sql`r."shopId" = ${shopId} AND r."detectedAt" >= ${new Date(query.start)}
+    AND r."detectedAt" < ${new Date(query.end)} AND ${recoveryHasSentMessage}`;
 function count(value: bigint): number {
   const result = Number(value);
   if (!Number.isSafeInteger(result) || result < 0)

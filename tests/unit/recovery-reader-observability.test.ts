@@ -35,7 +35,7 @@ vi.mock("@modainteract/moda-interact-shared/logging", async (original) => {
   };
 });
 vi.mock("../../app/db.server", () => ({
-  default: { checkoutRecovery: { findFirst: ports.exists } },
+  default: { $queryRaw: ports.exists },
 }));
 vi.mock("../../app/routes/app/recoveries/access.server", () => ({
   requireRecoveryHistory: ports.history,

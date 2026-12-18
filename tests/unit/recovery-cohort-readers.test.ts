@@ -179,6 +179,7 @@ describe("tenant-bound bounded reads", () => {
     });
     expect(calls).toHaveLength(1);
     expect(calls[0].text).toContain('GROUP BY r."status"');
+    expect(calls[0].text).toContain('r."messageSentAt" IS NOT NULL');
     expect(calls[0].values).not.toContain("EXPIRED");
     expect(calls[0].values).not.toContain("never-matches");
     const empty = await readRecoveryCohortSummary(
@@ -228,6 +229,7 @@ describe("tenant-bound bounded reads", () => {
     expect(calls[0].values).toContain("shop-a");
     expect(calls[0].text).toContain('c."shopId" = r."shopId"');
     expect(calls[0].text).toContain('r."detectedAt" <');
+    expect(calls[0].text).toContain('r."messageSentAt" IS NOT NULL');
     expect(calls[0].text).not.toMatch(
       /OFFSET|checkoutToken|checkoutUrl|lineItems|messages|billableActions/,
     );
@@ -416,7 +418,7 @@ it.skipIf(!process.env.RECOVERY_TEST_DATABASE_URL)(
         `CREATE TABLE "${schema}"."Customer" (id text PRIMARY KEY, "shopId" text, "firstName" text, "lastName" text, email text)`,
       );
       await client.query(
-        `CREATE TABLE "${schema}"."CheckoutRecovery" (id text PRIMARY KEY, "shopId" text, "customerId" text, status "${schema}"."CheckoutRecoveryStatus", "detectedAt" timestamp(3), "totalPrice" numeric, currency text, "admissionBlockReason" text)`,
+        `CREATE TABLE "${schema}"."CheckoutRecovery" (id text PRIMARY KEY, "shopId" text, "customerId" text, status "${schema}"."CheckoutRecoveryStatus", "detectedAt" timestamp(3), "totalPrice" numeric, currency text, "admissionBlockReason" text, "messageSentAt" timestamp(3))`,
       );
       await client.query(
         `CREATE INDEX ON "${schema}"."CheckoutRecovery" ("shopId", "detectedAt", id)`,
@@ -426,6 +428,12 @@ it.skipIf(!process.env.RECOVERY_TEST_DATABASE_URL)(
       );
       await client.query(
         `INSERT INTO "${schema}"."Customer" VALUES ('c1','shop-a','Ada','Lovelace','ada@example.test'),('c2','shop-b','Foreign','Secret','private@example.test'),('c3','shop-a','Literal','%_!','literal@example.test')`,
+      );
+      await client.query(
+        `CREATE TABLE "${schema}"."Conversation" (id text PRIMARY KEY, "checkoutRecoveryId" text, "shopId" text)`,
+      );
+      await client.query(
+        `CREATE TABLE "${schema}"."ConversationMessage" ("conversationId" text, direction text, status text, "providerMessageId" text, "sentAt" timestamp(3), "failedAt" timestamp(3))`,
       );
       const fixtures = [
         [
@@ -504,12 +512,21 @@ it.skipIf(!process.env.RECOVERY_TEST_DATABASE_URL)(
       await client.query(
         `UPDATE "${schema}"."CheckoutRecovery" SET "admissionBlockReason" = 'RECOVERY_CAPACITY_EXHAUSTED' WHERE id = 'r4'`,
       );
+      await client.query(
+        `UPDATE "${schema}"."CheckoutRecovery" SET "messageSentAt" = "detectedAt" WHERE id NOT IN ('r3', 'r4')`,
+      );
+      await client.query(
+        `INSERT INTO "${schema}"."Conversation" VALUES ('legacy','r3','shop-a')`,
+      );
+      await client.query(
+        `INSERT INTO "${schema}"."ConversationMessage" VALUES ('legacy','OUTBOUND','DELIVERED','legacy-wamid','2026-09-10T12:01:00Z',NULL)`,
+      );
       const sqls: Prisma.Sql[] = [];
       const db = {
         $queryRaw: async (sql: Prisma.Sql) => {
           sqls.push(sql);
           const result = await client.query(
-            sql.text.replaceAll("commerce.", `"${schema}".`),
+            sql.text.replace(/commerce\.|whatsapp\./g, `"${schema}".`),
             sql.values.map((value) =>
               value instanceof Date ? value.toISOString() : value,
             ),
@@ -528,10 +545,10 @@ it.skipIf(!process.env.RECOVERY_TEST_DATABASE_URL)(
         db,
       );
       expect(summary).toMatchObject({
-        started: 8,
+        started: 7,
         recovered: 5,
-        recoveryRate: 5 / 8,
-        ongoing: 2,
+        recoveryRate: 5 / 7,
+        ongoing: 1,
         unknownValueCount: 2,
         recoveredValues: [
           { currency: "GBP", totalPrice: "0.3", count: 2 },
@@ -582,10 +599,8 @@ it.skipIf(!process.env.RECOVERY_TEST_DATABASE_URL)(
         normalize("status=ongoing"),
         db,
       );
-      expect(ongoing.items.map((row) => row.id)).toEqual(["r4", "r3"]);
-      expect(ongoing.items[0].customer).toBeNull();
-      expect(ongoing.items[0].capacityBlocked).toBe(true);
-      expect(ongoing.items[1].capacityBlocked).toBeUndefined();
+      expect(ongoing.items.map((row) => row.id)).toEqual(["r3"]);
+      expect(ongoing.items[0].capacityBlocked).toBeUndefined();
       const completed = await readRecoveryPage(
         "shop-a",
         normalize("status=COMPLETED"),
@@ -600,7 +615,7 @@ it.skipIf(!process.env.RECOVERY_TEST_DATABASE_URL)(
       const plans = [];
       for (const sql of [sqls[0], sqls[1], sqls[2], sqls[4]]) {
         const plan = await client.query(
-          `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${sql.text.replaceAll("commerce.", `"${schema}".`)}`,
+          `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${sql.text.replace(/commerce\.|whatsapp\./g, `"${schema}".`)}`,
           sql.values.map((value) =>
             value instanceof Date ? value.toISOString() : value,
           ),
