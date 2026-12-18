@@ -8,12 +8,33 @@ import {
 import { merchantFixture } from "../helpers/merchant-request-fixtures";
 
 const fixture = merchantFixture();
+const lifecycleDatabase = {
+  $queryRaw: vi.fn(async () => [{ locked: true }]),
+  shopRemoval: {
+    findUnique: vi.fn(
+      async ({ where }: { where: { shopifyShopId: string } }) =>
+        where.shopifyShopId === "1"
+          ? {
+              status: "INSTALLED",
+              activeShopId: fixture.rows.shop.id,
+              shopDomain: fixture.rows.shop.domain,
+            }
+          : null,
+    ),
+  },
+};
+const transaction = vi.fn(
+  async (work: (db: typeof lifecycleDatabase) => Promise<unknown>) =>
+    work(lifecycleDatabase),
+);
 vi.mock("../../app/shopify.server", () => ({
   authenticate: { admin: fixture.authenticateAdmin },
   apiKey: "public-api-key",
 }));
 vi.mock("../../app/db.server", () => ({
   default: {
+    ...lifecycleDatabase,
+    $transaction: transaction,
     shop: { findUnique: fixture.lookup },
     billingPlan: { findUnique: async () => null },
     shopFeaturePreference: { findMany: async () => [] },
@@ -155,6 +176,12 @@ describe("installed React Router middleware (synthetic Shopify SDK and Prisma po
     expect(fixture.authenticateAdmin).toHaveBeenCalledTimes(1);
     expect(fixture.readSettings).toHaveBeenCalledTimes(1);
     expect(fixture.readSubscription).toHaveBeenCalledTimes(1);
+    expect(
+      lifecycleDatabase.shopRemoval.findUnique,
+    ).toHaveBeenCalledExactlyOnceWith({
+      where: { shopifyShopId: "1" },
+      select: { activeShopId: true, shopDomain: true, status: true },
+    });
     expect(JSON.stringify(body.loaderData)).not.toMatch(
       /private-session-sentinel|graphql|accessToken/,
     );
@@ -236,6 +263,13 @@ describe("installed React Router middleware (synthetic Shopify SDK and Prisma po
         delay: 75,
       });
       expect(methods).toEqual(["GET", "POST", "GET"]);
+      expect(transaction).toHaveBeenCalledTimes(1);
+      expect(lifecycleDatabase.$queryRaw).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          expect.stringContaining("pg_advisory_xact_lock"),
+        ]),
+        "1",
+      );
     } finally {
       router.dispose();
     }
@@ -350,7 +384,10 @@ it.each(["settings", "recoveries"])(
       expect(body.loaderData.child.aiResponseDelayMinutes).toBe(0);
       expect(body.loaderData.child.features.revision).toBe("fixture");
     } else {
-      expect(body.loaderData.child.state).toBe("ready");
+      expect(body.loaderData.child).toMatchObject({
+        view: "history",
+        history: { state: "ready" },
+      });
       expect(readRecoveryPage).toHaveBeenCalledWith(
         fixture.rows.shop.id,
         expect.any(Object),

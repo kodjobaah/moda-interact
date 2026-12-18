@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import { CheckoutRecoveryStatus, Prisma } from "@prisma/client";
+import { startDisposablePostgres } from "../helpers/disposable-postgres";
 import {
   normalizeRecoveryQuery,
   decodeRecoveryCursor,
@@ -381,22 +383,34 @@ describe("tenant-bound bounded reads", () => {
   });
 });
 
-// Opt-in bounded local SQL fixture: no containers, real commerce data, or persistent writes.
-// RECOVERY_TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/moda_interact npm test -- tests/unit/recovery-cohort-readers.test.ts
-it.skipIf(!process.env.RECOVERY_TEST_DATABASE_URL)(
+// The integration run owns its database. The explicit URL remains available for a local fixture.
+const useDisposablePostgres = process.env.MODA_DISPOSABLE_INTEGRATION === "1";
+const fixtureDatabaseUrl = process.env.RECOVERY_TEST_DATABASE_URL;
+it.skipIf(!useDisposablePostgres && !fixtureDatabaseUrl)(
   "validates actual PostgreSQL aggregates, search, keysets and plans",
   async () => {
-    const url = new URL(process.env.RECOVERY_TEST_DATABASE_URL!);
+    const localUrl =
+      !useDisposablePostgres && fixtureDatabaseUrl
+        ? new URL(fixtureDatabaseUrl)
+        : null;
     if (
-      !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
-      url.pathname !== "/moda_interact"
+      localUrl &&
+      (!["localhost", "127.0.0.1", "[::1]"].includes(localUrl.hostname) ||
+        localUrl.pathname !== "/moda_interact")
     )
       throw new Error(
         "Only the standard local moda_interact fixture database is allowed",
       );
     const { Client, types } = await import("pg");
+    const disposable = useDisposablePostgres
+      ? await startDisposablePostgres({
+          database: "moda_interact",
+          user: "postgres",
+          password: randomUUID(),
+        })
+      : null;
     const client = new Client({
-      connectionString: url.toString(),
+      connectionString: disposable?.databaseUrl ?? localUrl?.toString(),
       connectionTimeoutMillis: 3000,
       types: {
         getTypeParser: (oid: number) =>
@@ -405,9 +419,9 @@ it.skipIf(!process.env.RECOVERY_TEST_DATABASE_URL)(
             : types.getTypeParser(oid),
       },
     });
-    await client.connect();
     const schema = `recovery_fixture_${process.pid}`;
     try {
+      await client.connect();
       await client.query("BEGIN");
       await client.query("SET LOCAL statement_timeout = '5s'");
       await client.query(`CREATE SCHEMA "${schema}"`);
@@ -630,9 +644,13 @@ it.skipIf(!process.env.RECOVERY_TEST_DATABASE_URL)(
         );
       }
     } finally {
-      await client.query("ROLLBACK");
-      await client.end();
+      try {
+        // Disconnecting rolls back the fixture transaction, including its schema.
+        await client.end();
+      } finally {
+        await disposable?.cleanup();
+      }
     }
   },
-  15000,
+  useDisposablePostgres ? 240_000 : 15_000,
 );
