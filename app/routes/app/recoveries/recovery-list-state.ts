@@ -3,10 +3,11 @@ import type {
   RecoveryQuery,
 } from "../../../services/recoveries/recovery-query.server";
 import type { RecoveryPage } from "../../../services/recoveries/recovery-readers.server";
+import type { PendingRecoveryPage } from "../../../services/pending-recovery/pending-recovery-reader.server";
 
 export type ListFilters = Pick<
   RecoveryQuery,
-  "from" | "to" | "status" | "q" | "pageSize" | "cursor"
+  "from" | "to" | "status" | "q" | "pageSize" | "cursor" | "delivery"
 >;
 export type EmbedContext = { shop: string; host?: string; embedded?: string };
 export type RecoveryListData = {
@@ -16,6 +17,7 @@ export type RecoveryListData = {
   today: string;
   presets: { today: string; week: string; month: string };
   page: RecoveryPage;
+  firstSends?: PendingRecoveryPage;
   state: "ready" | "never-used" | "empty" | "error" | "invalid";
   error: "date" | "filter" | "search" | "cursor" | null;
 };
@@ -44,6 +46,7 @@ export function recoveryListUrl(
   if (embed.host) search.set("host", embed.host);
   if (embed.embedded) search.set("embedded", embed.embedded);
   if (cursor) search.set("cursor", cursor);
+  if (filters.delivery) search.set("delivery", filters.delivery);
   return `/app/recoveries?${search}`;
 }
 
@@ -57,7 +60,8 @@ export function recoveryScrollKey(
 ): string {
   if (location.pathname !== "/app/recoveries") return location.key;
   const match = matches.find((item) => item.pathname === "/app/recoveries");
-  const list = match?.data as RecoveryListData | undefined;
+  const result = match?.data as RecoveryListData | { history?: RecoveryListData } | undefined;
+  const list = result && ("history" in result ? result.history : result as RecoveryListData);
   if (list?.filters && list.embed) {
     return list.state === "invalid"
       ? location.key

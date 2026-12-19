@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { CheckoutRecoveryStatus, Prisma } from "@prisma/client";
 import { merchantUiContext } from "../../utils/merchant-i18n.js";
+import { isDeliveryView, type RecoveryDeliveryView } from "./recovery-views.js";
 
 export type RecoveryFilter =
   "all" | "ongoing" | "COMPLETED" | "EXPIRED" | "CANCELLED";
@@ -32,6 +33,7 @@ export type RecoveryQuery = Readonly<{
   start: string;
   end: string;
   status: RecoveryFilter;
+  delivery?: RecoveryDeliveryView;
   q: string;
   pageSize: number;
   cursor: string | null;
@@ -98,6 +100,9 @@ export function normalizeRecoveryQuery(
   const status = input.get("status") ?? "all";
   if (!["all", "ongoing", "COMPLETED", "EXPIRED", "CANCELLED"].includes(status))
     return fail("invalid_filter");
+  const delivery = input.get("delivery");
+  if (delivery !== null && !isDeliveryView(delivery))
+    return fail("invalid_filter");
   const rawSearch = input.get("q") ?? "";
   if (rawSearch.length > 1000) return fail("invalid_search");
   const q = rawSearch.trim();
@@ -120,6 +125,7 @@ export function normalizeRecoveryQuery(
     start: startOfDate(from, formatter),
     end: startOfDate(shiftDate(to, 1), formatter),
     status: status as RecoveryFilter,
+    ...(isDeliveryView(delivery) ? { delivery } : {}),
     q,
     pageSize: Number(size),
     cursor,
@@ -173,6 +179,7 @@ function binding(query: RecoveryQuery, shopId: string): string {
         query.status,
         query.q,
         query.pageSize,
+        ...(query.delivery ? [query.delivery] : []),
       ]),
     )
     .digest("hex");

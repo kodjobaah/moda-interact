@@ -16,6 +16,7 @@ import {
 import { recoveryMessageDto, type RecoveryMessageRow } from "./detail-message";
 import { readConversationTemplatePreviews } from "./conversation-template-preview.server";
 import { projectRecoveryBasket } from "./recovery-basket";
+import { recoveryWasResumed } from "./recovery-visibility.server";
 import {
   configuredFollowUpIsDue,
   customerServiceWindow,
@@ -39,6 +40,9 @@ type OwnedRecovery = {
   firstName: string | null;
   lastName: string | null;
   email: string | null;
+  phone?: string | null;
+  cycle?: number;
+  checkoutResumed?: boolean;
   status: string;
   totalPrice: Prisma.Decimal | null;
   currency: string | null;
@@ -101,6 +105,10 @@ async function ownedRecovery(
   const rows = await db.$queryRaw<OwnedRecovery[]>(Prisma.sql`
     SELECT r."id", c."id" AS "customerId", v."id" AS "conversationId",
       c."firstName", c."lastName", c."email", r."status", r."totalPrice", r."currency", r."lineItems",
+      r.generation AS cycle, ${recoveryWasResumed} AS "checkoutResumed",
+      (SELECT CASE WHEN count(DISTINCT p.phone) = 1 THEN min(p.phone)
+                   WHEN count(*) = 0 THEN c.phone END
+       FROM commerce."CustomerPhone" p WHERE p."customerId" = c.id AND p."endedAt" IS NULL) AS phone,
       v."controlMode"::text AS "controlMode", v."controlRevision", v."languageTag" AS "conversationLanguageTag",
       v."languageSource"::text AS "conversationLanguageSource",
       (SELECT m."content" FROM "commerce"."RecoveryOutreachAttempt" a
@@ -195,12 +203,18 @@ function projectDetail(row: OwnedRecovery, shopId: string, now: Date) {
     (attempt) => attempt.sequence === 1 && attempt.trigger === "INITIAL",
   );
   const initialSentAt = initial?.sentAt ?? historical?.sentAt ?? null;
+  const recipient = historical?.recipient ?? row.phone;
+  const phone = recipient && /^\+?[1-9]\d{6,14}$/.test(recipient)
+    ? (recipient.startsWith("+") ? recipient : "+" + recipient)
+    : null;
   return {
     id: row.id,
     status: statusDto(row.status),
+    ...(row.cycle ? { cycle: row.cycle } : {}),
+    ...(row.checkoutResumed ? { checkoutResumed: true as const } : {}),
     value: valueDto(row),
     customer: row.customerId
-      ? { firstName: row.firstName, lastName: row.lastName, email: row.email }
+      ? { firstName: row.firstName, lastName: row.lastName, email: row.email, ...(phone ? { phone } : {}) }
       : null,
     hasConversation: row.conversationId !== null,
     // Both timestamps are persisted; neither is inferred from current Shopify cart data.

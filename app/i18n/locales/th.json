@@ -872,5 +872,21 @@
   "privacyRequests.request": "คำขอ {requestId}",
   "privacyRequests.received": "ได้รับเมื่อ {date}",
   "privacyRequests.downloading": "กำลังดาวน์โหลด…",
-  "privacyRequests.download": "ดาวน์โหลดข้อมูลลูกค้า"
+  "privacyRequests.download": "ดาวน์โหลดข้อมูลลูกค้า",
+  "recoveries.views.waiting": "รอส่ง",
+  "recoveries.views.history": "ประวัติการชำระเงิน",
+  "recoveries.views.failed": "ส่งข้อความไม่สำเร็จ",
+  "recoveries.cycle": "รอบการกู้คืน {cycle, number}",
+  "recoveries.earlierCycles": "รอบก่อนหน้า",
+  "recoveries.noEarlierCycles": "ไม่มีรอบการกู้คืนก่อนหน้า",
+  "recoveries.status.checkoutResumed": "กลับมาดำเนินการชำระเงินต่อ",
+  "recoveries.firstSendFrom": "ส่งครั้งแรกได้ตั้งแต่",
+  "recoveries.nextRetryFrom": "ลองใหม่ได้ตั้งแต่",
+  "recoveries.delayReason": "เหตุผลที่ล่าช้า",
+  "recoveries.marketingCooldown": "ระยะเวลารอสำหรับการตลาดบน WhatsApp",
+  "recoveries.attemptsMade": "จำนวนครั้งที่ลองแล้ว",
+  "recoveries.customerName": "ชื่อ",
+  "recoveries.customerEmail": "อีเมล",
+  "recoveries.customerPhone": "เบอร์โทรลูกค้า",
+  "recoveries.firstSends": "ข้อความ WhatsApp ครั้งแรก"
 }

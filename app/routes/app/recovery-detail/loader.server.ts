@@ -83,12 +83,12 @@ export async function loadRecoveryDetail({
   } catch (error) {
     if (!(error instanceof RecoveryQueryError)) throw error;
   }
-  const { from, to, status, q, pageSize, cursor } = query;
+  const { from, to, status, q, pageSize, cursor, delivery } = query;
   const result: DetailData = {
     merchantUi,
     embed,
     ...(exportView ? { exportView } : {}),
-    filters: { from, to, status, q, pageSize, cursor },
+    filters: { from, to, status, q, pageSize, cursor, ...(delivery ? { delivery } : {}) },
     detail: null,
     templates: [],
     state: "ready",

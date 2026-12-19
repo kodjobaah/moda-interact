@@ -872,5 +872,21 @@
   "privacyRequests.request": "Forespørsel {requestId}",
   "privacyRequests.received": "Mottatt {date}",
   "privacyRequests.downloading": "Laster ned…",
-  "privacyRequests.download": "Last ned kundedata"
+  "privacyRequests.download": "Last ned kundedata",
+  "recoveries.views.waiting": "Venter på sending",
+  "recoveries.views.history": "Kassehistorikk",
+  "recoveries.views.failed": "Levering mislyktes",
+  "recoveries.cycle": "Gjenopprettingsrunde {cycle, number}",
+  "recoveries.earlierCycles": "Tidligere runder",
+  "recoveries.noEarlierCycles": "Ingen tidligere gjenopprettingsrunder.",
+  "recoveries.status.checkoutResumed": "Utsjekking gjenopptatt",
+  "recoveries.firstSendFrom": "Første utsending tidligst",
+  "recoveries.nextRetryFrom": "Neste forsøk tidligst",
+  "recoveries.delayReason": "Årsak til forsinkelsen",
+  "recoveries.marketingCooldown": "Ventetid for markedsføring på WhatsApp",
+  "recoveries.attemptsMade": "Utførte forsøk",
+  "recoveries.customerName": "Navn",
+  "recoveries.customerEmail": "E-post",
+  "recoveries.customerPhone": "Kundetelefonnummer",
+  "recoveries.firstSends": "Første WhatsApp-meldinger"
 }

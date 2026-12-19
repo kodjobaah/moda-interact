@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
+import { latestCheckoutCycle, recoveryErasurePending } from "../../../services/recoveries/recovery-visibility.server";
 
 type Database = Pick<PrismaClient, "$queryRaw">;
 const PAGE_SIZE = 25;
@@ -35,10 +36,11 @@ export async function readManualApprovals(
         email: string | null;
         phone: string | null;
         lineItems: unknown;
+        cycle: number;
       }[]
     >`
       SELECT r.id, r."detectedAt", r."totalPrice"::text AS amount, r.currency,
-        r."lineItems", c."firstName", c."lastName", c.email,
+        r."lineItems", r.generation AS cycle, c."firstName", c."lastName", c.email,
         (
           SELECT CASE
             WHEN count(DISTINCT p.phone) = 1 THEN min(p.phone)
@@ -50,6 +52,7 @@ export async function readManualApprovals(
       FROM "commerce"."CheckoutRecovery" r
       LEFT JOIN "commerce"."Customer" c ON c.id = r."customerId" AND c."shopId" = r."shopId"
       WHERE r."shopId" = ${shopId} AND r.status = 'DETECTED'
+        AND ${latestCheckoutCycle} AND NOT ${recoveryErasurePending}
         AND (("manualApprovalRequestedAt" IS NOT NULL AND "manualApprovalGrantedAt" IS NULL)
           OR (${capacityRetryEligible}))
       ORDER BY r."detectedAt" DESC, r.id DESC

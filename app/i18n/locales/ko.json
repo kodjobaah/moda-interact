@@ -872,5 +872,21 @@
   "privacyRequests.request": "요청 {requestId}",
   "privacyRequests.received": "접수일: {date}",
   "privacyRequests.downloading": "다운로드 중…",
-  "privacyRequests.download": "고객 데이터 다운로드"
+  "privacyRequests.download": "고객 데이터 다운로드",
+  "recoveries.views.waiting": "발송 대기 중",
+  "recoveries.views.history": "결제 진행 기록",
+  "recoveries.views.failed": "전송 실패",
+  "recoveries.cycle": "복구 주기 {cycle, number}",
+  "recoveries.earlierCycles": "이전 주기",
+  "recoveries.noEarlierCycles": "이전 복구 주기가 없습니다.",
+  "recoveries.status.checkoutResumed": "결제 재개",
+  "recoveries.firstSendFrom": "첫 전송 가능 시간",
+  "recoveries.nextRetryFrom": "다음 재시도 가능 시간",
+  "recoveries.delayReason": "지연 사유",
+  "recoveries.marketingCooldown": "WhatsApp 마케팅 대기 시간",
+  "recoveries.attemptsMade": "시도 횟수",
+  "recoveries.customerName": "이름",
+  "recoveries.customerEmail": "이메일",
+  "recoveries.customerPhone": "고객 전화번호",
+  "recoveries.firstSends": "첫 WhatsApp 메시지"
 }

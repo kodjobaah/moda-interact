@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const zsets = new Map<string, Array<[string, number]>>();
+const checkoutPointers = new Map<string, string>();
 const jobs = new Map<
   string,
   { name: string; data: Record<string, unknown>; state: string }
@@ -18,6 +19,10 @@ class FakeRedis {
 
   async zcard(key: string) {
     return zsets.get(key)?.length ?? 0;
+  }
+
+  async get(key: string) {
+    return checkoutPointers.get(key) ?? null;
   }
 
   async zrange(key: string, start: number, stop: number, mode: string) {
@@ -59,6 +64,7 @@ describe("pending recovery reader", () => {
     process.env.REDIS_URL = "redis://test";
     redisShouldFail = false;
     zsets.clear();
+    checkoutPointers.clear();
     jobs.clear();
   });
 
@@ -149,6 +155,31 @@ describe("pending recovery reader", () => {
         lastActivityAt: "2026-09-05T08:00:00Z",
       }),
     ]);
+  });
+
+  it("reads only current, indexed Shopify first-send cooldowns", async () => {
+    const dueAt = Date.parse("2026-12-19T11:34:52.000Z");
+    const payload = {
+      shopId: "shop-1", shopDomain: "shop-1.myshopify.com",
+      checkoutToken: "private-checkout", lastActivityAt: "2026-12-19T08:00:00Z",
+    };
+    const job = { name: "evaluate-pending-recovery", state: "delayed", data: payload };
+    jobs.set("current", job);
+    jobs.set("stale", job);
+    jobs.set("ordinary-delay", job);
+    jobs.set("foreign", { ...job, data: { ...payload, shopId: "shop-2" } });
+    zsets.set("pending-recovery:index:shop:shop-1", [["ordinary-delay", dueAt]]);
+    zsets.set("pending-recovery:index:shopify-marketing:shop-1", [
+      ["current", dueAt], ["stale", dueAt], ["foreign", dueAt],
+    ]);
+    checkoutPointers.set("pending-recovery:index:checkout:shop-1:private-checkout", "current");
+    const result = await readPendingRecoveries({
+      shopId: "shop-1", shopDomain: "shop-1.myshopify.com", page: 1, initialMarketingOnly: true,
+    });
+    expect(result.items).toEqual([expect.objectContaining({
+      id: "current", scheduledFor: "2026-12-19T11:34:52.000Z",
+    })]);
+    expect(JSON.stringify(result)).not.toContain("private-checkout");
   });
 
   it("uses a shop-scoped page of ten members and clamps invalid pages", async () => {

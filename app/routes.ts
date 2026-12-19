@@ -54,6 +54,10 @@ export default [
     "./routes/app/recovery-detail/related.ts",
   ),
   route(
+    "app/recoveries/:recoveryId/cycles",
+    "./routes/app/recovery-detail/cycles.ts",
+  ),
+  route(
     "app/recoveries/:recoveryId/control",
     "./routes/app/recovery-detail/control.ts",
   ),

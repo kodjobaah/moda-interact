@@ -11,6 +11,7 @@ import {
 } from "../../../services/recoveries/recovery-query.server";
 import { readRecoveryPage } from "../../../services/recoveries/recovery-readers.server";
 import { type ListFilters, type RecoveryListData } from "./recovery-list-state";
+import { readPendingRecoveries } from "../../../services/pending-recovery/pending-recovery-reader.server";
 
 export async function loadRecoveryList({
   request,
@@ -21,9 +22,11 @@ export async function loadRecoveryList({
     context,
   );
   const url = new URL(request.url);
+  if (!url.searchParams.has("delivery"))
+    url.searchParams.set("delivery", "confirmed");
   const now = new Date();
   const defaults = normalizeRecoveryQuery(
-    new URLSearchParams(),
+    new URLSearchParams({ delivery: "confirmed" }),
     merchantUi,
     now,
   );
@@ -38,6 +41,7 @@ export async function loadRecoveryList({
     q: query.q,
     pageSize: query.pageSize,
     cursor: query.cursor,
+    delivery: query.delivery,
   });
   const result: RecoveryListData = {
     merchantUi,
@@ -80,7 +84,20 @@ export async function loadRecoveryList({
   }
   try {
     result.page = await readRecoveryPage(shopId, query);
+    if (query.delivery === "pending") {
+      const firstSendPage = url.searchParams.get("firstSendPage") ?? "1";
+      result.firstSends = await readPendingRecoveries({
+        shopId,
+        shopDomain: embed.shop,
+        page: /^[1-9][0-9]{0,3}$/.test(firstSendPage) ? Number(firstSendPage) : 1,
+        initialMarketingOnly: true,
+      });
+    }
     if (!result.page.items.length) {
+      if (query.delivery !== "confirmed") {
+        result.state = "empty";
+        return result;
+      }
       // A single indexed existence lookup distinguishes no history from an empty range.
       const [history] = await db.$queryRaw<{ id: string }[]>(Prisma.sql`
         SELECT r."id" FROM commerce."CheckoutRecovery" r

@@ -872,5 +872,21 @@
   "privacyRequests.request": "Förfrågan {requestId}",
   "privacyRequests.received": "Mottagen {date}",
   "privacyRequests.downloading": "Laddar ner…",
-  "privacyRequests.download": "Ladda ner kunduppgifter"
+  "privacyRequests.download": "Ladda ner kunduppgifter",
+  "recoveries.views.waiting": "Väntar på att skickas",
+  "recoveries.views.history": "Kassahistorik",
+  "recoveries.views.failed": "Leveransen misslyckades",
+  "recoveries.cycle": "Återställningsomgång {cycle, number}",
+  "recoveries.earlierCycles": "Tidigare omgångar",
+  "recoveries.noEarlierCycles": "Inga tidigare återställningsomgångar.",
+  "recoveries.status.checkoutResumed": "Kassaflödet återupptogs",
+  "recoveries.firstSendFrom": "Första utskick tidigast",
+  "recoveries.nextRetryFrom": "Nästa försök tidigast",
+  "recoveries.delayReason": "Orsak till fördröjningen",
+  "recoveries.marketingCooldown": "Väntetid för marknadsföring på WhatsApp",
+  "recoveries.attemptsMade": "Antal gjorda försök",
+  "recoveries.customerName": "Namn",
+  "recoveries.customerEmail": "E-post",
+  "recoveries.customerPhone": "Kundens telefonnummer",
+  "recoveries.firstSends": "Första WhatsApp-meddelanden"
 }
