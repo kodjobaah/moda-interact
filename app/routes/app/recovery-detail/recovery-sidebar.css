@@ -140,3 +140,13 @@
 .recovery-detail__delivery-history { list-style: none; padding: 0; margin: 8px 0 0; }
 .recovery-detail__delivery-entry { border-top: 1px solid #e3eae6; padding: 10px 0; }
 .recovery-detail__delivery-entry p { font-size: 13px; }
+.recovery-detail__customer-contact {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.recovery-detail__customer-contact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

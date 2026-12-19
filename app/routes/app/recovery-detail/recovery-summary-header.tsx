@@ -36,15 +36,14 @@ export function RecoverySummaryHeader({
     detail.customer,
     t("chart.guest"),
   );
-  const email = detail.customer?.email;
   return (
     <header className="recovery-detail__header">
       <div className="recovery-detail__identity">
         <p className="recovery-detail__eyebrow">{t("chart.recoveryDetails")}</p>
         <h1 dir="auto">{name}</h1>
-        {email && email !== name ? (
+        {detail.cycle ? (
           <p dir="auto" className="recovery-detail__identity-meta">
-            {email}
+            {t("recoveries.cycle", { cycle: detail.cycle })}
           </p>
         ) : null}
         {shopDomain ? (
@@ -58,7 +57,7 @@ export function RecoverySummaryHeader({
         </div>
         <div>
           <dt>{t("pending.status")}</dt>
-          <dd>{status(detail.status)}</dd>
+          <dd>{detail.checkoutResumed ? t("recoveries.status.checkoutResumed") : status(detail.status)}</dd>
         </div>
         <div>
           <dt>{t("recoveries.started")}</dt>

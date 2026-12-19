@@ -399,7 +399,7 @@ describe("validated list scroll identity", () => {
   );
 
   it("keeps normalized search, cursor pages and owned shops distinct", async () => {
-    const query = normalizeRecoveryQuery(new URLSearchParams("q=Ada"), {
+    const query = normalizeRecoveryQuery(new URLSearchParams("q=Ada&delivery=confirmed"), {
       timeZone: "Europe/London",
     });
     const cursor = encodeRecoveryCursor(query, "owned-shop", {
@@ -415,6 +415,9 @@ describe("validated list scroll identity", () => {
       request(recoveryListUrl(next.filters, next.embed).split("?")[1]),
     );
     expect(key(next)).toBe(key(back));
+    expect(recoveryScrollKey({ pathname: "/app/recoveries", key: "entry" }, [
+      { pathname: "/app/recoveries", data: { view: "history", history: next } },
+    ])).toBe(key(next));
     expect(key(next)).not.toBe(key(first));
     expect(key(next)).not.toBe(
       key({ ...next, embed: { shop: "another.myshopify.com" } }),

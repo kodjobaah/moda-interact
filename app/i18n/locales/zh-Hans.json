@@ -872,5 +872,21 @@
   "privacyRequests.request": "请求 {requestId}",
   "privacyRequests.received": "接收日期：{date}",
   "privacyRequests.downloading": "正在下载…",
-  "privacyRequests.download": "下载客户数据"
+  "privacyRequests.download": "下载客户数据",
+  "recoveries.views.waiting": "等待发送",
+  "recoveries.views.history": "结账历史",
+  "recoveries.views.failed": "发送失败",
+  "recoveries.cycle": "挽回周期 {cycle, number}",
+  "recoveries.earlierCycles": "之前的周期",
+  "recoveries.noEarlierCycles": "没有之前的挽回周期。",
+  "recoveries.status.checkoutResumed": "已继续结账",
+  "recoveries.firstSendFrom": "首次可发送时间",
+  "recoveries.nextRetryFrom": "下次可重试时间",
+  "recoveries.delayReason": "延迟原因",
+  "recoveries.marketingCooldown": "WhatsApp 营销消息等待期",
+  "recoveries.attemptsMade": "已尝试次数",
+  "recoveries.customerName": "名称",
+  "recoveries.customerEmail": "电子邮箱",
+  "recoveries.customerPhone": "客户电话号码",
+  "recoveries.firstSends": "首次 WhatsApp 发送"
 }

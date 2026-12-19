@@ -8,6 +8,13 @@ import {
   recoveryHasSentMessage,
   type RecoveryQuery,
 } from "./recovery-query.server";
+import {
+  latestCheckoutCycle,
+  recoveryDeliveryPredicate,
+  recoveryErasurePending,
+  recoveryWasResumed,
+} from "./recovery-visibility.server";
+import { readPendingDeliveryRetries } from "./recovery-retry-list.server";
 
 type Reader = Pick<Prisma.TransactionClient, "$queryRaw">;
 export type RecoveryListRow = {
@@ -15,6 +22,9 @@ export type RecoveryListRow = {
   customer: { displayName: string | null; email: string | null } | null;
   status: CheckoutRecoveryStatus;
   capacityBlocked?: true;
+  cycle?: number;
+  checkoutResumed?: true;
+  deliveryHold?: { nextAttemptAt: string; attemptsMade: number };
   totalPrice: string | null;
   currency: string | null;
   detectedAt: string;
@@ -111,6 +121,20 @@ export async function readRecoveryPage(
 ): Promise<RecoveryPage> {
   assertRecoveryQuery(query, shopId);
   const boundary = decodeRecoveryCursor(query, shopId);
+  const holds = query.delivery === "pending" || query.delivery === "failed"
+    ? await readPendingDeliveryRetries(db, shopId, {
+        start: new Date(query.start),
+        end: new Date(query.end),
+      }, new Date())
+    : new Map<string, { nextAttemptAt: string; attemptsMade: number }>();
+  const scope = query.delivery
+    ? Prisma.sql`r."shopId" = ${shopId}
+        AND r."detectedAt" >= ${new Date(query.start)}
+        AND r."detectedAt" < ${new Date(query.end)}
+        AND ${latestCheckoutCycle}
+        AND NOT ${recoveryErasurePending}
+        AND (${recoveryDeliveryPredicate(query.delivery, [...holds.keys()])})`
+    : cohort(shopId, query);
   const backwards = boundary?.direction === "previous";
   const status =
     query.status === "all"
@@ -142,23 +166,30 @@ export async function readRecoveryPage(
       firstName: string | null;
       lastName: string | null;
       email: string | null;
+      cycle?: number;
+      checkoutResumed?: boolean;
     }>
   >(Prisma.sql`
     SELECT r."id", r."status", r."totalPrice"::text AS "totalPrice", r."currency", r."detectedAt",
       (r."admissionBlockReason" IS NOT DISTINCT FROM 'RECOVERY_CAPACITY_EXHAUSTED') AS "creditsExhausted",
       c."id" AS "customerId", c."firstName", c."lastName", c."email"
+      ${query.delivery ? Prisma.sql`, r.generation AS cycle, ${recoveryWasResumed} AS "checkoutResumed"` : Prisma.empty}
     FROM commerce."CheckoutRecovery" r
     LEFT JOIN commerce."Customer" c ON c."id" = r."customerId" AND c."shopId" = r."shopId"
-    WHERE ${cohort(shopId, query)} ${status} ${search} ${seek}
+    WHERE ${scope} ${status} ${search} ${seek}
     ORDER BY r."detectedAt" ${order}, r."id" ${order} LIMIT ${query.pageSize + 1}`);
   const hasMore = rows.length > query.pageSize;
   const visible = rows.slice(0, query.pageSize);
   if (backwards) visible.reverse();
   const items = visible.map((row) => {
     const detectedAt = row.detectedAt.toISOString();
+    const deliveryHold = query.delivery === "pending" ? holds.get(row.id) : undefined;
     return {
       id: row.id,
       status: row.status,
+      ...(row.cycle ? { cycle: row.cycle } : {}),
+      ...(row.checkoutResumed ? { checkoutResumed: true as const } : {}),
+      ...(deliveryHold ? { deliveryHold } : {}),
       ...(row.status === CheckoutRecoveryStatus.DETECTED && row.creditsExhausted
         ? { capacityBlocked: true as const }
         : {}),

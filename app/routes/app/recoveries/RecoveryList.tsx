@@ -5,7 +5,9 @@ import {
   recoveryListUrl,
   type RecoveryListData,
 } from "./recovery-list-state";
-import { recoveryDetailUrl } from "../recovery-detail/state";
+import { recoveryViews } from "../../../services/recoveries/recovery-views";
+import { RecoveryRow } from "./RecoveryRow";
+import { FirstSendsWaiting } from "./FirstSendsWaiting";
 import { RecoveryPage } from "./RecoveryPage";
 
 type RecoveryListProps = {
@@ -38,7 +40,9 @@ export function RecoveryListContent({
   const i18n = createMerchantI18n(data.merchantUi);
   const t = i18n.t;
   const { filters, embed, page } = data;
-  const billingUrl = `/app/billing/options?${new URLSearchParams(embed)}`;
+  const firstSends = filters.delivery === "pending" ? data.firstSends : undefined;
+  const hasFirstSends = Boolean(firstSends?.items.length);
+  const viewLabel = recoveryViews.find(({ id }) => id === filters.delivery)?.label ?? "recoveries.title";
   const clear = recoveryListUrl(
     {
       ...filters,
@@ -91,6 +95,7 @@ export function RecoveryListContent({
             <input key={name} type="hidden" name={name} value={value} />
           ))}
           <input type="hidden" name="pageSize" value={filters.pageSize} />
+          {filters.delivery && <input type="hidden" name="delivery" value={filters.delivery} />}
           <label htmlFor="recovery-from">
             {t("recoveries.from")}
             <input
@@ -155,7 +160,7 @@ export function RecoveryListContent({
         aria-labelledby="recoveries-results"
       >
         <div className="recovery-list__results-heading">
-          <h2 id="recoveries-results">{t("recoveries.title")}</h2>
+          <h2 id="recoveries-results">{t(viewLabel)}</h2>
           <p>
             {calendarLabel(filters.from)} — {calendarLabel(filters.to)}
           </p>
@@ -191,7 +196,7 @@ export function RecoveryListContent({
                 </button>
               </div>
             ) : null}
-            {data.state === "never-used" || data.state === "empty" ? (
+            {data.state === "never-used" || (data.state === "empty" && !hasFirstSends) ? (
               <div role="status" className="recovery-list__notice">
                 <h3>
                   {t(
@@ -215,78 +220,13 @@ export function RecoveryListContent({
             {data.state === "ready" ? (
               <ul className="recovery-list__rows">
                 {page.items.map((row) => (
-                  <li className="recovery-list__row" key={row.id}>
-                    <div className="recovery-list__customer">
-                      <h3 dir="auto">
-                        <Link to={recoveryDetailUrl(row.id, filters, embed)}>
-                          {row.customer?.displayName ||
-                            row.customer?.email ||
-                            t("chart.guest")}
-                        </Link>
-                      </h3>
-                      {row.customer?.displayName && row.customer.email ? (
-                        <p dir="auto">{row.customer.email}</p>
-                      ) : null}
-                      <p>
-                        {t("recoveries.checkout", {
-                          date: i18n.formatDateTime(row.detectedAt, {
-                            year: "numeric",
-                          }),
-                        })}
-                      </p>
-                    </div>
-                    <dl>
-                      <div>
-                        <dt>{t("pending.status")}</dt>
-                        <dd>
-                          <span
-                            className={`recovery-list__status recovery-list__status--${row.status}`}
-                          >
-                            {row.capacityBlocked
-                              ? t("recoveries.status.capacityBlocked")
-                              : t(`recoveries.status.${row.status}`)}
-                          </span>
-                          {row.capacityBlocked ? (
-                            <div>
-                              <Link to={billingUrl}>
-                                {t("billingCommerce.actions.topup")}
-                              </Link>
-                              <Form method="post">
-                                <button
-                                  type="submit"
-                                  name="recoveryId"
-                                  value={row.id}
-                                  disabled={busy}
-                                >
-                                  {t("recoveries.manualSend")}
-                                </button>
-                              </Form>
-                            </div>
-                          ) : null}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{t("recoveries.value")}</dt>
-                        <dd>{money(row.totalPrice, row.currency)}</dd>
-                      </div>
-                      <div>
-                        <dt>{t("recoveries.started")}</dt>
-                        <dd>
-                          <time dateTime={row.detectedAt}>
-                            {i18n.formatDateTime(row.detectedAt, {
-                              year: "numeric",
-                            })}
-                          </time>
-                        </dd>
-                      </div>
-                    </dl>
-                  </li>
+                  <RecoveryRow key={row.id} {...{ row, embed, filters, busy, i18n, money }} />
                 ))}
               </ul>
             ) : null}
           </>
         )}
-        <nav
+        {(!hasFirstSends || page.items.length > 0) && <nav
           className="recovery-list__pagination"
           aria-label={t("recoveries.pages")}
         >
@@ -304,8 +244,15 @@ export function RecoveryListContent({
           ) : (
             <span aria-disabled="true">{t("usage.next")}</span>
           )}
-        </nav>
+        </nav>}
       </section>
+      {firstSends && (
+        <FirstSendsWaiting
+          page={firstSends}
+          i18n={i18n}
+          pageUrl={(firstPage) => recoveryListUrl(filters, embed) + "&firstSendPage=" + firstPage}
+        />
+      )}
     </>
   );
 }

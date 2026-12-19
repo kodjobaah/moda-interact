@@ -872,5 +872,21 @@
   "privacyRequests.request": "リクエスト {requestId}",
   "privacyRequests.received": "受信日：{date}",
   "privacyRequests.downloading": "ダウンロード中…",
-  "privacyRequests.download": "顧客データをダウンロード"
+  "privacyRequests.download": "顧客データをダウンロード",
+  "recoveries.views.waiting": "送信待ち",
+  "recoveries.views.history": "チェックアウト履歴",
+  "recoveries.views.failed": "配信失敗",
+  "recoveries.cycle": "リカバリーサイクル {cycle, number}",
+  "recoveries.earlierCycles": "過去のサイクル",
+  "recoveries.noEarlierCycles": "過去のリカバリーサイクルはありません。",
+  "recoveries.status.checkoutResumed": "購入手続き再開",
+  "recoveries.firstSendFrom": "初回送信が可能になる日時",
+  "recoveries.nextRetryFrom": "次回の再試行が可能になる日時",
+  "recoveries.delayReason": "遅延の理由",
+  "recoveries.marketingCooldown": "WhatsAppマーケティングの待機期間",
+  "recoveries.attemptsMade": "試行回数",
+  "recoveries.customerName": "名前",
+  "recoveries.customerEmail": "メールアドレス",
+  "recoveries.customerPhone": "顧客の電話番号",
+  "recoveries.firstSends": "最初のWhatsAppメッセージ"
 }

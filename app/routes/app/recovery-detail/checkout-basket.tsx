@@ -25,18 +25,20 @@ export function CheckoutBasket({
   basket,
   t,
   money,
+  headingId = "basket-heading",
 }: {
   basket: RecoveryBasket;
   t: Translate;
   money: Money;
+  headingId?: string;
 }) {
   if (!basket.items.length && basket.unavailableReason !== null) {
     return (
       <section
         className="recovery-detail__card recovery-detail__basket"
-        aria-labelledby="basket-heading"
+        aria-labelledby={headingId}
       >
-        <h2 id="basket-heading">{t("recoveryDetail.basket")}</h2>
+        <h2 id={headingId}>{t("recoveryDetail.basket")}</h2>
         <BasketTotal basket={basket} t={t} money={money} />
         <p className="recovery-detail__muted" role="status">
           {t(
@@ -50,7 +52,7 @@ export function CheckoutBasket({
   }
   return (
     <details className="recovery-detail__card recovery-detail__basket" open>
-      <summary id="basket-heading">
+      <summary id={headingId}>
         <h2>{t("recoveryDetail.basket")}</h2>
       </summary>
       <BasketTotal basket={basket} t={t} money={money} />

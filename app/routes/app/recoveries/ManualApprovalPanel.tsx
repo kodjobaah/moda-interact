@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Form, Link } from "react-router";
 import { createMerchantI18n } from "../../../utils/merchant-i18n";
 import type { readManualApprovals } from "./manual-approval.server";
-import type { RecoveryListData } from "./recovery-list-state";
+import type { EmbedContext, RecoveryListData } from "./recovery-list-state";
+import { RecoveryCycleHistory } from "./RecoveryCycleHistory";
 
 type ApprovalPage = NonNullable<
   Awaited<ReturnType<typeof readManualApprovals>>
@@ -13,11 +14,13 @@ export function ManualApprovalPanel({
   merchantUi,
   busy,
   approvalsUrl,
+  embed,
 }: {
   approvals: ApprovalPage | null;
   merchantUi: RecoveryListData["merchantUi"];
   busy: boolean;
   approvalsUrl: (page: number) => string;
+  embed?: EmbedContext;
 }) {
   const i18n = createMerchantI18n(merchantUi);
   const { t } = i18n;
@@ -76,6 +79,7 @@ export function ManualApprovalPanel({
                     key={item.id}
                     item={item}
                     i18n={i18n}
+                    embed={embed}
                     busy={busy}
                     checked={selected.has(item.id)}
                     onSelectionChange={changeSelection}
@@ -124,12 +128,14 @@ function ManualApprovalRow({
   busy,
   checked,
   onSelectionChange,
+  embed,
 }: {
   item: ApprovalPage["items"][number];
   i18n: ReturnType<typeof createMerchantI18n>;
   busy: boolean;
   checked: boolean;
   onSelectionChange: (id: string, checked: boolean) => void;
+  embed?: EmbedContext;
 }) {
   const { t } = i18n;
   const { displayName, email, phone } = item.customer;
@@ -179,6 +185,8 @@ function ManualApprovalRow({
       >
         {t("recoveries.manualSend")}
       </button>
+      {item.cycle > 0 && <p>{t("recoveries.cycle", { cycle: item.cycle })}</p>}
+      {item.cycle > 1 && embed && <RecoveryCycleHistory id={item.id} embed={embed} i18n={i18n} />}
     </li>
   );
 }
