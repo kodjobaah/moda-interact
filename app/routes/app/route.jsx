@@ -13,7 +13,11 @@ import {
 } from "@/services/shop/shop-access-policy";
 import { resolveMerchantExperienceState } from "@/services/shop/merchant-route-access-policy";
 import { readMerchantSupportUnreadCount } from "@/services/merchant-support/merchant-support.service";
-import { merchantUiContext, createMerchantI18n } from "@/utils/merchant-i18n";
+import {
+  merchantUiContext,
+  createMerchantI18n,
+  shopifyAdminUiLocale,
+} from "@/utils/merchant-i18n";
 import MerchantNavigation from "@/components/dashboard/MerchantNavigation";
 
 export const middleware = [merchantPageContextMiddleware];
@@ -61,13 +65,19 @@ export const loader = async ({
     apiKey,
     unreadMessages: support,
     merchantUi: merchantUiContext(shop, session, request),
+    adminLocale: shopifyAdminUiLocale(request),
     merchantExperienceState,
   };
 };
 
 export default function App() {
-  const { apiKey, unreadMessages, merchantUi, merchantExperienceState } =
-    useLoaderData();
+  const {
+    apiKey,
+    unreadMessages,
+    merchantUi,
+    adminLocale,
+    merchantExperienceState,
+  } = useLoaderData();
   const i18n = createMerchantI18n(merchantUi);
 
   return (
@@ -83,6 +93,7 @@ export default function App() {
         state={merchantExperienceState}
         unread={unreadMessages}
         merchantUi={merchantUi}
+        adminLocale={adminLocale}
       />
       <Outlet />
     </AppProvider>

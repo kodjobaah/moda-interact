@@ -8,10 +8,12 @@ export default function MerchantNavigation({
   state,
   unread,
   merchantUi,
+  adminLocale,
 }: {
   state: MerchantExperienceState;
   unread: number;
   merchantUi: { locale: string; timeZone: string; fallbackLocale?: string };
+  adminLocale?: string;
 }) {
   const i18n = createMerchantI18n(merchantUi);
   const keys = {
@@ -26,14 +28,20 @@ export default function MerchantNavigation({
   return createElement(
     "s-app-nav",
     null,
-    getMerchantNavigation(state).map((item) => (
-      <s-link key={item.id} href={item.href}>
-        {i18n.t(keys[item.id])}
-        {item.id === "support" && unread > 0
-          ? ` (${i18n.formatNumber(unread)})`
-          : ""}
-      </s-link>
-    )),
+    getMerchantNavigation(state).map((item) => {
+      const href =
+        item.id === "support" && adminLocale
+          ? `${item.href}?${new URLSearchParams({ locale: adminLocale })}`
+          : item.href;
+      return (
+        <s-link key={item.id} href={href}>
+          {i18n.t(keys[item.id])}
+          {item.id === "support" && unread > 0
+            ? ` (${i18n.formatNumber(unread)})`
+            : ""}
+        </s-link>
+      );
+    }),
     state !== "SIGNED_OUT" && (
       <s-link href="/app/privacy">{i18n.t("privacyRequests.nav")}</s-link>
     ),

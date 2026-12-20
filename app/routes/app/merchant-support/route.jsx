@@ -60,9 +60,11 @@ export async function loader({
     requestedView === "updates" || requestedView === "archived"
       ? requestedView
       : "conversation";
+  const adminLocale = shopifyAdminUiLocale(request);
   const support = await readMerchantSupportMessages({
     shopId: shop.id,
     view,
+    systemUpdateLanguageTag: adminLocale,
     page: Number(url.searchParams.get("page") ?? "1"),
     pageSize:
       view === "conversation"
@@ -80,7 +82,7 @@ export async function loader({
     ...support,
     view,
     merchantUi: merchantUiContext(shop, session, request),
-    adminLocale: shopifyAdminUiLocale(request),
+    adminLocale,
     merchantExperienceState,
   });
 }
