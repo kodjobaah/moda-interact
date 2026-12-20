@@ -110,17 +110,30 @@ export function createMerchantI18n({ locale, timeZone, fallbackLocale } = {}) {
   };
 }
 
-export function merchantUiContext(shop, authenticatedLocale) {
+export function shopifyAdminUiLocale(request) {
+  if (!request) return undefined;
+  const hint = new URL(request.url).searchParams.get("locale");
+  if (!isValidLocale(hint)) return undefined;
+  const locale = resolveLocale(hint);
+  return Object.hasOwn(catalogues, locale) ||
+    Object.hasOwn(catalogues, locale.split("-")[0])
+    ? locale
+    : undefined;
+}
+
+export function merchantUiContext(shop, authenticatedLocale, request) {
   const merchantLocale = shop?.defaultLanguageTag;
   const sessionLocale =
     typeof authenticatedLocale === "string"
       ? authenticatedLocale
       : authenticatedLocale?.locale;
-  const selectedLocale = isValidLocale(sessionLocale)
-    ? sessionLocale
-    : isValidLocale(merchantLocale)
-      ? merchantLocale
-      : DEFAULT_LOCALE;
+  const selectedLocale =
+    shopifyAdminUiLocale(request) ??
+    (isValidLocale(sessionLocale)
+      ? sessionLocale
+      : isValidLocale(merchantLocale)
+        ? merchantLocale
+        : DEFAULT_LOCALE);
 
   return {
     locale: resolveLocale(selectedLocale),

@@ -295,6 +295,26 @@ describe("merchant UI internationalisation", () => {
     ).toBe("de-DE");
   });
 
+  it("uses the current supported Shopify Admin locale instead of a stale session locale", () => {
+    const shop = { defaultLanguageTag: "en", defaultTimeZone: "UTC" };
+    const session = { locale: "en" };
+    const request = new Request(
+      "https://example.test/app/recovery-settings?locale=pt-PT",
+    );
+    const ui = merchantUiContext(shop, session, request);
+    expect(ui.locale).toBe("pt-PT");
+    expect(createMerchantI18n(ui).t("recoverySettings.title")).toBe(
+      "Definições de recuperação",
+    );
+    expect(createMerchantI18n(ui).t("support.updates")).toBe(
+      "Avisos do sistema",
+    );
+    const unsupported = new Request(
+      "https://example.test/app/recovery-settings?locale=ar-EG",
+    );
+    expect(merchantUiContext(shop, session, unsupported).locale).toBe("en");
+  });
+
   it("requires the commerce currency for money formatting", () => {
     const i18n = createMerchantI18n({ locale: "en-GB" });
 
