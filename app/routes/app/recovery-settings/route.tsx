@@ -19,7 +19,7 @@ import RecoverySettingsView from "./RecoverySettingsView";
 export async function loader({ request, context }: LoaderFunctionArgs) {
   const { shop, session, merchant } = await settingsAccess(request, context);
   const readContext = await loadSettingsReadContext(merchant);
-  const merchantUi = merchantUiContext(shop, session);
+  const merchantUi = merchantUiContext(shop, session, request);
   const [storeCategories, storeProfile, whatsappActivation] = await Promise.all(
     [
       listSelectableStoreCategories(merchantUi.locale),

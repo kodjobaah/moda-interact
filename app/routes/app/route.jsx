@@ -60,7 +60,7 @@ export const loader = async ({
   return {
     apiKey,
     unreadMessages: support,
-    merchantUi: merchantUiContext(shop, session),
+    merchantUi: merchantUiContext(shop, session, request),
     merchantExperienceState,
   };
 };
