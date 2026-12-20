@@ -48,6 +48,7 @@ type MessageRow = {
   systemVersion: string | null;
   checkoutRecoveryId: string | null;
   translatedBody: string | null;
+  translationLanguageTag: string | null;
   translationStatus: "AVAILABLE" | null;
   createdAt: Date;
   readAt: Date | null;
@@ -241,6 +242,7 @@ export async function readMerchantSupportMessages(input: {
   page?: number;
   pageSize?: number;
   view?: "conversation" | "updates" | "archived";
+  systemUpdateLanguageTag?: string;
   database?: DatabaseClient;
 }): Promise<MerchantSupportPage> {
   const page = clampPage(input.page ?? 1);
@@ -256,6 +258,7 @@ export async function readMerchantSupportMessages(input: {
           ? Prisma.sql`AND m."kind" IN ('MERCHANT', 'ADMINISTRATIVE')`
           : Prisma.sql`AND m."archivedAt" IS NULL`;
   const direction = input.view ? Prisma.sql`DESC` : Prisma.sql`ASC`;
+  const systemUpdateLanguageTag = input.systemUpdateLanguageTag ?? null;
   let rows: { messages: MessageRow[]; total: number; unread: number };
   let operation = "read_support_page";
   try {
@@ -263,7 +266,8 @@ export async function readMerchantSupportMessages(input: {
       const messages = await transaction.$queryRaw<MessageRow[]>(Prisma.sql`
       SELECT m."id", m."kind", m."state", m."originalBody", m."sourceLanguageTag",
         m."displayLanguageTag", m."systemCode", m."systemVersion", m."createdAt", m."readAt",
-        tr."translatedBody", tr."status" AS "translationStatus",
+        tr."translatedBody", tr."targetLanguageTag" AS "translationLanguageTag",
+        tr."status" AS "translationStatus",
         CASE WHEN m."kind" = 'SYSTEM' AND m."state" = 'AVAILABLE'
           AND m."systemCode" = 'RECOVERY_INITIAL_OUTREACH_SENT' AND m."systemVersion" = '1'
           AND r."id" IS NOT NULL THEN r."id" ELSE NULL END AS "checkoutRecoveryId"
@@ -272,12 +276,14 @@ export async function readMerchantSupportMessages(input: {
       LEFT JOIN "commerce"."CheckoutRecovery" r
         ON r."id" = m."checkoutRecoveryId" AND r."shopId" = t."shopId"
       LEFT JOIN LATERAL (
-        SELECT "translatedBody", "status"
+        SELECT "translatedBody", "targetLanguageTag", "status"
         FROM "support"."MerchantMessageTranslation"
         WHERE "messageId" = m."id"
-          AND "targetLanguageTag" = m."displayLanguageTag"
+          AND ("targetLanguageTag" = m."displayLanguageTag"
+            OR (m."kind" = 'SYSTEM' AND "targetLanguageTag" = ${systemUpdateLanguageTag}))
           AND "status" = 'AVAILABLE'
-        ORDER BY "createdAt" DESC
+        ORDER BY ("targetLanguageTag" = ${systemUpdateLanguageTag}) DESC NULLS LAST,
+          "createdAt" DESC
         LIMIT 1
       ) tr ON true
       WHERE t."shopId" = ${input.shopId}
@@ -314,10 +320,12 @@ export async function readMerchantSupportMessages(input: {
     unread: rows.unread,
     totalPages: Math.max(1, Math.ceil(rows.total / pageSize)),
     items: messages.map((message) => {
-      const translationRequired = message.displayLanguageTag
+      const displayLanguageTag =
+        message.translationLanguageTag ?? message.displayLanguageTag;
+      const translationRequired = displayLanguageTag
         ? requiresMerchantTranslation(
             message.sourceLanguageTag,
-            message.displayLanguageTag,
+            displayLanguageTag,
           )
         : false;
       return {
@@ -338,7 +346,7 @@ export async function readMerchantSupportMessages(input: {
           message.translationStatus === "AVAILABLE" &&
           message.translatedBody !== null,
         sourceLanguageTag: message.sourceLanguageTag,
-        displayLanguageTag: message.displayLanguageTag,
+        displayLanguageTag,
         systemCode: message.systemCode,
         systemVersion: message.systemVersion,
         checkoutRecoveryId: message.checkoutRecoveryId,

@@ -212,6 +212,61 @@ describe("merchant support compose", () => {
     },
   );
 
+  it.each([
+    [
+      "pt-PT",
+      "pt-PT",
+      "Foi enviada uma mensagem de recuperação de checkout a um cliente.",
+    ],
+    ["de", null, null],
+  ] as const)(
+    "shows a saved system update translation for %s when available",
+    async (systemUpdateLanguageTag, translationLanguageTag, translatedBody) => {
+      const originalBody =
+        "A checkout recovery message was sent to a customer.";
+      const query = vi
+        .fn()
+        .mockResolvedValueOnce([
+          {
+            id: "message-1",
+            kind: "SYSTEM",
+            state: "AVAILABLE",
+            originalBody,
+            sourceLanguageTag: "en-GB",
+            displayLanguageTag: null,
+            translationLanguageTag,
+            translatedBody,
+            translationStatus: translationLanguageTag ? "AVAILABLE" : null,
+            createdAt: new Date("2026-10-27T12:00:00.000Z"),
+            readAt: null,
+          },
+        ])
+        .mockResolvedValueOnce([{ count: 1n, unread: 0n }]);
+      const database = {
+        $transaction: vi.fn(async (callback) => callback({ $queryRaw: query })),
+      };
+
+      const page = await readMerchantSupportMessages({
+        shopId: "shop-1",
+        view: "updates",
+        systemUpdateLanguageTag,
+        database,
+      });
+
+      expect(page.items[0]).toMatchObject({
+        originalBody,
+        displayBody: translatedBody ?? originalBody,
+        isTranslated: Boolean(translationLanguageTag),
+      });
+      expect(query.mock.calls[0]?.[0].sql).toContain(
+        'OR (m."kind" = \'SYSTEM\' AND "targetLanguageTag" = ?)',
+      );
+      expect(query.mock.calls[0]?.[0].values).toContain(
+        systemUpdateLanguageTag,
+      );
+    },
+  );
+
   it("projects only a tenant-matched initial outreach recovery target", async () => {
     const message = {
       id: "message-1",
