@@ -45,7 +45,7 @@ export const loader = async ({
     authentication: { session },
   } = merchant;
   const url = new URL(request.url);
-  const embed = overviewEmbed(url, session.shop);
+  const embed = overviewEmbed(request, session.shop);
   const pendingPage = Number.parseInt(
     url.searchParams.get("pendingPage") ?? "1",
     10,
@@ -61,7 +61,7 @@ export const loader = async ({
     redirectTo: "/app/merchant-support",
   });
 
-  const merchantUi = merchantUiContext(shop, session);
+  const merchantUi = merchantUiContext(shop, session, request);
   const onboardingState = resolveMerchantExperienceState({ shop });
 
   /*

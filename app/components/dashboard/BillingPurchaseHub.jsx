@@ -8,7 +8,7 @@ import "./BillingPurchaseHub.css";
 
 const { useState } = React;
 
-/** @param {{ merchantUi: any, capacity?: any, billingPeriodPhase?: string|null, lifecycleState: string, verificationState: string, mappingStatus?: string|null, topUpState: any, current?: any, pending?: any, requestedSelection?: any, scheduledCancellation?: boolean, purchaseHistoryAvailable: boolean, managePlansHref: string, managePlansAvailable: boolean, initialView?: "topup"|"plans" }} props */
+/** @param {{ merchantUi: any, capacity?: any, billingPeriodPhase?: string|null, lifecycleState: string, verificationState: string, mappingStatus?: string|null, topUpState: any, current?: any, pending?: any, requestedSelection?: any, scheduledCancellation?: boolean, purchaseHistoryAvailable: boolean, purchaseHistoryHref?: string, managePlansHref: string, managePlansAvailable: boolean, initialView?: "topup"|"plans" }} props */
 export default function BillingPurchaseHub({
   merchantUi,
   capacity,
@@ -22,6 +22,7 @@ export default function BillingPurchaseHub({
   requestedSelection,
   scheduledCancellation = false,
   purchaseHistoryAvailable,
+  purchaseHistoryHref = "/app/billing/recovery-credit-purchases",
   managePlansHref,
   managePlansAvailable,
   initialView = "topup",
@@ -183,7 +184,7 @@ export default function BillingPurchaseHub({
           </div>
           <Link
             className="moda-action-button moda-action-button-secondary"
-            to="/app/billing/recovery-credit-purchases"
+            to={purchaseHistoryHref}
           >
             {i18n.t("billingPurchases.manageLink")}
           </Link>
@@ -223,6 +224,7 @@ BillingPurchaseHub.propTypes = {
   requestedSelection: PropTypes.object,
   scheduledCancellation: PropTypes.bool,
   purchaseHistoryAvailable: PropTypes.bool.isRequired,
+  purchaseHistoryHref: PropTypes.string,
   managePlansHref: PropTypes.string.isRequired,
   managePlansAvailable: PropTypes.bool.isRequired,
   initialView: PropTypes.oneOf(["topup", "plans"]),

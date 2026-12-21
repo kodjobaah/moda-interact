@@ -34,7 +34,7 @@ export const loader = async ({
     authentication: { session },
   } = merchant;
   const url = new URL(request.url);
-  const embed = overviewEmbed(url, session.shop);
+  const embed = overviewEmbed(request, session.shop);
   assertActiveShop(shop, {
     route: "/app/usage",
     redirectTo: "/app/merchant-support",
@@ -50,7 +50,7 @@ export const loader = async ({
     throw redirect(
       `${getMerchantDeniedRedirect(state, "USAGE")}?${new URLSearchParams(embed)}`,
     );
-  const merchantUi = merchantUiContext(shop, session);
+  const merchantUi = merchantUiContext(shop, session, request);
   try {
     const filters = new URLSearchParams(url.searchParams);
     if (

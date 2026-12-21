@@ -74,12 +74,14 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
     merchantExperienceState,
     "USAGE",
   );
-  const usageHistoryHref = `/app/usage?${new URLSearchParams(overviewEmbed(url, session.shop))}`;
+  const embedQuery = new URLSearchParams(overviewEmbed(request, session.shop));
+  const usageHistoryHref = `/app/usage?${embedQuery}`;
+  const purchaseHistoryHref = `/app/billing/recovery-credit-purchases?${embedQuery}`;
   const purchaseHistoryAvailable = canAccessMerchantSurface(
     merchantExperienceState,
     "BILLING_PURCHASE_HISTORY",
   );
-  const merchantUi = merchantUiContext(shop, session);
+  const merchantUi = merchantUiContext(shop, session, request);
 
   try {
     const presentation = await billingService.readMerchantBillingPresentation({
@@ -127,6 +129,7 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
       usageHistoryAvailable,
       usageHistoryHref,
       purchaseHistoryAvailable,
+      purchaseHistoryHref,
     };
   } catch (error) {
     logBillingBoundaryFailure(
@@ -159,6 +162,7 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
           ? { shopifyPlanHandle: requestedPlanHandle }
           : null,
       purchaseHistoryAvailable,
+      purchaseHistoryHref,
       usageHistoryAvailable,
       usageHistoryHref,
     };
@@ -324,6 +328,7 @@ export default function BillingOptionsPage() {
           initialView={initialView}
           scheduledCancellation={data.scheduledCancellation}
           purchaseHistoryAvailable={data.purchaseHistoryAvailable}
+          purchaseHistoryHref={data.purchaseHistoryHref}
           managePlansHref="/app/billing/select"
           managePlansAvailable={
             data.verificationState !== "VERIFICATION_UNAVAILABLE" &&

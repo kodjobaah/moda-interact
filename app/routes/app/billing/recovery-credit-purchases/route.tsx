@@ -214,7 +214,7 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const filter = resolvePurchaseHistoryFilter(url.searchParams.get("filter"));
   return {
-    merchantUi: merchantUiContext(shop, session),
+    merchantUi: merchantUiContext(shop, session, request),
     filter,
     page: await recoveryCreditPurchaseManagementService.listPurchaseHistory({
       shopId: shop.id,

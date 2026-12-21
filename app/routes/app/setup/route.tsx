@@ -7,7 +7,7 @@ import RecoverySetupView from "./RecoverySetupView";
 export async function loader({ request, context }: LoaderFunctionArgs) {
   const { shop, session, merchant } = await settingsAccess(request, context);
   return {
-    merchantUi: merchantUiContext(shop, session),
+    merchantUi: merchantUiContext(shop, session, request),
     placement: await resolveConsentPlacement(merchant.authentication.admin),
   };
 }

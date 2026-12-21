@@ -58,7 +58,7 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const historyPageValue = Number(url.searchParams.get("historyPage"));
   const offerPageValue = Number(url.searchParams.get("offerPage"));
-  const merchantUi = merchantUiContext(shop, session);
+  const merchantUi = merchantUiContext(shop, session, request);
   const promotionLocale = createMerchantI18n(merchantUi).catalogueLocale;
   const page = await getMerchantPromotionPage({
     shopId: shop.id,
