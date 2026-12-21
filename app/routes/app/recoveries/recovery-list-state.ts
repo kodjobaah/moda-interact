@@ -9,7 +9,13 @@ export type ListFilters = Pick<
   RecoveryQuery,
   "from" | "to" | "status" | "q" | "pageSize" | "cursor" | "delivery"
 >;
-export type EmbedContext = { shop: string; host?: string; embedded?: string };
+export type EmbedContext = {
+  shop: string;
+  host?: string;
+  embedded?: string;
+  modaLocale?: string;
+  locale?: string;
+};
 export type RecoveryListData = {
   merchantUi: { locale: string; timeZone: string; fallbackLocale: string };
   filters: ListFilters;
@@ -45,6 +51,8 @@ export function recoveryListUrl(
   });
   if (embed.host) search.set("host", embed.host);
   if (embed.embedded) search.set("embedded", embed.embedded);
+  if (embed.modaLocale) search.set("modaLocale", embed.modaLocale);
+  if (embed.locale) search.set("locale", embed.locale);
   if (cursor) search.set("cursor", cursor);
   if (filters.delivery) search.set("delivery", filters.delivery);
   return `/app/recoveries?${search}`;

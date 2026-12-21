@@ -5,7 +5,7 @@ import {
   getMerchantDeniedRedirect,
   resolveMerchantExperienceState,
 } from "../../../services/shop/merchant-route-access-policy";
-import { merchantUiContext } from "../../../utils/merchant-i18n";
+import { merchantUiContext, merchantUiLocaleQuery } from "../../../utils/merchant-i18n";
 import type { EmbedContext } from "./recovery-list-state";
 
 /** Every page/resource calls this guard independently before recovery reads. */
@@ -19,7 +19,7 @@ export async function requireRecoveryHistory(
     authentication: { session },
   } = merchant;
   const url = new URL(request.url);
-  const embed: EmbedContext = { shop: session.shop };
+  const embed: EmbedContext = { shop: session.shop, ...merchantUiLocaleQuery(request) };
   const host = url.searchParams.get("host");
   if (host && /^[A-Za-z0-9+/_=-]{1,512}$/.test(host)) embed.host = host;
   if (url.searchParams.get("embedded") === "1") embed.embedded = "1";
@@ -40,7 +40,7 @@ export async function requireRecoveryHistory(
   return {
     merchant,
     shopId: shop.id,
-    merchantUi: merchantUiContext(shop, session),
+    merchantUi: merchantUiContext(shop, session, request),
     embed,
   };
 }

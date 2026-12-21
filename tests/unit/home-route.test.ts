@@ -159,6 +159,26 @@ beforeEach(() => {
 });
 
 describe("app home loader", () => {
+  it("uses the requested demo language for the overview and keeps it in embedded links", async () => {
+    const request = new Request(
+      "https://app.example/app?modaLocale=zh-Hans&locale=pt-PT&host=YWJj&embedded=1",
+    );
+    const result = await loader({ request });
+    expect(result.merchantUi.locale).toBe("zh-Hans");
+    expect(result).toMatchObject({
+      performance: {
+        embed: {
+          shop: "merchant.myshopify.com",
+          host: "YWJj",
+          embedded: "1",
+          modaLocale: "zh-Hans",
+        },
+      },
+    });
+    expect(readActiveMerchantPricingCatalogue).toHaveBeenCalledWith({
+      locale: "zh-Hans",
+    });
+  });
   it("returns onboarding data without loading dashboard datasets", async () => {
     resolveShopifyShop.mockResolvedValue({
       id: "shop-1",
