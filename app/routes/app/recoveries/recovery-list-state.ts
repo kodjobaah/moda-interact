@@ -13,7 +13,6 @@ export type EmbedContext = {
   shop: string;
   host?: string;
   embedded?: string;
-  modaLocale?: string;
   locale?: string;
 };
 export type RecoveryListData = {
@@ -51,7 +50,6 @@ export function recoveryListUrl(
   });
   if (embed.host) search.set("host", embed.host);
   if (embed.embedded) search.set("embedded", embed.embedded);
-  if (embed.modaLocale) search.set("modaLocale", embed.modaLocale);
   if (embed.locale) search.set("locale", embed.locale);
   if (cursor) search.set("cursor", cursor);
   if (filters.delivery) search.set("delivery", filters.delivery);
