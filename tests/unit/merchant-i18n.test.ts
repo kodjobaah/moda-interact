@@ -315,6 +315,23 @@ describe("merchant UI internationalisation", () => {
     expect(merchantUiContext(shop, session, unsupported).locale).toBe("en");
   });
 
+  it("honours the Moda locale when Shopify supplies its own Admin locale", () => {
+    const shop = { defaultLanguageTag: "en", defaultTimeZone: "UTC" };
+    const session = { locale: "en" };
+    const url = "https://example.test/app/recovery-settings?locale=en";
+    const request = new Request(`${url}&modaLocale=pt-PT`);
+    const ui = merchantUiContext(shop, session, request);
+
+    expect(ui.locale).toBe("pt-PT");
+    expect(createMerchantI18n(ui).t("recoverySettings.title")).toBe(
+      "Definições de recuperação",
+    );
+    expect(
+      merchantUiContext(shop, session, new Request(`${url}&modaLocale=zz-ZZ`))
+        .locale,
+    ).toBe("en");
+  });
+
   it("requires the commerce currency for money formatting", () => {
     const i18n = createMerchantI18n({ locale: "en-GB" });
 

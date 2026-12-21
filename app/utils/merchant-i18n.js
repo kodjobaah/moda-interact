@@ -110,15 +110,29 @@ export function createMerchantI18n({ locale, timeZone, fallbackLocale } = {}) {
   };
 }
 
-export function shopifyAdminUiLocale(request) {
-  if (!request) return undefined;
-  const hint = new URL(request.url).searchParams.get("locale");
+function supportedUiLocale(hint) {
   if (!isValidLocale(hint)) return undefined;
   const locale = resolveLocale(hint);
   return Object.hasOwn(catalogues, locale) ||
     Object.hasOwn(catalogues, locale.split("-")[0])
     ? locale
     : undefined;
+}
+
+/** @returns {Record<string, string>} */
+export function merchantUiLocaleQuery(request) {
+  if (!request) return {};
+  const params = new URL(request.url).searchParams;
+  // Shopify supplies its own `locale` when it launches the embedded app.
+  const modaLocale = supportedUiLocale(params.get("modaLocale"));
+  if (modaLocale) return { modaLocale };
+  const locale = supportedUiLocale(params.get("locale"));
+  return locale ? { locale } : {};
+}
+
+export function shopifyAdminUiLocale(request) {
+  const { modaLocale, locale } = merchantUiLocaleQuery(request);
+  return modaLocale ?? locale;
 }
 
 export function merchantUiContext(shop, authenticatedLocale, request) {

@@ -18,6 +18,7 @@ import { assertSupportShop } from "@/services/shop/shop-access-policy";
 import {
   merchantUiContext,
   createMerchantI18n,
+  merchantUiLocaleQuery,
   shopifyAdminUiLocale,
 } from "@/utils/merchant-i18n";
 import {
@@ -82,7 +83,7 @@ export async function loader({
     ...support,
     view,
     merchantUi: merchantUiContext(shop, session, request),
-    adminLocale,
+    localeQuery: new URLSearchParams(merchantUiLocaleQuery(request)).toString(),
     merchantExperienceState,
   });
 }
@@ -142,7 +143,10 @@ export async function action({
     try {
       await archiveReadMerchantSystemUpdates({ shopId: shop.id });
       return redirect(
-        supportHref({ view: "updates", locale: shopifyAdminUiLocale(request) }),
+        supportHref({
+          view: "updates",
+          localeQuery: new URLSearchParams(merchantUiLocaleQuery(request)).toString(),
+        }),
       );
     } catch (error) {
       recordMerchantSupportArchiveFailure(shop.id, error);
@@ -215,10 +219,9 @@ export async function action({
   }
 }
 
-/** @param {{ view: string, page?: number, pageSize?: number, locale?: string }} options */
-function supportHref({ view, page = 1, pageSize = 25, locale }) {
-  const params = new URLSearchParams();
-  if (locale) params.set("locale", locale);
+/** @param {{ view: string, page?: number, pageSize?: number, localeQuery?: string }} options */
+function supportHref({ view, page = 1, pageSize = 25, localeQuery }) {
+  const params = new URLSearchParams(localeQuery);
   if (view !== "conversation") params.set("view", view);
   if (page > 1) params.set("page", String(page));
   if (view === "conversation" && pageSize !== 25)
@@ -279,7 +282,7 @@ export default function MerchantSupport() {
         supportHref({
           view: "conversation",
           pageSize: support.pageSize,
-          locale: support.adminLocale,
+          localeQuery: support.localeQuery,
         }),
       );
     }
@@ -287,7 +290,7 @@ export default function MerchantSupport() {
     fetcher.data,
     fetcher.state,
     navigate,
-    support.adminLocale,
+    support.localeQuery,
     support.page,
     support.pageSize,
     updates,
@@ -332,7 +335,7 @@ export default function MerchantSupport() {
         {support.page > 1 ? (
           <Link
             to={supportHref({
-              locale: support.adminLocale,
+              localeQuery: support.localeQuery,
               view,
               page: support.page - 1,
               pageSize: support.pageSize,
@@ -352,7 +355,7 @@ export default function MerchantSupport() {
         {support.page < support.totalPages ? (
           <Link
             to={supportHref({
-              locale: support.adminLocale,
+              localeQuery: support.localeQuery,
               view,
               page: support.page + 1,
               pageSize: support.pageSize,
@@ -375,7 +378,7 @@ export default function MerchantSupport() {
         >
           <Link
             to={supportHref({
-              locale: support.adminLocale,
+              localeQuery: support.localeQuery,
               view: "conversation",
               pageSize: updates ? undefined : support.pageSize,
             })}
@@ -384,7 +387,7 @@ export default function MerchantSupport() {
             {i18n.t("support.thread")}
           </Link>
           <Link
-            to={supportHref({ view: "updates", locale: support.adminLocale })}
+            to={supportHref({ view: "updates", localeQuery: support.localeQuery })}
             aria-current={archived ? "location" : updates ? "page" : undefined}
           >
             {i18n.t("support.updates")}
@@ -461,7 +464,7 @@ export default function MerchantSupport() {
                 <Link
                   to={supportHref({
                     view: archived ? "updates" : "archived",
-                    locale: support.adminLocale,
+                    localeQuery: support.localeQuery,
                   })}
                 >
                   {archived
