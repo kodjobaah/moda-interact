@@ -315,21 +315,32 @@ describe("merchant UI internationalisation", () => {
     expect(merchantUiContext(shop, session, unsupported).locale).toBe("en");
   });
 
-  it("honours the Moda locale when Shopify supplies its own Admin locale", () => {
-    const shop = { defaultLanguageTag: "en", defaultTimeZone: "UTC" };
-    const session = { locale: "en" };
-    const url = "https://example.test/app/recovery-settings?locale=en";
-    const request = new Request(`${url}&modaLocale=pt-PT`);
-    const ui = merchantUiContext(shop, session, request);
+  it.each([
+    ["zh-CN", "zh-Hans", "挽回概览"],
+    ["zh-TW", "zh-Hant", "挽回概覽"],
+  ])(
+    "loads the %s Shopify Admin locale using the %s catalogue",
+    (locale, catalogueLocale, heading) => {
+      const shop = { defaultLanguageTag: "pt-PT", defaultTimeZone: "UTC" };
+      const request = new Request(`https://example.test/app?locale=${locale}`);
+      const ui = merchantUiContext(shop, { locale: "en" }, request);
+      const i18n = createMerchantI18n(ui);
 
-    expect(ui.locale).toBe("pt-PT");
-    expect(createMerchantI18n(ui).t("recoverySettings.title")).toBe(
-      "Definições de recuperação",
+      expect(ui.locale).toBe(locale);
+      expect(i18n.catalogueLocale).toBe(catalogueLocale);
+      expect(i18n.t("overview.title")).toBe(heading);
+      expect(i18n.t("merchantNav.billing")).toBe(
+        rawCatalogues[catalogueLocale]["merchantNav.billing"],
+      );
+    },
+  );
+
+  it("uses Shopify’s language even when an old demo URL requests another", () => {
+    const request = new Request(
+      "https://example.test/app?locale=en&modaLocale=pt-PT",
     );
-    expect(
-      merchantUiContext(shop, session, new Request(`${url}&modaLocale=zz-ZZ`))
-        .locale,
-    ).toBe("en");
+    const ui = merchantUiContext({ defaultLanguageTag: "fr" }, undefined, request);
+    expect(ui.locale).toBe("en");
   });
 
   it("requires the commerce currency for money formatting", () => {
