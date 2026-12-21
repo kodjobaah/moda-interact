@@ -64,7 +64,7 @@ export type CartTemplateEvidence = Readonly<{
  * UUID can vary between registered extensions.
  */
 const MODA_CART_CONSENT_BLOCK_TYPE =
-  /^shopify:\/\/apps\/moda-interact\/blocks\/cart-consent\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  /^shopify:\/\/apps\/moda-interact(?:-production)?\/blocks\/cart-consent\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 function isModaCartConsentBlockType(type: unknown): boolean {
   return typeof type === "string" && MODA_CART_CONSENT_BLOCK_TYPE.test(type);

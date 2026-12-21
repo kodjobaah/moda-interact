@@ -246,6 +246,19 @@ describe("published cart block presence", () => {
     });
   });
 
+  it("recognises the installed Moda Interact Production app namespace", () => {
+    const consent = {
+      type: `shopify://apps/moda-interact-production/blocks/cart-consent/${SHOPIFY_PUBLISHED_CART_BLOCK_ID}`,
+    };
+
+    expect(inspectCartConsentBlockPresence(template({ consent }))).toBe(
+      "enabled",
+    );
+    expect(
+      inspectCartConsentBlockPresence(template({ consent: { ...consent, disabled: true } })),
+    ).toBe("disabled");
+  });
+
   it("does not accept a lookalike app name, block handle or malformed identifier", () => {
     for (const type of [
       `shopify://apps/another-app/blocks/cart-consent/${SHOPIFY_PUBLISHED_CART_BLOCK_ID}`,
