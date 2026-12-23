@@ -872,5 +872,21 @@
   "privacyRequests.request": "Pyyntö {requestId}",
   "privacyRequests.received": "Vastaanotettu {date}",
   "privacyRequests.downloading": "Ladataan…",
-  "privacyRequests.download": "Lataa asiakastiedot"
+  "privacyRequests.download": "Lataa asiakastiedot",
+  "recoveries.views.waiting": "Odottaa lähettämistä",
+  "recoveries.views.history": "Kassahistoria",
+  "recoveries.views.failed": "Toimitus epäonnistui",
+  "recoveries.cycle": "Palautusjakso {cycle, number}",
+  "recoveries.earlierCycles": "Aiemmat jaksot",
+  "recoveries.noEarlierCycles": "Ei aiempia palautusjaksoja.",
+  "recoveries.status.checkoutResumed": "Kassalle palattu",
+  "recoveries.firstSendFrom": "Ensimmäinen lähetys aikaisintaan",
+  "recoveries.nextRetryFrom": "Seuraava yritys aikaisintaan",
+  "recoveries.delayReason": "Viivästyksen syy",
+  "recoveries.marketingCooldown": "WhatsApp-markkinoinnin odotusaika",
+  "recoveries.attemptsMade": "Tehdyt yritykset",
+  "recoveries.customerName": "Nimi",
+  "recoveries.customerEmail": "Sähköposti",
+  "recoveries.customerPhone": "Asiakkaan puhelinnumero",
+  "recoveries.firstSends": "Ensimmäiset WhatsApp-viestit"
 }

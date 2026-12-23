@@ -872,5 +872,21 @@
   "privacyRequests.request": "Žádost {requestId}",
   "privacyRequests.received": "Přijato {date}",
   "privacyRequests.downloading": "Stahování…",
-  "privacyRequests.download": "Stáhnout údaje zákazníka"
+  "privacyRequests.download": "Stáhnout údaje zákazníka",
+  "recoveries.views.waiting": "Čeká na odeslání",
+  "recoveries.views.history": "Historie pokladen",
+  "recoveries.views.failed": "Doručení se nezdařilo",
+  "recoveries.cycle": "Cyklus obnovy {cycle, number}",
+  "recoveries.earlierCycles": "Předchozí cykly",
+  "recoveries.noEarlierCycles": "Žádné předchozí cykly obnovy.",
+  "recoveries.status.checkoutResumed": "Nákup u pokladny obnoven",
+  "recoveries.firstSendFrom": "První odeslání nejdříve",
+  "recoveries.nextRetryFrom": "Další pokus nejdříve",
+  "recoveries.delayReason": "Důvod zpoždění",
+  "recoveries.marketingCooldown": "Čekací doba pro marketing na WhatsAppu",
+  "recoveries.attemptsMade": "Provedené pokusy",
+  "recoveries.customerName": "Název",
+  "recoveries.customerEmail": "E-mail",
+  "recoveries.customerPhone": "Telefon zákazníka",
+  "recoveries.firstSends": "První zprávy přes WhatsApp"
 }

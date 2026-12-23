@@ -56,7 +56,7 @@ export function recoveryDetailUrl(
 }
 export function sectionUrl(
   id: string,
-  kind: "messages" | "related",
+  kind: "messages" | "related" | "cycles",
   embed: EmbedContext,
   cursor?: string | null,
   latest = false,

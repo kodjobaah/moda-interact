@@ -127,7 +127,14 @@ export class MerchantBillingPresentationReadService {
       this.read(input, "read_selected_promotion", () =>
         this.database.merchantPromotionSelection.findUnique({
           where: { shopId: shop.id },
-          include: { promotionalCreditGrant: { include: { campaign: true } } },
+          include: {
+            promotionalCreditGrant: {
+              include: {
+                campaign: true,
+                billingPeriod: { select: { periodEnd: true, status: true } },
+              },
+            },
+          },
         }),
       ),
       knownPricing ||

@@ -872,5 +872,21 @@
   "privacyRequests.request": "Verzoek {requestId}",
   "privacyRequests.received": "Ontvangen op {date}",
   "privacyRequests.downloading": "Downloaden…",
-  "privacyRequests.download": "Klantgegevens downloaden"
+  "privacyRequests.download": "Klantgegevens downloaden",
+  "recoveries.views.waiting": "Wacht op verzending",
+  "recoveries.views.history": "Afrekenhistorie",
+  "recoveries.views.failed": "Bezorging mislukt",
+  "recoveries.cycle": "Herstelcyclus {cycle, number}",
+  "recoveries.earlierCycles": "Eerdere cycli",
+  "recoveries.noEarlierCycles": "Geen eerdere herstelcycli.",
+  "recoveries.status.checkoutResumed": "Afrekenen hervat",
+  "recoveries.firstSendFrom": "Eerste verzending vanaf",
+  "recoveries.nextRetryFrom": "Volgende poging vanaf",
+  "recoveries.delayReason": "Reden van vertraging",
+  "recoveries.marketingCooldown": "Wachttijd voor marketing op WhatsApp",
+  "recoveries.attemptsMade": "Uitgevoerde pogingen",
+  "recoveries.customerName": "Naam",
+  "recoveries.customerEmail": "E-mail",
+  "recoveries.customerPhone": "Telefoonnummer klant",
+  "recoveries.firstSends": "Eerste WhatsApp-berichten"
 }

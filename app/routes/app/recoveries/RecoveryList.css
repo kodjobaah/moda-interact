@@ -308,3 +308,40 @@
     align-items: start;
   }
 }
+.recovery-list__cycle-history {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.recovery-list__cycle-history summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.recovery-list__cycles {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recovery-list__cycle {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+}
+
+.recovery-list__cycle > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.recovery-list__cycle h4 {
+  margin: 0;
+}

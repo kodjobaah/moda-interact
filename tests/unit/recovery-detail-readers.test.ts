@@ -17,6 +17,7 @@ import {
   type RecoveryMessageRow,
 } from "../../app/services/recoveries/detail-message";
 import { decodeOutreachHistory } from "../../app/services/recoveries/outreach-history-wire";
+import { readEarlierCheckoutCycles } from "../../app/services/recoveries/checkout-cycles.server";
 import {
   outreachAttempt,
   retryHistory,
@@ -975,7 +976,8 @@ describe("retry-aware recovery detail", () => {
       used: false,
     });
     expect(JSON.stringify(detail)).not.toContain("providerDispatchKey");
-    expect(JSON.stringify(detail)).not.toContain(delivered.recipient);
+    expect(detail?.customer?.phone).toBe(delivered.recipient);
+    expect(JSON.stringify(detail?.conversation)).not.toContain(delivered.recipient);
     const orphan = await read([delivered]);
     expect(orphan?.conversation?.followUp.eligible).toBe(false);
   });
@@ -1004,6 +1006,29 @@ describe("retry-aware recovery detail", () => {
         ?.followUp,
     ).toMatchObject({ eligible: false, used: true, initiatedBy: "AUTOMATION" });
   });
+});
+
+it("limits earlier cycles to the authenticated checkout and returns each saved basket", async () => {
+  const { db, query } = queued(
+    [{ checkoutToken: "private-checkout-key", generation: 2 }],
+    [{
+      id: "earlier", cycle: 1, status: "CANCELLED", checkoutResumed: true,
+      detectedAt: date, currency: "GBP", totalPrice: "51",
+      lineItems: [{ title: "Previous basket", price: "51", quantity: 1 }],
+    }],
+  );
+  const page = await readEarlierCheckoutCycles(input, db);
+  expect(page?.items[0]).toMatchObject({
+    cycle: 1,
+    checkoutResumed: true,
+    basket: { items: [{ title: "Previous basket" }] },
+  });
+  expect(JSON.stringify(page)).not.toContain("private-checkout-key");
+  expect(query.mock.calls[0][0].values).toEqual([input.recoveryId, input.shopId]);
+  expect(query.mock.calls[1][0].values).toEqual([input.shopId, "private-checkout-key", 2, 6]);
+  const wrongShop = queued([]);
+  expect(await readEarlierCheckoutCycles(input, wrongShop.db)).toBeNull();
+  expect(wrongShop.query).toHaveBeenCalledOnce();
 });
 
 it("decodes SQL JSON timestamp offsets without relying on server local time", () => {

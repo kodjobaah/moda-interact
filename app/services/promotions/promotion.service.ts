@@ -2,6 +2,13 @@ import { Prisma, type PrismaClient } from "@prisma/client";
 
 import prisma from "../../db.server";
 import {
+  claimablePromotionModes,
+  isPromotionTypeEligible,
+  readFirstPaidPromotionPeriod,
+  type FirstPaidPromotionPeriod,
+  type PromotionEligibilityType,
+} from "@modainteract/moda-interact-shared/billing/node";
+import {
   createLogger,
   type StructuredLogger,
 } from "@modainteract/moda-interact-shared/logging";
@@ -56,6 +63,13 @@ export class PromotionSelectionError extends Error {
 
 type PromotionDatabase = PrismaClient;
 type PromotionReadDatabase = PrismaClient | Prisma.TransactionClient;
+
+export function promotionGrantExpiry(grant: {
+  campaign: { expiresAt: Date };
+  billingPeriod?: { periodEnd: Date } | null;
+}): Date {
+  return grant.billingPeriod?.periodEnd ?? grant.campaign.expiresAt;
+}
 
 type PromotionContext = {
   shopId: string;
@@ -162,6 +176,7 @@ export function projectPromotionHistoryRow(
     lastUsedAt: Date | null;
     exhaustedAt: Date | null;
     selection: { shopId: string } | null;
+    billingPeriod?: { periodEnd: Date } | null;
     campaign: {
       id: string;
       translations: Array<{ merchantTitle: string }>;
@@ -191,12 +206,12 @@ export function projectPromotionHistoryRow(
     lastSelectedAt: grant.lastSelectedAt,
     firstUsedAt: grant.firstUsedAt,
     lastUsedAt: grant.lastUsedAt,
-    expiresAt: grant.campaign.expiresAt,
+    expiresAt: promotionGrantExpiry(grant),
     currentlySelected:
-      grant.selection !== null && grant.campaign.expiresAt > now,
+      grant.selection !== null && promotionGrantExpiry(grant) > now,
     status: promotionHistoryStatus(
       grant,
-      grant.campaign,
+      { ...grant.campaign, expiresAt: promotionGrantExpiry(grant) },
       shopId,
       planId,
       grant.reopenedAt,
@@ -243,6 +258,7 @@ function merchantOffer(
     status: string;
     targetPlanId: string | null;
     targetShopId: string | null;
+    eligibilityType?: PromotionEligibilityType;
     promotionalCreditGrants: Array<{
       quantity: number;
       reservedQuantity: number;
@@ -255,6 +271,7 @@ function merchantOffer(
   },
   shopId: string,
   planId: string | null,
+  period: FirstPaidPromotionPeriod | null,
 ) {
   const grant = campaign.promotionalCreditGrants[0] ?? null;
   return {
@@ -263,7 +280,12 @@ function merchantOffer(
     merchantDescription: campaign.translations[0].merchantDescription,
     scope: campaign.scope,
     quantity: campaign.quantity,
-    expiresAt: campaign.expiresAt,
+    expiresAt:
+      campaign.eligibilityType === "FIRST_PAID_BILLING_CYCLE" &&
+      period &&
+      period.periodEnd < campaign.expiresAt
+        ? period.periodEnd
+        : campaign.expiresAt,
     remainingQuantity: grant
       ? Math.max(
           0,
@@ -288,11 +310,13 @@ export async function getEligiblePromotionOffers(
   const context = await readContext(database, shopId);
   if (!context) return [];
   const planId = context.subscription?.planId ?? null;
+  const period = await readFirstPaidPromotionPeriod(database, shopId, now);
   const campaigns = await database.promotionCampaign.findMany({
     where: {
       status: "ACTIVE",
       startsAt: { lte: now },
       expiresAt: { gt: now },
+      AND: [claimablePromotionModes(period)],
       OR: [
         { scope: "GLOBAL" },
         { scope: "SHOP", targetShopId: shopId },
@@ -307,6 +331,7 @@ export async function getEligiblePromotionOffers(
       },
       scope: true,
       quantity: true,
+      eligibilityType: true,
       startsAt: true,
       expiresAt: true,
       status: true,
@@ -333,7 +358,7 @@ export async function getEligiblePromotionOffers(
         campaign.translations.length === 1,
     )
     .map((campaign: Parameters<typeof merchantOffer>[0]) =>
-      merchantOffer(campaign, shopId, planId),
+      merchantOffer(campaign, shopId, planId, period),
     );
 }
 
@@ -356,6 +381,7 @@ export async function getCurrentPromotionSelectionState(
           reservedQuantity: true,
           committedQuantity: true,
           exhaustedAt: true,
+          billingPeriod: { select: { periodEnd: true, status: true } },
           campaign: {
             select: {
               id: true,
@@ -388,12 +414,13 @@ export async function getCurrentPromotionSelectionState(
     shopId,
     context.subscription?.planId ?? null,
   );
-  const locked = campaign.expiresAt > now;
+  const expiresAt = promotionGrantExpiry(grant);
+  const locked = expiresAt > now;
 
   return {
     campaignId: campaign.id,
     merchantTitle: campaign.translations[0]?.merchantTitle ?? null,
-    expiresAt: campaign.expiresAt,
+    expiresAt,
     remainingQuantity,
     exhausted: !isUsableGrant(grant),
     campaignStatus: campaign.status,
@@ -401,7 +428,8 @@ export async function getCurrentPromotionSelectionState(
     spendable:
       campaign.status === "ACTIVE" &&
       campaign.startsAt <= now &&
-      campaign.expiresAt > now &&
+      locked &&
+      (!grant.billingPeriod || grant.billingPeriod.status === "OPEN") &&
       targetEligible &&
       isUsableGrant(grant),
     locked,
@@ -445,6 +473,7 @@ export async function getPromotionHistory(
         lastUsedAt: true,
         exhaustedAt: true,
         selection: { select: { shopId: true } },
+        billingPeriod: { select: { periodEnd: true } },
         campaign: {
           select: {
             id: true,
@@ -535,8 +564,12 @@ export async function getMerchantPromotionPage(
       throw error;
     }
   }
+  const period = await read("read_first_paid_period", () =>
+    readFirstPaidPromotionPeriod(database, shopId, now),
+  );
   const where: Prisma.PromotionCampaignWhereInput = {
     status: "ACTIVE",
+    AND: [claimablePromotionModes(period)],
     startsAt: { lte: now },
     expiresAt: { gt: now },
     OR: [
@@ -579,6 +612,7 @@ export async function getMerchantPromotionPage(
         },
         scope: true,
         quantity: true,
+        eligibilityType: true,
         startsAt: true,
         expiresAt: true,
         status: true,
@@ -604,7 +638,7 @@ export async function getMerchantPromotionPage(
   );
   return {
     offers: campaigns.map((campaign) =>
-      merchantOffer(campaign, shopId, planId),
+      merchantOffer(campaign, shopId, planId, period),
     ),
     offersPagination: { page, pageSize: 6, totalEntries, totalPages },
     promotionSelection,
@@ -638,6 +672,7 @@ export async function selectPromotionOffer(
               merchantDescription: true,
               scope: true,
               quantity: true,
+              eligibilityType: true,
               startsAt: true,
               expiresAt: true,
               status: true,
@@ -659,12 +694,21 @@ export async function selectPromotionOffer(
             throw new PromotionSelectionError("PROMOTION_NOT_ELIGIBLE");
           }
 
+          const period =
+            campaign.eligibilityType === "FIRST_PAID_BILLING_CYCLE"
+              ? await readFirstPaidPromotionPeriod(transaction, shopId, now)
+              : null;
+          if (!isPromotionTypeEligible(campaign, period)) {
+            throw new PromotionSelectionError("PROMOTION_NOT_ELIGIBLE");
+          }
+
           const current =
             await transaction.merchantPromotionSelection.findUnique({
               where: { shopId },
               include: {
                 promotionalCreditGrant: {
                   include: {
+                    billingPeriod: { select: { periodEnd: true } },
                     campaign: {
                       select: {
                         id: true,
@@ -684,7 +728,7 @@ export async function selectPromotionOffer(
           if (
             current &&
             currentGrant &&
-            currentGrant.campaign.expiresAt > now
+            promotionGrantExpiry(currentGrant) > now
           ) {
             throw new PromotionSelectionError(
               "ACTIVE_PROMOTION_ALREADY_SELECTED",
@@ -694,7 +738,12 @@ export async function selectPromotionOffer(
           const grant = await transaction.promotionalCreditGrant.upsert({
             where: { campaignId_shopId: { campaignId, shopId } },
             update: {},
-            create: { campaignId, shopId, quantity: campaign.quantity },
+            create: {
+              campaignId,
+              shopId,
+              quantity: campaign.quantity,
+              ...(period ? { billingPeriodId: period.id } : {}),
+            },
           });
           await transaction.promotionalCreditGrant.update({
             where: { id_shopId: { id: grant.id, shopId } },
@@ -723,7 +772,7 @@ export async function selectPromotionOffer(
       if (error instanceof PromotionSelectionError) throw error;
       const retrying =
         error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2034" &&
+        ["P2034", "P2002"].includes(error.code) &&
         attempt < 3;
       logBillingBoundaryFailure(
         {
@@ -741,7 +790,7 @@ export async function selectPromotionOffer(
       if (retrying) continue;
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2034"
+        ["P2034", "P2002"].includes(error.code)
       )
         throw new PromotionSelectionError("PROMOTION_SELECTION_UNAVAILABLE", {
           cause: error,

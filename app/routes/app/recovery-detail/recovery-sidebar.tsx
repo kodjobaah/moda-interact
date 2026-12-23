@@ -9,6 +9,7 @@ import { CheckoutBasket } from "./checkout-basket";
 import { RecoveryActivityTimeline } from "./recovery-activity-timeline";
 import { RecoveryDeliveryPanel } from "./recovery-delivery-panel";
 import { RelatedRecoveries } from "./related-recoveries";
+import { RecoveryCustomerCard } from "./recovery-customer-card";
 
 export function RecoverySidebar({
   detail,
@@ -36,6 +37,7 @@ export function RecoverySidebar({
       className="recovery-detail__sidebar"
       aria-labelledby="recovery-context-heading"
     >
+      <RecoveryCustomerCard customer={detail.customer} t={t} />
       <CheckoutBasket basket={detail.basket} t={t} money={money} />
       <h2
         className="recovery-detail__visually-hidden"

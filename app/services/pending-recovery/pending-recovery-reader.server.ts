@@ -13,6 +13,8 @@ type PendingRecoveryJobData = {
   shopDomain?: unknown;
   checkoutCreatedAt?: unknown;
   lastActivityAt?: unknown;
+  checkoutToken?: unknown;
+  source?: unknown;
 };
 
 type PendingRecoveryJob = {
@@ -91,10 +93,12 @@ export async function readPendingRecoveries({
   shopId,
   shopDomain,
   page: requestedPage,
+  initialMarketingOnly = false,
 }: {
   shopId: string;
   shopDomain: string;
   page: number;
+  initialMarketingOnly?: boolean;
 }): Promise<PendingRecoveryPage> {
   const page = clampPage(requestedPage);
   const redisUrl = process.env.REDIS_URL;
@@ -155,7 +159,9 @@ export async function readPendingRecoveries({
   try {
     stage = "redis_connect";
     await withTimeout(redis.connect());
-    const indexKey = `pending-recovery:index:shop:${shopId}`;
+    const indexKey = initialMarketingOnly
+      ? `pending-recovery:index:shopify-marketing:${shopId}`
+      : `pending-recovery:index:shop:${shopId}`;
     stage = "index_count";
     const total = await withTimeout(redis.zcard(indexKey));
     const totalPages = Math.ceil(total / PAGE_SIZE);
@@ -191,6 +197,16 @@ export async function readPendingRecoveries({
         normalizeDomain(job.data.shopDomain) !== normalizeDomain(shopDomain)
       )
         continue;
+      if (initialMarketingOnly) {
+        const { source, checkoutToken } = job.data;
+        if (source !== undefined || typeof checkoutToken !== "string" || !checkoutToken)
+          continue;
+        stage = "checkout_index";
+        const current = await withTimeout(
+          redis.get(`pending-recovery:index:checkout:${shopId}:${checkoutToken}`),
+        );
+        if (current !== jobId) continue;
+      }
 
       stage = "row_projection";
       rows.push({

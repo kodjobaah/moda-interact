@@ -64,7 +64,9 @@ export function projectMerchantRecoveryCapacity({
     promotionTargetMatches &&
     campaign.status === PromotionCampaignStatus.ACTIVE &&
     campaign.startsAt <= now &&
-    campaign.expiresAt > now &&
+    (selectedGrant.billingPeriod?.periodEnd ?? campaign.expiresAt) > now &&
+    (!selectedGrant.billingPeriod ||
+      selectedGrant.billingPeriod.status === "OPEN") &&
     selectedGrant.quantity >= 0 &&
     selectedGrant.committedQuantity >= 0 &&
     selectedGrant.reservedQuantity >= 0 &&

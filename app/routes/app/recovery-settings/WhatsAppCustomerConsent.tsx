@@ -174,6 +174,7 @@ export default function WhatsAppCustomerConsent({
           <article
             className="moda-recovery-consent-card"
             data-consent-card={isPlus ? "plus-checkout" : "cart-block"}
+            data-cart-block-presence={isCart ? cartPresence : undefined}
           >
             <h3>
               {isCart ? "1. " : null}
@@ -283,6 +284,7 @@ export default function WhatsAppCustomerConsent({
           <article
             className="moda-recovery-consent-card"
             data-consent-card="cart-drawer"
+            data-drawer-activation-status={drawerStatus}
           >
             <h3>2. {t("recoverySettings.whatsappConsent.drawerTitle")}</h3>
             <ConsentEditorInstructions placement="cart-drawer" t={t} />

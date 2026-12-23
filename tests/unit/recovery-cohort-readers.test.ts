@@ -126,6 +126,20 @@ describe("cohort date/filter normalization", () => {
 });
 
 describe("tenant-bound bounded reads", () => {
+  it("uses latest-cycle scope and delivery receipts for the Shopify Recoveries view", async () => {
+    const query = normalize("delivery=confirmed");
+    const { db, calls } = reader([[{ ...row("latest"), cycle: 2, checkoutResumed: true }]]);
+    const result = await readRecoveryPage("shop-id", query, db);
+    expect(result.items[0]).toMatchObject({ id: "latest", cycle: 2, checkoutResumed: true });
+    expect(JSON.stringify(result)).not.toContain("secret");
+    expect(calls[0].sql).toContain('newer."checkoutToken" = r."checkoutToken"');
+    expect(calls[0].sql).toContain('newer."shopId" = r."shopId"');
+    expect(calls[0].sql).toContain('m."deliveredAt" IS NOT NULL');
+    const cursor = encodeRecoveryCursor(query, "shop-id", {
+      id: "latest", detectedAt: "2026-09-10T12:00:00.000Z", direction: "next",
+    });
+    expect(() => decodeRecoveryCursor(normalize(`delivery=history&cursor=${cursor}`), "shop-id")).toThrow();
+  });
   it("aggregates only the date cohort and retains decimal strings and unknown counts", async () => {
     const { db, calls } = reader([
       [

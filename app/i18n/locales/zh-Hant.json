@@ -872,5 +872,21 @@
   "privacyRequests.request": "請求 {requestId}",
   "privacyRequests.received": "接收日期：{date}",
   "privacyRequests.downloading": "正在下載…",
-  "privacyRequests.download": "下載顧客資料"
+  "privacyRequests.download": "下載顧客資料",
+  "recoveries.views.waiting": "等待傳送",
+  "recoveries.views.history": "結帳記錄",
+  "recoveries.views.failed": "傳送失敗",
+  "recoveries.cycle": "挽回週期 {cycle, number}",
+  "recoveries.earlierCycles": "先前的週期",
+  "recoveries.noEarlierCycles": "沒有先前的挽回週期。",
+  "recoveries.status.checkoutResumed": "已繼續結帳",
+  "recoveries.firstSendFrom": "首次可傳送時間",
+  "recoveries.nextRetryFrom": "下次可重試時間",
+  "recoveries.delayReason": "延遲原因",
+  "recoveries.marketingCooldown": "WhatsApp 行銷訊息等待期",
+  "recoveries.attemptsMade": "已嘗試次數",
+  "recoveries.customerName": "名稱",
+  "recoveries.customerEmail": "電子郵件",
+  "recoveries.customerPhone": "客戶電話號碼",
+  "recoveries.firstSends": "首次 WhatsApp 傳送"
 }

@@ -55,7 +55,7 @@ describe("authenticated Shopify UI internationalisation coverage", () => {
   it("localizes the shell and all scoped support controls through existing keys", () => {
     expect(appShellSource).toContain('alt={i18n.t("common.logoAlt")}');
     expect(appShellSource).toContain(
-      "merchantUi: merchantUiContext(shop, session)",
+      "merchantUi: merchantUiContext(shop, session, request)",
     );
     expect(appShellSource).toContain("<MerchantNavigation");
     expect(appShellSource).toContain("<Outlet />");

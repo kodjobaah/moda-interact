@@ -52,15 +52,20 @@ function resolveTimeZone(timeZone) {
   }
 }
 
+function findCatalogueLocale(locale) {
+  if (Object.hasOwn(catalogues, locale)) return locale;
+  const { language, script } = new Intl.Locale(locale).maximize();
+  const scriptLocale = `${language}-${script}`;
+  if (Object.hasOwn(catalogues, scriptLocale)) return scriptLocale;
+  if (Object.hasOwn(catalogues, language)) return language;
+}
+
 function resolveCatalogueLocale(locale, fallbackLocale) {
-  if (catalogues[locale]) return locale;
-  const baseLocale = locale.split("-")[0].toLowerCase();
-  if (catalogues[baseLocale]) return baseLocale;
-  const fallback = resolveLocale(fallbackLocale);
-  if (catalogues[fallback]) return fallback;
-  if (catalogues[fallback.split("-")[0].toLowerCase()])
-    return fallback.split("-")[0].toLowerCase();
-  return "en";
+  return (
+    findCatalogueLocale(locale) ??
+    findCatalogueLocale(resolveLocale(fallbackLocale)) ??
+    "en"
+  );
 }
 
 export function createMerchantI18n({ locale, timeZone, fallbackLocale } = {}) {
@@ -110,17 +115,37 @@ export function createMerchantI18n({ locale, timeZone, fallbackLocale } = {}) {
   };
 }
 
-export function merchantUiContext(shop, authenticatedLocale) {
+function supportedUiLocale(hint) {
+  if (!isValidLocale(hint)) return undefined;
+  const locale = resolveLocale(hint);
+  return findCatalogueLocale(locale) ? locale : undefined;
+}
+
+/** @returns {Record<string, string>} */
+export function merchantUiLocaleQuery(request) {
+  if (!request) return {};
+  const params = new URL(request.url).searchParams;
+  const locale = supportedUiLocale(params.get("locale"));
+  return locale ? { locale } : {};
+}
+
+export function shopifyAdminUiLocale(request) {
+  return merchantUiLocaleQuery(request).locale;
+}
+
+export function merchantUiContext(shop, authenticatedLocale, request) {
   const merchantLocale = shop?.defaultLanguageTag;
   const sessionLocale =
     typeof authenticatedLocale === "string"
       ? authenticatedLocale
       : authenticatedLocale?.locale;
-  const selectedLocale = isValidLocale(sessionLocale)
-    ? sessionLocale
-    : isValidLocale(merchantLocale)
-      ? merchantLocale
-      : DEFAULT_LOCALE;
+  const selectedLocale =
+    shopifyAdminUiLocale(request) ??
+    (isValidLocale(sessionLocale)
+      ? sessionLocale
+      : isValidLocale(merchantLocale)
+        ? merchantLocale
+        : DEFAULT_LOCALE);
 
   return {
     locale: resolveLocale(selectedLocale),

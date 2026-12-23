@@ -8,6 +8,7 @@ import {
 } from "../helpers/billing-postgres";
 import {
   getMerchantPromotionPage,
+  getCurrentPromotionSelectionState,
   selectPromotionOffer,
 } from "../../app/services/promotions/promotion.service";
 
@@ -154,6 +155,216 @@ describe.skipIf(process.env.MODA_DISPOSABLE_INTEGRATION !== "1")(
       );
       await fixture?.cleanup();
     }, 60_000);
+
+    it.each(["Starter", "Growth"])(
+      "shows the first-cycle %s bonus before opt-in and expires one grant at renewal",
+      async (planName) => {
+        const key = planName.toLowerCase() + "-" + suffix;
+        const testShopId = "first-cycle-" + key;
+        const targetPlanId = "first-cycle-plan-" + key;
+        const offerId = "first-cycle-offer-" + key;
+        const periodStart = new Date("2026-09-10T12:00:00Z");
+        const periodEnd = new Date("2026-10-10T12:00:00Z");
+        const renewsUntil = new Date("2026-11-09T12:00:00Z");
+        await database.billingPlan.create({
+          data: {
+            id: targetPlanId,
+            name: planName,
+            kind: "PAID_METERED",
+            shopifyPlanHandle: targetPlanId,
+            shopifyUsageEventHandle: "message-meter",
+            includedRecoveryConversationAllowance:
+              planName === "Starter" ? 10 : 25,
+          },
+        });
+        await database.shop.create({
+          data: {
+            id: testShopId,
+            domain: testShopId + ".test",
+            status: "ACTIVE",
+          },
+        });
+        const subscription = await database.subscription.create({
+          data: { shopId: testShopId, status: "ACTIVE", planId: targetPlanId },
+        });
+        const firstPeriod = await database.billingPeriod.create({
+          data: {
+            shopId: testShopId,
+            subscriptionId: subscription.id,
+            planId: targetPlanId,
+            planKindSnapshot: "PAID_METERED",
+            shopifyPlanHandleSnapshot: targetPlanId,
+            periodStart,
+            periodEnd,
+          },
+        });
+        await database.promotionCampaign.create({
+          data: {
+            id: offerId,
+            name: planName + " first-cycle offer",
+            scope: "PLAN",
+            targetPlanId,
+            eligibilityType: "FIRST_PAID_BILLING_CYCLE",
+            quantity: 5,
+            startsAt: new Date("2026-09-01"),
+            expiresAt: new Date("2026-10-01"),
+            status: "ACTIVE",
+            createdByPlatformAdminId: adminId,
+            translations: {
+              create: {
+                locale: "en",
+                merchantTitle: planName + " bonus",
+                merchantDescription: "Five credits in your first paid cycle.",
+              },
+            },
+          },
+        });
+
+        const page = (asOf: Date) =>
+          getMerchantPromotionPage(
+            {
+              shopId: testShopId,
+              shopStatus: "ACTIVE",
+              planId: targetPlanId,
+              subscriptionStatus: "ACTIVE",
+              locale: "en",
+              offerPage: 1,
+              historyPage: 1,
+              now: asOf,
+            },
+            database,
+          );
+        expect(
+          (await page(now)).offers.some((offer) => offer.id === offerId),
+        ).toBe(false);
+        await database.subscription.update({
+          where: { id: subscription.id },
+          data: {
+            providerSubscriptionId: null,
+            observedShopifyPlanHandle: targetPlanId,
+            lastSyncedAt: now,
+            billingPeriodId: firstPeriod.id,
+            currentPeriodStart: periodStart,
+            currentPeriodEnd: periodEnd,
+          },
+        });
+        expect(
+          (await page(now)).offers.find((offer) => offer.id === offerId),
+        ).toMatchObject({
+          quantity: 5,
+          previouslyClaimed: false,
+        });
+        expect(
+          await database.promotionalCreditGrant.count({
+            where: { shopId: testShopId },
+          }),
+        ).toBe(0);
+
+        const wait = twoReaders();
+        const clients = [
+          fixture.createClient("launch-first"),
+          fixture.createClient("launch-second"),
+        ];
+        try {
+          const attempts = await Promise.allSettled(
+            clients.map((client) =>
+              selectPromotionOffer(
+                testShopId,
+                offerId,
+                now,
+                racingConnection(client, wait),
+              ),
+            ),
+          );
+          expect(
+            attempts.filter(({ status }) => status === "fulfilled"),
+          ).toEqual([
+            {
+              status: "fulfilled",
+              value: { campaignId: offerId, remainingQuantity: 5 },
+            },
+          ]);
+          expect(
+            attempts.find(({ status }) => status === "rejected"),
+          ).toMatchObject({
+            reason: { code: "ACTIVE_PROMOTION_ALREADY_SELECTED" },
+          });
+        } finally {
+          await Promise.all(clients.map((client) => client.$disconnect()));
+        }
+        expect(
+          await database.promotionalCreditGrant.findMany({
+            where: { shopId: testShopId },
+          }),
+        ).toMatchObject([
+          {
+            campaignId: offerId,
+            billingPeriodId: firstPeriod.id,
+            quantity: 5,
+            selectionCount: 1,
+          },
+        ]);
+        await expect(
+          getCurrentPromotionSelectionState(
+            testShopId,
+            "en",
+            new Date(+periodEnd - 1),
+            database,
+          ),
+        ).resolves.toMatchObject({
+          expiresAt: periodEnd,
+          remainingQuantity: 5,
+          spendable: true,
+          locked: true,
+        });
+        await expect(
+          getCurrentPromotionSelectionState(
+            testShopId,
+            "en",
+            periodEnd,
+            database,
+          ),
+        ).resolves.toMatchObject({
+          spendable: false,
+          locked: false,
+        });
+        await database.billingPeriod.update({
+          where: { id: firstPeriod.id },
+          data: { status: "CLOSED" },
+        });
+        const nextPeriod = await database.billingPeriod.create({
+          data: {
+            shopId: testShopId,
+            subscriptionId: subscription.id,
+            planId: targetPlanId,
+            planKindSnapshot: "PAID_METERED",
+            periodStart: periodEnd,
+            periodEnd: renewsUntil,
+          },
+        });
+        await database.subscription.update({
+          where: { id: subscription.id },
+          data: {
+            billingPeriodId: nextPeriod.id,
+            currentPeriodStart: periodEnd,
+            currentPeriodEnd: renewsUntil,
+          },
+        });
+        await database.promotionCampaign.update({
+          where: { id: offerId },
+          data: { expiresAt: renewsUntil },
+        });
+        expect(
+          (await page(periodEnd)).offers.some((offer) => offer.id === offerId),
+        ).toBe(false);
+        await expect(
+          selectPromotionOffer(testShopId, offerId, periodEnd, database),
+        ).rejects.toMatchObject({
+          code: "PROMOTION_NOT_ELIGIBLE",
+        });
+      },
+      30_000,
+    );
 
     it.each([false, true])(
       "commits one selection and one normal locked denial with same campaign=%s",

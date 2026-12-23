@@ -4,6 +4,7 @@ import {
   RecoveryQueryError,
 } from "../../../services/recoveries/recovery-query.server";
 import { readRecoveryOverview } from "../../../services/recoveries/recovery-readers.server";
+import { merchantUiLocaleQuery } from "../../../utils/merchant-i18n";
 import type { EmbedContext } from "../recoveries/recovery-list-state";
 type MerchantUiContext = {
   locale: string;
@@ -11,8 +12,9 @@ type MerchantUiContext = {
   fallbackLocale?: string;
 };
 
-export function overviewEmbed(url: URL, shop: string): EmbedContext {
-  const embed: EmbedContext = { shop };
+export function overviewEmbed(request: Request, shop: string): EmbedContext {
+  const url = new URL(request.url);
+  const embed: EmbedContext = { shop, ...merchantUiLocaleQuery(request) };
   const host = url.searchParams.get("host");
   if (host && /^[A-Za-z0-9+/_=-]{1,512}$/.test(host)) embed.host = host;
   if (url.searchParams.get("embedded") === "1") embed.embedded = "1";

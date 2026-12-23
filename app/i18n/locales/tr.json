@@ -872,5 +872,21 @@
   "privacyRequests.request": "Talep {requestId}",
   "privacyRequests.received": "Alınma tarihi: {date}",
   "privacyRequests.downloading": "İndiriliyor…",
-  "privacyRequests.download": "Müşteri verilerini indir"
+  "privacyRequests.download": "Müşteri verilerini indir",
+  "recoveries.views.waiting": "Gönderilmeyi bekliyor",
+  "recoveries.views.history": "Ödeme adımı geçmişi",
+  "recoveries.views.failed": "Teslim edilemedi",
+  "recoveries.cycle": "Kurtarma döngüsü {cycle, number}",
+  "recoveries.earlierCycles": "Önceki döngüler",
+  "recoveries.noEarlierCycles": "Daha önce kurtarma döngüsü yok.",
+  "recoveries.status.checkoutResumed": "Ödeme işlemine devam edildi",
+  "recoveries.firstSendFrom": "İlk gönderim en erken",
+  "recoveries.nextRetryFrom": "Sonraki deneme en erken",
+  "recoveries.delayReason": "Gecikme nedeni",
+  "recoveries.marketingCooldown": "WhatsApp pazarlama bekleme süresi",
+  "recoveries.attemptsMade": "Yapılan deneme sayısı",
+  "recoveries.customerName": "Ad",
+  "recoveries.customerEmail": "E-posta",
+  "recoveries.customerPhone": "Müşteri telefonu",
+  "recoveries.firstSends": "İlk WhatsApp mesajları"
 }

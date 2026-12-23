@@ -872,5 +872,21 @@
   "privacyRequests.request": "Demande {requestId}",
   "privacyRequests.received": "Reçue le {date}",
   "privacyRequests.downloading": "Téléchargement en cours…",
-  "privacyRequests.download": "Télécharger les données client"
+  "privacyRequests.download": "Télécharger les données client",
+  "recoveries.views.waiting": "En attente d’envoi",
+  "recoveries.views.history": "Historique des passages en caisse",
+  "recoveries.views.failed": "Échec de la livraison",
+  "recoveries.cycle": "Cycle de récupération {cycle, number}",
+  "recoveries.earlierCycles": "Cycles précédents",
+  "recoveries.noEarlierCycles": "Aucun cycle de récupération précédent.",
+  "recoveries.status.checkoutResumed": "Paiement repris",
+  "recoveries.firstSendFrom": "Premier envoi à partir du",
+  "recoveries.nextRetryFrom": "Nouvelle tentative à partir du",
+  "recoveries.delayReason": "Motif du retard",
+  "recoveries.marketingCooldown": "Délai d’attente pour le marketing WhatsApp",
+  "recoveries.attemptsMade": "Tentatives effectuées",
+  "recoveries.customerName": "Nom",
+  "recoveries.customerEmail": "Adresse e-mail",
+  "recoveries.customerPhone": "Numéro du client",
+  "recoveries.firstSends": "Premiers messages WhatsApp"
 }

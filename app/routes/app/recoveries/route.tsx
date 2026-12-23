@@ -25,6 +25,8 @@ import { RecoveryListContent } from "./RecoveryList";
 import { RecoveryPage } from "./RecoveryPage";
 import { RecoveryViewTabs } from "./RecoveryViewTabs";
 import { ManualApprovalPanel } from "./ManualApprovalPanel";
+import { recoveryListUrl } from "./recovery-list-state";
+import type { RecoveryView } from "../../../services/recoveries/recovery-views";
 
 export async function loader(args: LoaderFunctionArgs) {
   const params = new URL(args.request.url).searchParams;
@@ -84,12 +86,17 @@ export default function RecoveryListRoute() {
       view: "awaiting-approval",
       approvalPage: String(page),
     });
+  const viewUrl = (view: RecoveryView) =>
+    view === "awaiting-approval"
+      ? approvalsUrl()
+      : awaitingApproval
+        ? "/app/recoveries?" + new URLSearchParams({ ...embed, delivery: view })
+        : recoveryListUrl({ ...data.history.filters, delivery: view, cursor: null }, embed);
   const afterHeader = (
     <>
       <RecoveryViewTabs
-        view={data.view}
-        historyUrl={"/app/recoveries?" + new URLSearchParams(embed)}
-        approvalsUrl={approvalsUrl()}
+        view={awaitingApproval ? "awaiting-approval" : (data.history.filters.delivery ?? "confirmed")}
+        viewUrl={viewUrl}
         merchantUi={merchantUi}
       />
       {actionResult && (
@@ -120,6 +127,7 @@ export default function RecoveryListRoute() {
           merchantUi={merchantUi}
           busy={busy}
           approvalsUrl={approvalsUrl}
+          embed={embed}
         />
       ) : (
         <RecoveryListContent
