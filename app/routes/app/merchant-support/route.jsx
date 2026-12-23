@@ -19,6 +19,7 @@ import {
   merchantUiContext,
   createMerchantI18n,
   merchantUiLocaleQuery,
+  shopifyAdminUiLocale,
 } from "@/utils/merchant-i18n";
 import {
   archiveReadMerchantSystemUpdates,
@@ -60,9 +61,11 @@ export async function loader({
     requestedView === "updates" || requestedView === "archived"
       ? requestedView
       : "conversation";
+  const adminLocale = shopifyAdminUiLocale(request);
   const support = await readMerchantSupportMessages({
     shopId: shop.id,
     view,
+    systemUpdateLanguageTag: adminLocale,
     page: Number(url.searchParams.get("page") ?? "1"),
     pageSize:
       view === "conversation"
