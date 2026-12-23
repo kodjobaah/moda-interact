@@ -140,7 +140,7 @@ describe("commercial page method budgets", () => {
     },
   );
   it.each([1, 100, 10_000])(
-    "uses five promotion page methods for a catalogue of %i translated offers",
+    "uses six promotion page methods for a catalogue of %i translated offers",
     async (count) => {
       const offers = Array.from({ length: count }, (_, index) => ({
         id: `campaign-${index}`,
@@ -155,6 +155,7 @@ describe("commercial page method budgets", () => {
         promotionalCreditGrants: [],
       }));
       const database = {
+        $queryRaw: vi.fn().mockResolvedValue([]),
         promotionCampaign: {
           count: vi.fn(async (query: { where: unknown }) => {
             expect(query.where).toBeDefined();
@@ -188,6 +189,7 @@ describe("commercial page method budgets", () => {
       );
       expect(page.offers).toHaveLength(count === 1 ? 1 : count % 6 || 6);
       expect(page.offersPagination.page).toBe(Math.ceil(count / 6));
+      expect(database.$queryRaw).toHaveBeenCalledOnce();
       expect(database.promotionCampaign.count).toHaveBeenCalledOnce();
       expect(database.promotionCampaign.findMany).toHaveBeenCalledOnce();
       expect(
@@ -202,7 +204,7 @@ describe("commercial page method budgets", () => {
           branch: "promotion_page",
           catalogueSize: count,
           suppliedContext: true,
-          pageDataMethods: 5,
+          pageDataMethods: 6,
           returnedRows: page.offers.length,
         }) + "\n",
       );

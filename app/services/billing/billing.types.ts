@@ -299,7 +299,14 @@ export type MerchantBalanceFacts = {
 export type MerchantCapacityFacts = MerchantBalanceFacts & {
   selection:
     | import("@prisma/client").Prisma.MerchantPromotionSelectionGetPayload<{
-        include: { promotionalCreditGrant: { include: { campaign: true } } };
+        include: {
+          promotionalCreditGrant: {
+            include: {
+              campaign: true;
+              billingPeriod: { select: { periodEnd: true; status: true } };
+            };
+          };
+        };
       }>
     | null;
   topUpConfiguration: MerchantRecoveryCapacityState["topUpConfiguration"];

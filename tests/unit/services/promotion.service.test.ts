@@ -38,6 +38,7 @@ function campaign(overrides = {}) {
       },
     ],
     scope: "GLOBAL",
+    eligibilityType: "STANDARD",
     quantity: 25,
     startsAt: new Date("2026-09-01T00:00:00.000Z"),
     expiresAt: new Date("2026-09-30T00:00:00.000Z"),
@@ -50,6 +51,95 @@ function campaign(overrides = {}) {
 }
 
 describe("promotion service", () => {
+  it.each([true, false])(
+    "binds the launch grant to the verified first term (eligible=%s)",
+    async (eligible) => {
+      const period = {
+        id: "period-1",
+        planId: "plan-1",
+        periodStart: new Date("2026-09-10T12:00:00.000Z"),
+        periodEnd: new Date("2026-10-10T12:00:00.000Z"),
+      };
+      const tx = {
+        subscription: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: "subscription-1",
+            status: "ACTIVE",
+            planId: period.planId,
+            providerSubscriptionId: "shopify-subscription",
+            currentPeriodStart: period.periodStart,
+            currentPeriodEnd: period.periodEnd,
+            trialEndsAt: null,
+            plan: { active: true },
+            shop: { status: "ACTIVE" },
+            billingPeriod: {
+              ...period,
+              shopId: "shop-1",
+              subscriptionId: "subscription-1",
+              openingPlanId: period.planId,
+              planKindSnapshot: "PAID_METERED",
+              status: "OPEN",
+            },
+          }),
+        },
+        billingPeriod: {
+          findFirst: vi
+            .fn()
+            .mockResolvedValue(eligible ? null : { id: "prior-paid" }),
+        },
+        shopRemoval: { findUnique: vi.fn().mockResolvedValue(null) },
+        shop: { findUnique: vi.fn().mockResolvedValue(context()) },
+        promotionCampaign: {
+          findUnique: vi.fn().mockResolvedValue(
+            campaign({
+              scope: "PLAN",
+              targetPlanId: "plan-1",
+              quantity: 5,
+              eligibilityType: "FIRST_PAID_BILLING_CYCLE",
+            }),
+          ),
+        },
+        promotionalCreditGrant: {
+          upsert: vi.fn().mockResolvedValue({
+            id: "bonus",
+            quantity: 5,
+            reservedQuantity: 0,
+            committedQuantity: 0,
+          }),
+          update: vi.fn(),
+        },
+        merchantPromotionSelection: {
+          findUnique: vi.fn().mockResolvedValue(null),
+          upsert: vi.fn(),
+        },
+      };
+      const database = {
+        $transaction: vi.fn(async (callback) => callback(tx)),
+      };
+      if (eligible) {
+        await expect(
+          selectPromotionOffer("shop-1", "campaign-1", now, database as never),
+        ).resolves.toEqual({ campaignId: "campaign-1", remainingQuantity: 5 });
+        expect(tx.promotionalCreditGrant.upsert).toHaveBeenCalledWith(
+          expect.objectContaining({
+            create: {
+              campaignId: "campaign-1",
+              shopId: "shop-1",
+              quantity: 5,
+              billingPeriodId: period.id,
+            },
+            update: {},
+          }),
+        );
+      } else {
+        await expect(
+          selectPromotionOffer("shop-1", "campaign-1", now, database as never),
+        ).rejects.toMatchObject({ code: "PROMOTION_NOT_ELIGIBLE" });
+        expect(tx.promotionalCreditGrant.upsert).not.toHaveBeenCalled();
+      }
+    },
+  );
+
   it("projects selected, used, exhausted, expired, closed, and reopened history safely", () => {
     const reopenedAt = new Date("2026-09-13T12:01:00.000Z");
     const baseGrant = {
@@ -462,6 +552,7 @@ describe("promotion service", () => {
   it("returns only currently running campaigns targeted to the shop or its plan", async () => {
     const findMany = vi.fn().mockResolvedValue([campaign()]);
     const database = {
+      subscription: { findUnique: vi.fn().mockResolvedValue(null) },
       shop: { findUnique: vi.fn().mockResolvedValue(context()) },
       promotionCampaign: { findMany },
     };
@@ -532,6 +623,7 @@ describe("promotion service", () => {
         ]),
       );
       const database = {
+        subscription: { findUnique: vi.fn().mockResolvedValue(null) },
         shop: { findUnique: vi.fn().mockResolvedValue(context()) },
         promotionCampaign: { findMany },
       };
@@ -568,6 +660,7 @@ describe("promotion service", () => {
       }),
     ]);
     const database = {
+      subscription: { findUnique: vi.fn().mockResolvedValue(null) },
       shop: { findUnique: vi.fn().mockResolvedValue(context()) },
       promotionCampaign: { findMany },
     };
@@ -591,6 +684,7 @@ describe("promotion service", () => {
     async (_label, targeting) => {
       const findMany = vi.fn().mockResolvedValue([]);
       const database = {
+        subscription: { findUnique: vi.fn().mockResolvedValue(null) },
         shop: { findUnique: vi.fn().mockResolvedValue(context()) },
         promotionCampaign: { findMany },
       };
@@ -639,6 +733,7 @@ describe("promotion service", () => {
       }),
     ]);
     const database = {
+      subscription: { findUnique: vi.fn().mockResolvedValue(null) },
       shop: { findUnique: vi.fn().mockResolvedValue(context()) },
       promotionCampaign: { findMany },
     };
@@ -1256,6 +1351,7 @@ describe("promotion page and selection failure ownership", () => {
         { code: "P2010" },
       );
       const database = {
+        subscription: { findUnique: vi.fn().mockResolvedValue(null) },
         promotionCampaign: {
           count: vi.fn(async () => 0),
           findMany: vi.fn(async () => []),
