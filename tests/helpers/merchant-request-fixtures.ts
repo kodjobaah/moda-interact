@@ -29,7 +29,6 @@ export function merchantRows(domain = "merchant.myshopify.com") {
     recoveryDelayMinutes: 30,
     aiResponseDelayMinutes: 0,
     recoveryOfferMode: "NONE",
-    fixedShopifyDiscountId: null,
     followUpEnabled: false,
     followUpDelayMinutes: null,
     notifyOnInitialRecoveryOutreach: false,

@@ -19,7 +19,7 @@ const merchantAttemptSelect = {
   customerRespondedAt: true,
   outboundMessageId: true,
   configuredOfferMode: true,
-  fixedShopifyDiscountId: true,
+  fixedDiscountId: true,
   offerSnapshot: true,
   outboundMessage: {
     select: {

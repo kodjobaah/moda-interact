@@ -148,7 +148,6 @@ describe("initial recovery outreach preference persistence", () => {
       where: { shopId: "shop-123" },
       data: expect.objectContaining({
         recoveryOfferMode: "FIXED",
-        fixedShopifyDiscountId: "a",
       }),
     });
   });

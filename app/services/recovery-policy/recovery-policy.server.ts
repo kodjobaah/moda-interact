@@ -17,7 +17,7 @@ type RecoveryPolicyValue = {
   recoveryDelayMinutes: number;
   recoveryOfferMode: RecoveryOfferMode;
   selectedDiscountIds?: string[];
-  fixedShopifyDiscountId?: string | null;
+  fixedDiscountId?: string | null;
   followUpEnabled: boolean;
   followUpDelayMinutes?: number | null;
 };
@@ -40,19 +40,17 @@ function toPolicy(
   value: RecoveryPolicyValue,
   source: "MERCHANT" | "ADMIN_OVERRIDE",
 ) {
-  return parseEffectiveRecoveryPolicy({
+  return {
     recoveryDelayMinutes: value.recoveryDelayMinutes,
     recoveryOfferMode: value.recoveryOfferMode,
     fixedShopifyDiscountId:
       value.recoveryOfferMode === "FIXED"
-        ? (value.selectedDiscountIds?.[0] ??
-          value.fixedShopifyDiscountId ??
-          null)
+        ? (value.selectedDiscountIds?.[0] ?? value.fixedDiscountId ?? null)
         : null,
     followUpEnabled: value.followUpEnabled,
     followUpDelayMinutes: value.followUpDelayMinutes ?? null,
     source,
-  });
+  };
 }
 
 export async function loadRecoveryPolicySnapshot(
@@ -77,9 +75,13 @@ export async function loadRecoveryPolicySnapshot(
     throw error;
   });
   if (!settings) throw new RecoveryPolicyValidationError("SETTINGS_NOT_FOUND");
-  const merchant = toPolicy(settings, "MERCHANT");
-  const effective = override ? toPolicy(override, "ADMIN_OVERRIDE") : merchant;
   const discounts = catalogue?.discounts ?? [];
+  const selectedDiscountIds = discounts
+    .filter((discount) => discount.isAvailable)
+    .map((discount) => discount.id)
+    .sort(compareAscii);
+  const merchant = toPolicy({ ...settings, selectedDiscountIds }, "MERCHANT");
+  const effective = override ? toPolicy(override, "ADMIN_OVERRIDE") : merchant;
   return {
     merchant,
     notifyOnInitialRecoveryOutreach:
@@ -89,10 +91,7 @@ export async function loadRecoveryPolicySnapshot(
     overrideActive: Boolean(override),
     catalogueStatus: catalogue?.status ?? "UNAVAILABLE",
     catalogueGeneration: catalogue?.syncGeneration ?? 0,
-    selectedDiscountIds: discounts
-      .filter((discount) => discount.isAvailable)
-      .map((discount) => discount.id)
-      .sort(compareAscii),
+    selectedDiscountIds,
     discounts: discounts.map((discount) => ({
       id: discount.id,
       title: discount.title,
@@ -109,7 +108,7 @@ export async function loadRecoveryPolicySnapshot(
       lastSeenSyncGeneration: discount.lastSeenSyncGeneration,
     })),
     merchantFixedDiscount: resolveFixedIdentity(
-      settings.fixedShopifyDiscountId,
+      merchant.fixedShopifyDiscountId,
       catalogue?.discounts ?? [],
     ),
     effectiveFixedDiscount: resolveFixedIdentity(
@@ -249,8 +248,9 @@ export async function saveMerchantRecoveryPolicy(
 
     if (
       !selectionsChanged &&
-      revisionOf(toPolicy(current, "MERCHANT")) ===
-        revisionOf(toPolicy(policy, "MERCHANT")) &&
+      revisionOf(
+        toPolicy({ ...current, selectedDiscountIds: previousIds }, "MERCHANT"),
+      ) === revisionOf(toPolicy(policy, "MERCHANT")) &&
       current.notifyOnInitialRecoveryOutreach ===
         notifyOnInitialRecoveryOutreach
     )
@@ -279,10 +279,6 @@ export async function saveMerchantRecoveryPolicy(
         ),
         recoveryDelayMinutes: policy.recoveryDelayMinutes,
         recoveryOfferMode: policy.recoveryOfferMode,
-        fixedShopifyDiscountId:
-          policy.recoveryOfferMode === "FIXED"
-            ? (policy.selectedDiscountIds[0] ?? null)
-            : null,
         followUpEnabled: policy.followUpEnabled,
         followUpDelayMinutes: policy.followUpDelayMinutes,
         notifyOnInitialRecoveryOutreach,
