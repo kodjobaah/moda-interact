@@ -74,7 +74,10 @@ async function lockedContext(
     select: { id: true, status: true, customerId: true },
   });
   if (!owned) return refused("not_found", 404);
-  if (owned.customerId && await findPendingCustomerErasure(tx, shopId, owned.customerId)) {
+  if (
+    owned.customerId &&
+    (await findPendingCustomerErasure(tx, shopId, owned.customerId))
+  ) {
     return refused("not_found", 404);
   }
   const shop = await tx.$queryRaw<TrustedRecoveryShop[]>(Prisma.sql`
@@ -451,7 +454,7 @@ export async function admitRecoveryHumanSend(
               trigger: "POST_WINDOW_FOLLOW_UP",
               status: "PENDING",
               configuredOfferMode: initial.configuredOfferMode,
-              fixedShopifyDiscountId: initial.fixedShopifyDiscountId,
+              fixedDiscountId: initial.fixedDiscountId,
               offerSnapshot:
                 initial.offerSnapshot === null
                   ? Prisma.JsonNull

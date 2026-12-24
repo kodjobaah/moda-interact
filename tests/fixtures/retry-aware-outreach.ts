@@ -7,7 +7,7 @@ import type { OutreachHistoryRow } from "../../app/services/recoveries/outreach-
 
 export type AttemptFixture = MerchantOutreachAttempt & {
   configuredOfferMode: "NONE" | "FIXED" | "AI_BEST_APPLICABLE";
-  fixedShopifyDiscountId: string | null;
+  fixedDiscountId: string | null;
   offerSnapshot: Record<string, string> | null;
 };
 export const scope: MerchantOutreachScope = {
@@ -60,7 +60,7 @@ export function outreachAttempt(
         : null,
     deliveryRetryIntent: null,
     configuredOfferMode: "NONE",
-    fixedShopifyDiscountId: null,
+    fixedDiscountId: null,
     offerSnapshot: null,
     ...changes,
   };

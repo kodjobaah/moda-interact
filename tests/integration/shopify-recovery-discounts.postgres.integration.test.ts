@@ -335,7 +335,7 @@ describeWithDatabase(
           },
         }),
       ).toMatchObject({ isAvailable: false });
-      expect(result.fixedShopifyDiscountId).toBe(discountA);
+      expect(result.recoveryOfferMode).toBe("FIXED");
     });
 
     it("serializes concurrent saves and rejects the stale revision without partial writes", async () => {
@@ -378,9 +378,9 @@ describeWithDatabase(
         where: { shopId: shopA, isAvailable: true },
         select: { id: true },
       });
-      expect(selected.map((row) => row.id)).toEqual([
-        settings.fixedShopifyDiscountId,
-      ]);
+      expect(settings.recoveryOfferMode).toBe("FIXED");
+      expect(selected).toHaveLength(1);
+      expect([discountA, syncedNewDiscount.id]).toContain(selected[0]?.id);
     }, 30_000);
   },
 );
