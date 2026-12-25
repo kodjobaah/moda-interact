@@ -28,6 +28,8 @@ import {
   type OutreachHistoryRow,
 } from "./outreach-history-wire";
 
+import { contactNamesAndEmail, contactPhone } from "./recovery-contact.server";
+
 export type RecoveryDetailDatabase = {
   $queryRaw<T>(query: Prisma.Sql): Promise<T>;
 };
@@ -104,11 +106,9 @@ async function ownedRecovery(
   if (!validDetailId(shopId) || !validDetailId(recoveryId)) return null;
   const rows = await db.$queryRaw<OwnedRecovery[]>(Prisma.sql`
     SELECT r."id", c."id" AS "customerId", v."id" AS "conversationId",
-      c."firstName", c."lastName", c."email", r."status", r."totalPrice", r."currency", r."lineItems",
+      ${contactNamesAndEmail}, r."status", r."totalPrice", r."currency", r."lineItems",
       r.generation AS cycle, ${recoveryWasResumed} AS "checkoutResumed",
-      (SELECT CASE WHEN count(DISTINCT p.phone) = 1 THEN min(p.phone)
-                   WHEN count(*) = 0 THEN c.phone END
-       FROM commerce."CustomerPhone" p WHERE p."customerId" = c.id AND p."endedAt" IS NULL) AS phone,
+      ${contactPhone} AS phone,
       v."controlMode"::text AS "controlMode", v."controlRevision", v."languageTag" AS "conversationLanguageTag",
       v."languageSource"::text AS "conversationLanguageSource",
       (SELECT m."content" FROM "commerce"."RecoveryOutreachAttempt" a
