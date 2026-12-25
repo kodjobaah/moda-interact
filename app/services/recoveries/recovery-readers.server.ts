@@ -16,6 +16,13 @@ import {
 } from "./recovery-visibility.server";
 import { readPendingDeliveryRetries } from "./recovery-retry-list.server";
 
+import {
+  contactEmail,
+  contactFirstName,
+  contactLastName,
+  contactNamesAndEmail,
+} from "./recovery-contact.server";
+
 type Reader = Pick<Prisma.TransactionClient, "$queryRaw">;
 export type RecoveryListRow = {
   id: string;
@@ -145,8 +152,8 @@ export async function readRecoveryPage(
   // Explicit escape character avoids dependence on SQL string/backslash configuration.
   const pattern = `%${query.q.replace(/[!%_]/g, (character) => `!${character}`)}%`;
   const search = query.q
-    ? Prisma.sql`AND (c."firstName" ILIKE ${pattern} ESCAPE '!' OR c."lastName" ILIKE ${pattern} ESCAPE '!'
-    OR BTRIM(CONCAT_WS(' ', NULLIF(BTRIM(c."firstName"), ''), NULLIF(BTRIM(c."lastName"), ''))) ILIKE ${pattern} ESCAPE '!' OR c."email" ILIKE ${pattern} ESCAPE '!')`
+    ? Prisma.sql`AND (${contactFirstName} ILIKE ${pattern} ESCAPE '!' OR ${contactLastName} ILIKE ${pattern} ESCAPE '!'
+    OR BTRIM(CONCAT_WS(' ', NULLIF(BTRIM(${contactFirstName}), ''), NULLIF(BTRIM(${contactLastName}), ''))) ILIKE ${pattern} ESCAPE '!' OR ${contactEmail} ILIKE ${pattern} ESCAPE '!')`
     : Prisma.empty;
   const seek = !boundary
     ? Prisma.empty
@@ -172,7 +179,7 @@ export async function readRecoveryPage(
   >(Prisma.sql`
     SELECT r."id", r."status", r."totalPrice"::text AS "totalPrice", r."currency", r."detectedAt",
       (r."admissionBlockReason" IS NOT DISTINCT FROM 'RECOVERY_CAPACITY_EXHAUSTED') AS "creditsExhausted",
-      c."id" AS "customerId", c."firstName", c."lastName", c."email"
+      c."id" AS "customerId", ${contactNamesAndEmail}
       ${query.delivery ? Prisma.sql`, r.generation AS cycle, ${recoveryWasResumed} AS "checkoutResumed"` : Prisma.empty}
     FROM commerce."CheckoutRecovery" r
     LEFT JOIN commerce."Customer" c ON c."id" = r."customerId" AND c."shopId" = r."shopId"

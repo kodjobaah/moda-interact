@@ -446,7 +446,7 @@ it.skipIf(!useDisposablePostgres && !fixtureDatabaseUrl)(
         `CREATE TABLE "${schema}"."Customer" (id text PRIMARY KEY, "shopId" text, "firstName" text, "lastName" text, email text)`,
       );
       await client.query(
-        `CREATE TABLE "${schema}"."CheckoutRecovery" (id text PRIMARY KEY, "shopId" text, "customerId" text, status "${schema}"."CheckoutRecoveryStatus", "detectedAt" timestamp(3), "totalPrice" numeric, currency text, "admissionBlockReason" text, "messageSentAt" timestamp(3))`,
+        `CREATE TABLE "${schema}"."CheckoutRecovery" (id text PRIMARY KEY, "shopId" text, "customerId" text, status "${schema}"."CheckoutRecoveryStatus", "detectedAt" timestamp(3), "totalPrice" numeric, currency text, "admissionBlockReason" text, "messageSentAt" timestamp(3), "checkoutContactSnapshot" jsonb)`,
       );
       await client.query(
         `CREATE INDEX ON "${schema}"."CheckoutRecovery" ("shopId", "detectedAt", id)`,
@@ -549,6 +549,10 @@ it.skipIf(!useDisposablePostgres && !fixtureDatabaseUrl)(
       await client.query(
         `INSERT INTO "${schema}"."ConversationMessage" VALUES ('legacy','OUTBOUND','DELIVERED','legacy-wamid','2026-09-10T12:01:00Z',NULL)`,
       );
+      await client.query(
+        `UPDATE "${schema}"."CheckoutRecovery" SET "checkoutContactSnapshot" = $1::jsonb WHERE id = 'r9'`,
+        [JSON.stringify({ firstName: "Henry", lastName: "Test", email: null, phone: null })],
+      );
       const sqls: Prisma.Sql[] = [];
       const db = {
         $queryRaw: async (sql: Prisma.Sql) => {
@@ -593,6 +597,10 @@ it.skipIf(!useDisposablePostgres && !fixtureDatabaseUrl)(
         db,
       );
       expect(first.items.map((row) => row.id)).toEqual(["r9", "r8"]);
+      expect(first.items[0]?.customer).toEqual({ displayName: "Henry Test", email: null });
+      expect(
+        (await readRecoveryPage("shop-a", normalize("q=henry%20test"), db)).items.map((row) => row.id),
+      ).toEqual(["r9"]);
       // Cursor row removal must not require a lookup or lose subsequent ties.
       await client.query(
         `DELETE FROM "${schema}"."CheckoutRecovery" WHERE id='r8'`,
@@ -613,7 +621,7 @@ it.skipIf(!useDisposablePostgres && !fixtureDatabaseUrl)(
         (
           await readRecoveryPage("shop-a", normalize("q=ADA%20lovelace"), db)
         ).items.map((row) => row.id),
-      ).toEqual(["r9", "r7"]);
+      ).toEqual(["r7"]);
       expect(
         (
           await readRecoveryPage("shop-a", normalize("q=%25_%21"), db)
