@@ -6,6 +6,7 @@ import { assertActiveShop } from "@/services/shop/shop-access-policy";
 import { getMerchantRequestContext } from "@/services/shop/merchant-request-context.server";
 import { persistShopifyOnboardingMilestone } from "@/services/billing/onboarding-milestone.server";
 import { enqueueSubscriptionActivatedDiscountSyncBestEffort } from "@/services/discounts/shopify-discount-lifecycle.service";
+import { activatePendingStoreCategoryBestEffort } from "@/services/store-profile/store-category-activation.server";
 import { ensureOnboardingRecoveryTemplatesBestEffort } from "@/services/recoveries/onboarding-template-assignments.server";
 import { logBillingBoundaryFailure } from "@/services/billing/providers/shopify-billing-diagnostics.server";
 
@@ -22,6 +23,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
   });
 
   if (shop.onboardingCompleted === true) {
+    await activatePendingStoreCategoryBestEffort({
+      shopId: shop.id,
+      stage: "onboarding_resume",
+    });
     await enqueueSubscriptionActivatedDiscountSyncBestEffort(shop.id, {
       initialOnly: true,
     });
@@ -85,6 +90,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
   }
 
   await persistShopifyOnboardingMilestone(shop.id);
+  await activatePendingStoreCategoryBestEffort({
+    shopId: shop.id,
+    stage: "onboarding_resume",
+  });
   await enqueueSubscriptionActivatedDiscountSyncBestEffort(shop.id, {
     initialOnly: true,
   });

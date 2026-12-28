@@ -11,7 +11,10 @@ import {
   createStoreCategoryPromptContext,
   renderStoreCategoryPromptTemplate,
 } from "@modainteract/moda-interact-shared/commerce";
-import { resolveShopifyCommerceEnvironment } from "./store-category-activation.server";
+import {
+  canPublishInitialStoreCategory,
+  resolveShopifyCommerceEnvironment,
+} from "./store-category-activation.server";
 import { createStoreCategoryPromptSourceContext } from "./store-category-prompt-provenance";
 
 export type StoreCategorySelectionInput = {
@@ -259,7 +262,16 @@ export async function selectPendingStoreCategory(
 
     const nextGeneration = input.expectedPendingSelectionGeneration + 1;
 
-    if (profile.activeCategoryId !== null) {
+    const publishNow =
+      profile.activeCategoryId !== null ||
+      canPublishInitialStoreCategory(
+        await tx.subscription.findUnique({
+          where: { shopId: input.shopId },
+          select: { status: true, planId: true },
+        }),
+      );
+
+    if (publishNow) {
       const contentHash = createHash("sha256")
         .update(prepared.promptText, "utf8")
         .digest("hex");

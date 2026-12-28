@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   listSelectableStoreCategories: vi.fn(),
   loadStoreProfile: vi.fn(),
   merchantUiContext: vi.fn(),
+  activatePendingStoreCategoryBestEffort: vi.fn(),
 }));
 
 vi.mock("@/services/feature-preferences/access.server", () => ({
@@ -40,13 +41,23 @@ vi.mock("@/services/feature-preferences/settings-read-context.server", () => ({
   loadSettingsReadContext: mocks.loadSettingsReadContext,
 }));
 
+vi.mock("@/services/store-profile/store-category-activation.server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/store-profile/store-category-activation.server")>()),
+  activatePendingStoreCategoryBestEffort: mocks.activatePendingStoreCategoryBestEffort,
+}));
+vi.mock("@/services/shopify-consent/consent-activation.server", () => ({
+  loadConsentActivation: vi.fn(),
+}));
+vi.mock("@/shopify.server", () => ({ apiKey: "fixture-api-key" }));
+
 import { loader } from "@/routes/app/recovery-settings/route";
 
 describe("AI response delay settings loader", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.settingsAccess.mockResolvedValue({
-      shop: { id: "authenticated-shop" },
+      shop: { id: "authenticated-shop", domain: "merchant.example" },
+      merchant: { authentication: { admin: {} } },
       session: { id: "session" },
       settings: { aiResponseDelayMinutes: 7 },
     });
@@ -81,10 +92,43 @@ describe("AI response delay settings loader", () => {
     expect(result.aiResponseDelayMinutes).toBe(7);
   });
 
+  it("publishes a stranded category for an existing active plan and reloads the profile", async () => {
+    const category = { id: "apparel", displayName: "Apparel" };
+    mocks.loadSettingsReadContext.mockResolvedValue({
+      subscription: { status: "ACTIVE", planId: "growth" },
+      settings: { aiResponseDelayMinutes: 7 },
+    });
+    mocks.loadStoreProfile
+      .mockResolvedValueOnce({
+        activeCategory: null,
+        pendingCategory: category,
+        pendingState: "PENDING_PUBLICATION",
+        pendingSelectionGeneration: 3,
+      })
+      .mockResolvedValueOnce({ activeCategory: category, pendingCategory: null });
+    mocks.activatePendingStoreCategoryBestEffort.mockResolvedValue({
+      kind: "ACTIVATED",
+      categoryId: "apparel",
+      promptRevisionId: "shop-revision",
+    });
+
+    const result = await loader({
+      request: new Request("https://merchant.example/app/recovery-settings"),
+    } as never);
+
+    expect(mocks.activatePendingStoreCategoryBestEffort).toHaveBeenCalledExactlyOnceWith({
+      shopId: "authenticated-shop",
+      stage: "recovery_settings",
+      expectedPendingSelectionGeneration: 3,
+    });
+    expect(result.storeProfile).toMatchObject({ activeCategory: category, pendingCategory: null });
+  });
+
   it("uses zero when the shop has no persisted settings yet", async () => {
     mocks.loadSettingsReadContext.mockResolvedValue({ settings: null });
     mocks.settingsAccess.mockResolvedValue({
-      shop: { id: "authenticated-shop" },
+      shop: { id: "authenticated-shop", domain: "merchant.example" },
+      merchant: { authentication: { admin: {} } },
       session: { id: "session" },
       settings: null,
     });

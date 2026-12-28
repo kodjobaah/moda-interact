@@ -12,6 +12,10 @@ import {
   listSelectableStoreCategories,
   loadStoreProfile,
 } from "@/services/store-profile/store-category.server";
+import {
+  activatePendingStoreCategoryBestEffort,
+  canPublishInitialStoreCategory,
+} from "@/services/store-profile/store-category-activation.server";
 import { loadSettingsReadContext } from "@/services/feature-preferences/settings-read-context.server";
 import { loadConsentActivation } from "@/services/shopify-consent/consent-activation.server";
 import { apiKey } from "@/shopify.server";
@@ -20,8 +24,8 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   const { shop, session, merchant } = await settingsAccess(request, context);
   const readContext = await loadSettingsReadContext(merchant);
   const merchantUi = merchantUiContext(shop, session, request);
-  const [storeCategories, storeProfile, whatsappActivation] = await Promise.all(
-    [
+  const [storeCategories, savedStoreProfile, whatsappActivation] =
+    await Promise.all([
       listSelectableStoreCategories(merchantUi.locale),
       loadStoreProfile(shop.id, merchantUi.locale),
       loadConsentActivation({
@@ -29,8 +33,26 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
         shopDomain: shop.domain,
         apiKey,
       }),
-    ],
-  );
+    ]);
+  let storeProfile = savedStoreProfile;
+  if (
+    storeProfile?.pendingState === "PENDING_PUBLICATION" &&
+    !storeProfile.activeCategory &&
+    canPublishInitialStoreCategory(readContext.subscription)
+  ) {
+    const activation = await activatePendingStoreCategoryBestEffort({
+      shopId: shop.id,
+      stage: "recovery_settings",
+      expectedPendingSelectionGeneration:
+        storeProfile.pendingSelectionGeneration,
+    });
+    if (
+      activation?.kind === "ACTIVATED" ||
+      activation?.kind === "ALREADY_ACTIVE"
+    ) {
+      storeProfile = await loadStoreProfile(shop.id, merchantUi.locale);
+    }
+  }
   const merchantKnowledge = await loadMerchantKnowledge(
     shop.id,
     undefined,

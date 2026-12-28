@@ -61,9 +61,11 @@ vi.mock(
 );
 vi.mock(
   "../../../app/services/store-profile/store-category-activation.server",
-  () => ({
-    activateInitialPendingStoreCategoryIfEligible:
-      mocks.activateInitialCategory,
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("../../../app/services/store-profile/store-category-activation.server")
+    >()),
+    activatePendingStoreCategoryBestEffort: mocks.activateInitialCategory,
   }),
 );
 vi.mock("../../../app/services/shop/shop.service", () => ({
@@ -249,7 +251,13 @@ describe("billing callback activation", () => {
     expect(mocks.prepareFreeActivation).toHaveBeenCalledWith("shop-1", "free");
     expect(mocks.syncSubscription).toHaveBeenCalledWith("shop-1", initialToken);
     expect(mocks.completeFreeActivation).toHaveBeenCalledWith("shop-1", "free");
-    expect(mocks.activateInitialCategory).not.toHaveBeenCalled();
+    expect(mocks.activateInitialCategory).toHaveBeenCalledWith({
+      shopId: "shop-1",
+      stage: "after_subscription_commit",
+    });
+    expect(mocks.completeFreeActivation.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.activateInitialCategory.mock.invocationCallOrder[0]!,
+    );
     expect(
       mocks.scheduleInitialFreeReconciliationIfCurrent,
     ).not.toHaveBeenCalled();
@@ -340,13 +348,17 @@ describe("billing callback activation", () => {
     expect(mocks.prepareFreeActivation).not.toHaveBeenCalled();
   });
 
-  it("does not invoke optional Store Category activation during Free onboarding", async () => {
-    mocks.activateInitialCategory.mockRejectedValue(
-      new Error("stale optional category"),
-    );
+  it("preserves successful Free onboarding when the optional category cannot be published", async () => {
+    mocks.activateInitialCategory.mockResolvedValue(null);
+
     await runLoader("free");
-    expect(mocks.activateInitialCategory).not.toHaveBeenCalled();
+
+    expect(mocks.activateInitialCategory).toHaveBeenCalledWith({
+      shopId: "shop-1",
+      stage: "after_subscription_commit",
+    });
     expect(mocks.completeFreeActivation).toHaveBeenCalledWith("shop-1", "free");
+    expect(mocks.redirect).toHaveBeenCalledWith("/app");
   });
 
   it("emits retry persistence failure separately and preserves the original throw", async () => {
@@ -673,7 +685,13 @@ describe("billing callback activation", () => {
       "growth",
     );
     expect(mocks.syncSubscription).toHaveBeenCalledWith("shop-1", paidToken);
-    expect(mocks.activateInitialCategory).not.toHaveBeenCalled();
+    expect(mocks.activateInitialCategory).toHaveBeenCalledWith({
+      shopId: "shop-1",
+      stage: "after_subscription_commit",
+    });
+    expect(mocks.syncSubscription.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.activateInitialCategory.mock.invocationCallOrder[0]!,
+    );
     expect(mocks.completeFreeActivation).not.toHaveBeenCalled();
     expect(mocks.completeFreeActivation).not.toHaveBeenCalled();
     expect(mocks.enqueueReconcile).toHaveBeenCalledWith(

@@ -9,6 +9,10 @@ import { enqueueBillingSubscriptionReconcileBestEffort } from "@/services/billin
 import { assertActiveShop } from "@/services/shop/shop-access-policy";
 import { getMerchantRequestContext } from "@/services/shop/merchant-request-context.server";
 import { persistShopifyOnboardingMilestone } from "@/services/billing/onboarding-milestone.server";
+import {
+  activatePendingStoreCategoryBestEffort,
+  canPublishInitialStoreCategory,
+} from "@/services/store-profile/store-category-activation.server";
 import { ensureOnboardingRecoveryTemplatesBestEffort } from "@/services/recoveries/onboarding-template-assignments.server";
 import {
   classifyBillingVerificationFailure,
@@ -278,6 +282,10 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
         activation.plan.id,
       )
     ) {
+      await activatePendingStoreCategoryBestEffort({
+        shopId: shop.id,
+        stage: "after_subscription_commit",
+      });
       await enqueueBillingSubscriptionReconcileBestEffort({
         shopId: shop.id,
         subscriptionId: subscription!.id,
@@ -317,6 +325,12 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
           error,
         });
         throw error;
+      }
+      if (completed) {
+        await activatePendingStoreCategoryBestEffort({
+          shopId: shop.id,
+          stage: "after_subscription_commit",
+        });
       }
       if (completed?.nextReconcileAt) {
         await enqueueBillingSubscriptionReconcileBestEffort({
@@ -383,7 +397,13 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
     verification.status === "ACTIVE_SUBSCRIPTION" &&
     verification.subscription?.planHandle === requestedPlanHandle;
   if (freshInitialProjection) {
-    await billingService.syncSubscription(shop.id);
+    const subscription = await billingService.syncSubscription(shop.id);
+    if (canPublishInitialStoreCategory(subscription)) {
+      await activatePendingStoreCategoryBestEffort({
+        shopId: shop.id,
+        stage: "after_subscription_commit",
+      });
+    }
     return redirect("/app");
   }
 

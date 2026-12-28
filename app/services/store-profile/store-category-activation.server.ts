@@ -6,8 +6,10 @@ import {
   Prisma,
   SubscriptionProjectionStatus,
   type PrismaClient,
+  type Subscription,
 } from "@prisma/client";
 import db from "@/db.server";
+import { logBillingBoundaryFailure } from "@/services/billing/providers/shopify-billing-diagnostics.server";
 import { resolveDeploymentEnvironmentName } from "@/services/otel/otel.runtime";
 
 export type InitialStoreCategoryActivationResult =
@@ -123,6 +125,17 @@ export async function publishStoreCategoryPromptRevisionInTransaction(input: {
   };
 }
 
+export function canPublishInitialStoreCategory(
+  subscription: Pick<Subscription, "status" | "planId"> | null,
+): boolean {
+  return (
+    subscription !== null &&
+    subscription.planId !== null &&
+    (subscription.status === SubscriptionProjectionStatus.ACTIVE ||
+      subscription.status === SubscriptionProjectionStatus.TRIALING)
+  );
+}
+
 export async function activateInitialPendingStoreCategoryIfEligible(
   input: {
     shopId: string;
@@ -140,12 +153,7 @@ export async function activateInitialPendingStoreCategoryIfEligible(
       where: { shopId: input.shopId },
       select: { status: true, planId: true },
     });
-    if (
-      !subscription ||
-      (subscription.status !== SubscriptionProjectionStatus.ACTIVE &&
-        subscription.status !== SubscriptionProjectionStatus.TRIALING) ||
-      subscription.planId === null
-    )
+    if (!canPublishInitialStoreCategory(subscription))
       return { kind: "SUBSCRIPTION_NOT_ACTIVE" };
 
     const profile = await tx.commerceShopProfile.findUnique({
@@ -209,4 +217,24 @@ export async function activateInitialPendingStoreCategoryIfEligible(
       promptRevisionId: publication.promptRevisionId,
     };
   });
+}
+
+export async function activatePendingStoreCategoryBestEffort(input: {
+  shopId: string;
+  stage: "after_subscription_commit" | "onboarding_resume" | "recovery_settings";
+  expectedPendingSelectionGeneration?: number;
+}): Promise<InitialStoreCategoryActivationResult | null> {
+  const { stage, ...selection } = input;
+  try {
+    return await activateInitialPendingStoreCategoryIfEligible(selection);
+  } catch (error) {
+    logBillingBoundaryFailure({
+      event: "billing.initial_category_activation.failed",
+      operation: "activate_initial_pending_store_category",
+      stage,
+      shopId: input.shopId,
+      error,
+    });
+    return null;
+  }
 }

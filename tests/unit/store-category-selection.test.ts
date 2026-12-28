@@ -80,6 +80,7 @@ const makeStore = ({
     },
   };
   const tx = {
+    subscription: { findUnique: vi.fn().mockResolvedValue(null) },
     $queryRaw: vi
       .fn<(query: { sql: string }) => Promise<Array<{ id: string }>>>()
       .mockResolvedValue([{ id: "shop-1" }]),
@@ -235,6 +236,45 @@ const select = (
   );
 
 describe("pending Store Category selection", () => {
+  it.each(["ACTIVE", "TRIALING"] as const)(
+    "publishes a first category immediately on an eligible %s plan",
+    async (status) => {
+      const { client, tx, state } = makeStore({});
+      tx.subscription.findUnique.mockResolvedValue({ status, planId: "growth" });
+
+      await expect(select(client)).resolves.toMatchObject({
+        activeCategoryId: "category-home",
+        activePromptRevisionId: "draft-1",
+        pendingCategoryId: null,
+        pendingPromptRevisionId: null,
+        pendingSelectionGeneration: 1,
+      });
+      expect(state.draft).toMatchObject({ status: "PUBLISHED" });
+      expect(state.configurations).toEqual([
+        expect.objectContaining({ activePromptRevisionId: "draft-1" }),
+      ]);
+    },
+  );
+
+  it("publishes the existing pending draft when the merchant saves on an active plan", async () => {
+    const { client, tx, state } = makeStore({});
+    await select(client);
+    tx.subscription.findUnique.mockResolvedValue({
+      status: "ACTIVE",
+      planId: "growth",
+    });
+
+    await expect(select(client, 1)).resolves.toMatchObject({
+      activeCategoryId: "category-home",
+      activePromptRevisionId: "draft-1",
+      pendingCategoryId: null,
+      pendingPromptRevisionId: null,
+      pendingSelectionGeneration: 2,
+    });
+    expect(tx.commerceAgentPromptRevision.create).toHaveBeenCalledTimes(1);
+    expect(state.draft).toMatchObject({ status: "PUBLISHED" });
+  });
+
   it("accepts an enabled Admin-authored category even when no Shopify localization keys exist", async () => {
     const { client, state } = makeStore({ latestRevisionNumber: 1 });
     state.category.slug = "not-localized";

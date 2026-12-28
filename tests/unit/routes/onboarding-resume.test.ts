@@ -14,6 +14,10 @@ const mocks = vi.hoisted(() => ({
   syncDiscounts: vi.fn(),
 }));
 
+vi.mock("../../../app/services/store-profile/store-category-activation.server", () => ({
+  activatePendingStoreCategoryBestEffort: vi.fn(),
+}));
+
 vi.mock("../../../app/shopify.server", () => ({
   authenticate: { admin: mocks.authenticateAdmin },
 }));

@@ -90,7 +90,7 @@ vi.mock("../../app/services/billing/billing.service", () => ({
 }));
 vi.mock(
   "../../app/services/store-profile/store-category-activation.server",
-  () => ({ activateInitialPendingStoreCategoryIfEligible: ports.activate }),
+  () => ({ activatePendingStoreCategoryBestEffort: ports.activate }),
 );
 vi.mock("../../app/services/billing/onboarding-milestone.server", () => ({
   persistShopifyOnboardingMilestone: ports.milestone,
