@@ -5,8 +5,9 @@ import Breadcrumbs from "@/components/dashboard/Breadcrumbs";
 import { billingService } from "@/services/billing/billing.service";
 import { assertActiveShop } from "@/services/shop/shop-access-policy";
 import { createMerchantI18n, merchantUiContext } from "@/utils/merchant-i18n";
+import { useEffect } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
-import { useLoaderData } from "react-router";
+import { useLoaderData, useNavigation, useRevalidator } from "react-router";
 import {
   canAccessMerchantSurface,
   getMerchantDeniedRedirect,
@@ -21,6 +22,8 @@ const logger = createLogger({
   serviceName: "moda-interact",
   environment: resolveDeploymentEnvironmentName(),
 });
+const TOP_UP_STATUS_REFRESH_MS = 15_000;
+const TOP_UP_STATUS_REFRESH_WINDOW_MS = 5 * 60_000;
 
 function durableLifecycleState(
   subscription: import("@prisma/client").Subscription | null,
@@ -210,6 +213,40 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
 export default function BillingOptionsPage() {
   const data = useLoaderData<typeof loader>();
+  const { state: navigationState } = useNavigation();
+  const { state: revalidationState, revalidate } = useRevalidator();
+  const latestPendingPurchaseTime = Math.max(
+    0,
+    ...(data.topUp?.unresolvedPurchases ?? [])
+      .filter((purchase) => purchase.usageReportState !== "NEEDS_ATTENTION")
+      .map((purchase) => Date.parse(purchase.createdAt)),
+  );
+
+  useEffect(() => {
+    const refreshUntil =
+      latestPendingPurchaseTime + TOP_UP_STATUS_REFRESH_WINDOW_MS;
+    if (
+      navigationState !== "idle" ||
+      revalidationState !== "idle" ||
+      Date.now() >= refreshUntil
+    ) {
+      return;
+    }
+    const timer = setInterval(() => {
+      if (Date.now() >= refreshUntil) {
+        clearInterval(timer);
+      } else if (document.visibilityState === "visible") {
+        void revalidate();
+      }
+    }, TOP_UP_STATUS_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [
+    latestPendingPurchaseTime,
+    navigationState,
+    revalidationState,
+    revalidate,
+  ]);
+
   const i18n = createMerchantI18n(data.merchantUi);
   const providerSubscription =
     data.commercial?.status === "ACTIVE_SUBSCRIPTION"
