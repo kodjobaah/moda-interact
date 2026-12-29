@@ -30,7 +30,7 @@ export const loader = async ({
   const merchant = await getMerchantRequestContext({ request, context });
   const {
     shop,
-    authentication: { session },
+    authentication: { redirect, session },
   } = merchant;
   const pathname = new URL(request.url).pathname;
   const isMerchantSupport =
@@ -49,6 +49,7 @@ export const loader = async ({
     assertActiveShop(shop, {
       route: pathname,
       redirectTo: "/app/merchant-support",
+      redirectInsideShopify: redirect,
     });
   }
 

@@ -6,6 +6,7 @@ import { shopService } from "./shop.service";
 export async function continueShopifyReinstall(
   shop: Pick<Shop, "id" | "shopifyShopId">,
   sessionShop: string,
+  redirectInsideShopify: (path: string) => Response,
 ): Promise<never> {
   const admission = await shopService.beginReinstallReconciliation(
     shop.id,
@@ -18,5 +19,5 @@ export async function continueShopifyReinstall(
     const query = new URLSearchParams({ shop: sessionShop });
     throw redirect(`/auth/login?${query.toString()}`);
   }
-  throw redirect("/app/reinstalling");
+  throw redirectInsideShopify("/app/reinstalling");
 }

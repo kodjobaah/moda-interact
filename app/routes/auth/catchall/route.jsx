@@ -6,7 +6,7 @@ import { continueShopifyReinstall } from "@/services/shop/shopify-reinstall.serv
 export const loader = async (
   /** @type {import("react-router").LoaderFunctionArgs} */ { request },
 ) => {
-  const { admin, session } = await authenticate.admin(request);
+  const { admin, redirect, session } = await authenticate.admin(request);
 
   if (admin && session) {
     // Authentication entry explicitly refreshes provider profile and provisioning.
@@ -15,7 +15,7 @@ export const loader = async (
       sessionShop: session.shop,
     });
     if (shop.status === "UNINSTALLED") {
-      await continueShopifyReinstall(shop, session.shop);
+      await continueShopifyReinstall(shop, session.shop, redirect);
     }
   }
 

@@ -23,6 +23,7 @@ export async function loader(
     route: "/app/billing/select",
     capability: "manage-billing",
     redirectTo: "/app/merchant-support",
+    redirectInsideShopify: redirect,
   });
   const scalar = await merchant.readSubscription();
   const subscription =

@@ -7,6 +7,10 @@ const routeSource = await readFile(
 );
 
 const authenticateAdmin = vi.fn();
+const redirectInsideShopify = vi.fn(
+  (path: string) =>
+    new Response(null, { status: 302, headers: { Location: path } }),
+);
 const resolveShopifyShop = vi.fn();
 const getReinstallSubscription = vi.fn();
 const retryReinstallReconciliation = vi.fn();
@@ -59,6 +63,7 @@ beforeEach(() => {
   authenticateAdmin.mockResolvedValue({
     admin: { id: "shopify-admin" },
     session: { shop: "merchant.myshopify.com" },
+    redirect: redirectInsideShopify,
   });
   resolveShopifyShop.mockResolvedValue({
     id: "shop-1",
@@ -82,6 +87,7 @@ describe("reinstalling route", () => {
     await expect(
       loader(loaderArgs("https://example.test/app/reinstalling")),
     ).rejects.toBeInstanceOf(Response);
+    expect(redirectInsideShopify).toHaveBeenCalledExactlyOnceWith("/app");
     expect(getReinstallSubscription).not.toHaveBeenCalled();
   });
 
@@ -162,6 +168,9 @@ describe("reinstalling route", () => {
 
     expect(error).toBeInstanceOf(Response);
     expect((error as Response).headers.get("Location")).toBe(
+      "/app/reinstalling",
+    );
+    expect(redirectInsideShopify).toHaveBeenCalledExactlyOnceWith(
       "/app/reinstalling",
     );
     expect(retryReinstallReconciliation).toHaveBeenCalledWith("shop-1");

@@ -21,6 +21,7 @@ function fixture(options: { tokenResponse?: () => Promise<Response> } = {}) {
     platform: "SHOPIFY",
     status: "ACTIVE",
     uninstalledAt: null,
+    reinstallPendingAt: null as Date | null,
   };
   const rows = new Map<string, Row>([
     [
@@ -277,6 +278,53 @@ describe("App Shopify offline authentication coordination", () => {
     expect(session?.shop).toBe(app.domain);
     expect(app.counts.commits).toBe(1);
   });
+
+  it.each([
+    "/app/reinstalling",
+    "/app/reinstalling.data",
+    "/app/reinstalling/_.data",
+  ])(
+    "authenticates the Retry POST at %s using the new session",
+    async (path) => {
+      const app = fixture();
+      app.shop.status = "UNINSTALLED";
+      app.shop.reinstallPendingAt = new Date();
+      const retry = new Request(
+        "https://app.example.test" + path + "?shop=" + app.domain,
+        { method: "POST" },
+      );
+
+      const session = await app.coordination.withAdminAuthentication(
+        retry,
+        () => app.coordination.sessionStorage.loadSession("sdk-session-id"),
+      );
+
+      expect(session?.shop).toBe(app.domain);
+      expect(app.counts.commits).toBe(1);
+    },
+  );
+
+  it.each<[string, Date | null]>([
+    ["/app/reinstalling", null],
+    ["/app/billing/options", new Date()],
+  ])(
+    "does not admit an unrelated or unmarked reinstall POST to %s",
+    async (path, pendingAt) => {
+      const app = fixture();
+      app.shop.status = "UNINSTALLED";
+      app.shop.reinstallPendingAt = pendingAt;
+      const authenticate = vi.fn();
+      const post = new Request(
+        "https://app.example.test" + path + "?shop=" + app.domain,
+        { method: "POST" },
+      );
+
+      await expect(
+        app.coordination.withAdminAuthentication(post, authenticate),
+      ).rejects.toMatchObject({ code: "INVALID_SESSION" });
+      expect(authenticate).not.toHaveBeenCalled();
+    },
+  );
 
   it("provides the offline session binding while the SDK authenticates a signed App Proxy request", async () => {
     const app = fixture();

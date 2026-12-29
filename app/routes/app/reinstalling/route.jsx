@@ -1,11 +1,13 @@
 import { getMerchantRequestContext } from "@/services/shop/merchant-request-context.server";
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
 import { boundary } from "@shopify/shopify-app-react-router/server";
+import { useEffect } from "react";
 import {
   Form,
   Link,
-  redirect,
+  redirect as routerRedirect,
   useLoaderData,
+  useRevalidator,
   useRouteError,
 } from "react-router";
 import { apiKey } from "@/shopify.server";
@@ -19,13 +21,14 @@ export async function loader(
   const merchant = await getMerchantRequestContext({ request, context });
   const {
     shop,
-    authentication: { session },
+    authentication: { redirect, session },
   } = merchant;
 
   if (shop.status === "ACTIVE") throw redirect("/app");
   if (shop.status === "SUSPENDED") throw redirect("/app/merchant-support");
   if (shop.status !== "UNINSTALLED" || !shop.reinstallPendingAt) {
-    throw redirect("/auth/login");
+    const query = new URLSearchParams({ shop: session.shop });
+    throw routerRedirect(`/auth/login?${query.toString()}`);
   }
 
   const subscription = await shopService.getReinstallSubscription(shop.id);
@@ -43,7 +46,7 @@ export async function action(
   const merchant = await getMerchantRequestContext({ request, context });
   const {
     shop,
-    authentication: { session },
+    authentication: { redirect, session },
   } = merchant;
   const formData = await request.formData();
   if (formData.get("intent") !== "retry") throw redirect("/app/reinstalling");
@@ -53,7 +56,7 @@ export async function action(
     await enqueueBillingSubscriptionReconcileBestEffort(admission.schedule);
   } else if (admission.kind === "AUTHENTICATION_REQUIRED") {
     const query = new URLSearchParams({ shop: session.shop });
-    throw redirect(`/auth/login?${query.toString()}`);
+    throw routerRedirect(`/auth/login?${query.toString()}`);
   }
   throw redirect("/app/reinstalling");
 }
@@ -61,31 +64,41 @@ export async function action(
 export default function ReinstallingRoute() {
   const { apiKey, state, merchantUi } = useLoaderData();
   const i18n = createMerchantI18n(merchantUi);
-  const content =
-    state === "pending" ? (
-      <s-page heading={i18n.t("reinstalling.pendingTitle")}>
+  const { state: revalidationState, revalidate } = useRevalidator();
+  const pending = state === "pending";
+
+  useEffect(() => {
+    if (!pending || revalidationState !== "idle") return;
+    const timer = setTimeout(() => void revalidate(), 5_000);
+    return () => clearTimeout(timer);
+  }, [pending, revalidationState, revalidate]);
+
+  return (
+    <AppProvider embedded apiKey={apiKey}>
+      <s-page
+        heading={i18n.t(
+          pending ? "reinstalling.pendingTitle" : "reinstalling.failedTitle",
+        )}
+      >
         <s-section>
-          <p>{i18n.t("reinstalling.pendingDescription")}</p>
-        </s-section>
-      </s-page>
-    ) : (
-      <s-page heading={i18n.t("reinstalling.failedTitle")}>
-        <s-section>
-          <p>{i18n.t("reinstalling.failedDescription")}</p>
-          <Form method="post">
-            <input type="hidden" name="intent" value="retry" />
-            <button type="submit">{i18n.t("reinstalling.retry")}</button>
-          </Form>
+          <p>
+            {i18n.t(
+              pending
+                ? "reinstalling.pendingDescription"
+                : "reinstalling.failedDescription",
+            )}
+          </p>
+          {!pending && (
+            <Form method="post">
+              <input type="hidden" name="intent" value="retry" />
+              <button type="submit">{i18n.t("reinstalling.retry")}</button>
+            </Form>
+          )}
           <Link to="/app/merchant-support">
             {i18n.t("reinstalling.contactSupport")}
           </Link>
         </s-section>
       </s-page>
-    );
-
-  return (
-    <AppProvider embedded apiKey={apiKey}>
-      {content}
     </AppProvider>
   );
 }

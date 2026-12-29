@@ -601,7 +601,13 @@ export function createCoordinatedShopifyAuthentication(
 
     const shop = await database.shop.findUnique({
       where: { domain: integrationDomain },
-      select: { id: true, domain: true, platform: true, status: true },
+      select: {
+        id: true,
+        domain: true,
+        platform: true,
+        status: true,
+        reinstallPendingAt: true,
+      },
     });
 
     if (shop && shop.platform !== "SHOPIFY") statusFailure();
@@ -610,17 +616,22 @@ export function createCoordinatedShopifyAuthentication(
       options.surface === "webhook" ||
       (options.surface === "admin" && isOAuthCallback(options.request!));
 
-    // An embedded page launch after a managed reinstall can have no session.
-    // The SDK still verifies the launch and exchanges its token with Shopify.
-    const isReinstallPage =
+    // Shopify still verifies the launch and the pending reinstall's Retry form.
+    const request = options.request;
+    const isReinstallRequest =
       shop?.status === "UNINSTALLED" &&
       options.surface === "admin" &&
-      options.request?.method === "GET";
+      (request?.method === "GET" ||
+        (request?.method === "POST" &&
+          shop.reinstallPendingAt != null &&
+          /^\/app\/reinstalling(?:\/|\.data|\/_\.data)?$/.test(
+            new URL(request.url).pathname,
+          )));
     if (
       shop &&
       shop.status !== "ACTIVE" &&
       !isBootstrapRequest &&
-      !isReinstallPage
+      !isReinstallRequest
     )
       statusFailure();
     if (shop && shop.status === "ACTIVE") {
@@ -652,7 +663,7 @@ export function createCoordinatedShopifyAuthentication(
         provider.withSdkInstallationSessionLock(
           integrationDomain,
           async (context) => {
-            if (!isReinstallPage) return work(context);
+            if (!isReinstallRequest) return work(context);
 
             // A previous page launch may already have stored the new session
             // while billing reconciliation still has the shop as UNINSTALLED.

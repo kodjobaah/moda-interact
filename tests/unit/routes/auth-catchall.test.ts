@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const authenticateAdmin = vi.fn();
+const redirectInsideShopify = vi.fn(
+  (path: string) =>
+    new Response(null, { status: 302, headers: { Location: path } }),
+);
 const resolveShopifyShop = vi.fn();
 const beginReinstallReconciliation = vi.fn();
 const enqueueBillingSubscriptionReconcileBestEffort = vi.fn();
@@ -29,6 +33,7 @@ beforeEach(() => {
   authenticateAdmin.mockResolvedValue({
     admin: { id: "shopify-admin" },
     session: { shop: "merchant.myshopify.com" },
+    redirect: redirectInsideShopify,
   });
   resolveShopifyShop.mockResolvedValue({
     id: "shop-1",
@@ -79,6 +84,9 @@ describe("auth catchall reinstall gate", () => {
     expect((error as Response).headers.get("Location")).toBe(
       "/app/reinstalling",
     );
+    expect(redirectInsideShopify).toHaveBeenCalledExactlyOnceWith(
+      "/app/reinstalling",
+    );
     expect(enqueueBillingSubscriptionReconcileBestEffort).toHaveBeenCalledWith(
       reconciliation,
     );
@@ -108,6 +116,7 @@ describe("auth catchall reinstall gate", () => {
     expect((error as Response).headers.get("Location")).toBe(
       "/auth/login?shop=merchant.myshopify.com",
     );
+    expect(redirectInsideShopify).not.toHaveBeenCalled();
     expect(
       enqueueBillingSubscriptionReconcileBestEffort,
     ).not.toHaveBeenCalled();

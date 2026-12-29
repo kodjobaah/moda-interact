@@ -113,9 +113,55 @@ describe("merchant request context", () => {
         next,
       ),
     ).rejects.toBe(redirect);
-    expect(continueShopifyReinstall).toHaveBeenCalledWith(shop, shop.domain);
+    expect(continueShopifyReinstall).toHaveBeenCalledWith(
+      shop,
+      shop.domain,
+      fixture.redirect,
+    );
     expect(next).not.toHaveBeenCalled();
   });
+  it.each(["/app", "/app.data"])(
+    "uses Shopify's redirect when %s is reopened during reinstall",
+    async (path) => {
+      const args = {
+        ...input(),
+        request: new Request(
+          "https://app.test" + path + "?shop=merchant.myshopify.com",
+        ),
+      };
+      const shop = {
+        ...fixture.rows.shop,
+        status: "UNINSTALLED" as const,
+        reinstallPendingAt: new Date("2026-12-29T00:00:00Z"),
+      };
+      fixture.snapshot.mockResolvedValue({ ...fixture.rows, shop });
+      const embeddedRedirect = new Response(null, {
+        status: 302,
+        headers: {
+          Location: "/app/reinstalling?shop=merchant.myshopify.com&embedded=1",
+        },
+      });
+      fixture.redirect.mockReturnValueOnce(embeddedRedirect);
+      const next = vi.fn();
+
+      await expect(
+        merchantPageContextMiddleware(
+          {
+            ...args,
+            params: {},
+            url: new URL(args.request.url),
+            pattern: "/app",
+          },
+          next,
+        ),
+      ).rejects.toBe(embeddedRedirect);
+      expect(fixture.redirect).toHaveBeenCalledExactlyOnceWith(
+        "/app/reinstalling",
+      );
+      expect(continueShopifyReinstall).not.toHaveBeenCalled();
+      expect(next).not.toHaveBeenCalled();
+    },
+  );
   it("isolates HTTP contexts and tenants", async () => {
     const a = await getMerchantRequestContext(input());
     await getMerchantRequestContext(input());

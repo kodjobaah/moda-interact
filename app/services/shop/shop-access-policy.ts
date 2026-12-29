@@ -8,6 +8,7 @@ export type ShopAccessContext = {
   route: string;
   capability?: string;
   redirectTo: string;
+  redirectInsideShopify?: (path: string) => Response;
 };
 
 export function assertActiveShop(
@@ -19,7 +20,8 @@ export function assertActiveShop(
   }
 
   if (shop.status === "UNINSTALLED" && shop.reinstallPendingAt) {
-    throw redirect("/app/reinstalling");
+    const redirectToReinstall = context.redirectInsideShopify ?? redirect;
+    throw redirectToReinstall("/app/reinstalling");
   }
 
   throw redirect(context.redirectTo);

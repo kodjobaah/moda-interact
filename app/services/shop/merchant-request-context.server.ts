@@ -57,10 +57,12 @@ async function resolveContext(
     refresh &&
     request.method === "GET" &&
     shop.status === "UNINSTALLED" &&
-    !shop.reinstallPendingAt &&
-    new URL(request.url).pathname.replace(/\/$/, "") === "/app"
+    /^\/app(?:\/|\.data|\/_\.data)?$/.test(new URL(request.url).pathname)
   ) {
-    await continueShopifyReinstall(shop, session.shop);
+    if (shop.reinstallPendingAt) {
+      throw authentication.redirect("/app/reinstalling");
+    }
+    await continueShopifyReinstall(shop, session.shop, authentication.redirect);
   }
   let subscription = seed ? Promise.resolve(seed.subscription) : undefined;
   let settings = seed ? Promise.resolve(seed.settings) : undefined;

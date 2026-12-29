@@ -103,6 +103,7 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
     route: "/app/billing/callback",
     capability: "sync-billing",
     redirectTo: "/app/merchant-support",
+    redirectInsideShopify: redirect,
   });
 
   const url = new URL(request.url);
