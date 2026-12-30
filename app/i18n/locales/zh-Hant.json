@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "未傳送",
   "recoveryDetail.sendStatus.UNKNOWN": "尚未確認送達",
   "recoveryDetail.windowClosedHelp": "只有在客戶最後一則訊息發出後的24小時內，才能傳送自由格式的WhatsApp回覆。請等待客戶的新訊息，或在符合條件時使用已核准的跟進範本。",
+  "recoveryDetail.replyTooLong": "請縮短回覆，使其符合 WhatsApp 訊息長度限制。",
   "recoveryDetail.replyDisabledPlaceholder": "無法回覆",
   "recoveryDetail.controlEntitlementUnavailable": "無法接管對話：此商店沒有有效的結帳挽回訊息權限。",
   "recoveryDetail.controlAlreadySelected": "對話控制權已變更，請重新整理頁面。",

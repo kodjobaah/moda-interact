@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "Inte skickat",
   "recoveryDetail.sendStatus.UNKNOWN": "Leverans inte bekräftad",
   "recoveryDetail.windowClosedHelp": "Fria WhatsApp-svar får bara skickas inom 24 timmar efter kundens senaste meddelande. Vänta på ett nytt meddelande eller använd en godkänd uppföljning om det är tillåtet.",
+  "recoveryDetail.replyTooLong": "Korta ned svaret så att det får plats i WhatsApp-meddelandet.",
   "recoveryDetail.replyDisabledPlaceholder": "Svar inte tillgängligt",
   "recoveryDetail.controlEntitlementUnavailable": "Du kan inte ta över samtalet eftersom butiken saknar aktiv behörighet för återställningsmeddelanden.",
   "recoveryDetail.controlAlreadySelected": "Samtalskontrollen har redan ändrats. Uppdatera sidan.",

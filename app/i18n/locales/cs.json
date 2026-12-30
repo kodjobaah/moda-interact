@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "Nebylo odesláno",
   "recoveryDetail.sendStatus.UNKNOWN": "Doručení nebylo potvrzeno",
   "recoveryDetail.windowClosedHelp": "Volné odpovědi přes WhatsApp lze posílat jen 24 hodin po poslední zprávě zákazníka. Počkejte na další zprávu nebo použijte schválenou šablonu, pokud je dostupná.",
+  "recoveryDetail.replyTooLong": "Zkraťte odpověď, aby se vešla do zprávy WhatsApp.",
   "recoveryDetail.replyDisabledPlaceholder": "Odpověď není dostupná",
   "recoveryDetail.controlEntitlementUnavailable": "Převzetí není možné: obchod nemá aktivní oprávnění k odesílání zpráv pro obnovení košíku.",
   "recoveryDetail.controlAlreadySelected": "Řízení konverzace se již změnilo. Obnovte stránku.",

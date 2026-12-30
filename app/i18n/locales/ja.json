@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "未送信",
   "recoveryDetail.sendStatus.UNKNOWN": "配信は確認されていません",
   "recoveryDetail.windowClosedHelp": "WhatsAppで自由形式の返信を送信できるのは、顧客からの最後のメッセージから24時間以内です。新しいメッセージを待つか、利用可能な承認済みフォローアップを使用してください。",
+  "recoveryDetail.replyTooLong": "WhatsAppメッセージに収まるように返信を短くしてください。",
   "recoveryDetail.replyDisabledPlaceholder": "返信できません",
   "recoveryDetail.controlEntitlementUnavailable": "このストアには有効なチェックアウト回復メッセージの権限がないため、引き継ぎできません。",
   "recoveryDetail.controlAlreadySelected": "会話の制御が既に変更されています。更新してください。",

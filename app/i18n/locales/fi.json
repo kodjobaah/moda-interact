@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "Ei lähetetty",
   "recoveryDetail.sendStatus.UNKNOWN": "Toimitusta ei vahvistettu",
   "recoveryDetail.windowClosedHelp": "Vapaamuotoisia WhatsApp-vastauksia voi lähettää vain 24 tunnin kuluessa asiakkaan viimeisestä viestistä. Odota uutta viestiä tai käytä hyväksyttyä seurantaviestiä, jos se on sallittu.",
+  "recoveryDetail.replyTooLong": "Lyhennä vastausta, jotta se mahtuu WhatsApp-viestiin.",
   "recoveryDetail.replyDisabledPlaceholder": "Vastaus ei ole käytettävissä",
   "recoveryDetail.controlEntitlementUnavailable": "Keskustelua ei voi ottaa haltuun: kaupalla ei ole voimassa olevaa oikeutta palautusviesteihin.",
   "recoveryDetail.controlAlreadySelected": "Keskustelun hallinta on jo muuttunut. Päivitä näkymä.",

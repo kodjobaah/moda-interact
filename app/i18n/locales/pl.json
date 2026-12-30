@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "Nie wysłano",
   "recoveryDetail.sendStatus.UNKNOWN": "Dostarczenie niepotwierdzone",
   "recoveryDetail.windowClosedHelp": "Swobodne odpowiedzi WhatsApp można wysyłać tylko przez 24 godziny od ostatniej wiadomości klienta. Poczekaj na nową wiadomość lub użyj zatwierdzonego szablonu, jeśli jest dostępny.",
+  "recoveryDetail.replyTooLong": "Skróć odpowiedź, aby zmieściła się w wiadomości WhatsApp.",
   "recoveryDetail.replyDisabledPlaceholder": "Odpowiedź niedostępna",
   "recoveryDetail.controlEntitlementUnavailable": "Nie można przejąć rozmowy: sklep nie ma aktywnego uprawnienia do wiadomości odzyskiwania koszyka.",
   "recoveryDetail.controlAlreadySelected": "Sterowanie rozmową już się zmieniło. Odśwież stronę.",

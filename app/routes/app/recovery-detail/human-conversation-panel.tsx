@@ -201,10 +201,12 @@ export function HumanConversationPanel({
     );
   };
   const reply = (kind: "HUMAN_TEXT" | "RECOVERY_FOLLOW_UP_TEMPLATE") => {
+    const textBody = body.trim();
     if (
       !conversation ||
       send.state !== "idle" ||
       sendGate.current ||
+      (kind === "HUMAN_TEXT" && (!textBody || textBody.length > (conversation.merchantReplyMaxLength ?? 4000))) ||
       (kind === "RECOVERY_FOLLOW_UP_TEMPLATE" &&
         !templates.some((row) => row.id === variant))
     )
@@ -218,7 +220,7 @@ export function HumanConversationPanel({
         expectedControlRevision: conversation.controlRevision,
         idempotencyKey: idempotencyKey.current,
         ...(kind === "HUMAN_TEXT"
-          ? { textBody: body }
+          ? { textBody }
           : { templateVariantId: variant }),
       },
       send,

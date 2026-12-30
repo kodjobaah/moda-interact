@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "Gönderilmedi",
   "recoveryDetail.sendStatus.UNKNOWN": "Teslimat doğrulanmadı",
   "recoveryDetail.windowClosedHelp": "Serbest biçimli WhatsApp yanıtları yalnızca müşterinin son mesajından sonraki 24 saat içinde gönderilebilir. Yeni bir mesaj bekleyin veya uygunsa onaylı takip şablonu kullanın.",
+  "recoveryDetail.replyTooLong": "Yanıtı WhatsApp mesajına sığacak şekilde kısaltın.",
   "recoveryDetail.replyDisabledPlaceholder": "Yanıt kullanılamıyor",
   "recoveryDetail.controlEntitlementUnavailable": "Mağazanın etkin sepet kurtarma mesajlaşma yetkisi olmadığı için konuşma devralınamıyor.",
   "recoveryDetail.controlAlreadySelected": "Konuşma kontrolü zaten değişti. Sayfayı yenileyin.",

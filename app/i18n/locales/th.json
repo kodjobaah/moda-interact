@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "ไม่ได้ส่ง",
   "recoveryDetail.sendStatus.UNKNOWN": "ยังไม่ได้รับการยืนยันการส่ง",
   "recoveryDetail.windowClosedHelp": "สามารถส่งข้อความตอบกลับ WhatsApp แบบอิสระได้ภายใน 24 ชั่วโมงหลังข้อความล่าสุดของลูกค้าเท่านั้น โปรดรอข้อความใหม่หรือใช้เทมเพลตติดตามที่ได้รับอนุมัติเมื่อมีสิทธิ์",
+  "recoveryDetail.replyTooLong": "ย่อคำตอบให้สั้นลงเพื่อให้พอดีกับข้อความ WhatsApp",
   "recoveryDetail.replyDisabledPlaceholder": "ไม่สามารถตอบกลับได้",
   "recoveryDetail.controlEntitlementUnavailable": "ไม่สามารถรับช่วงการสนทนาได้ เพราะร้านค้าไม่มีสิทธิ์ใช้งานข้อความกู้คืนตะกร้าที่มีผลอยู่",
   "recoveryDetail.controlAlreadySelected": "การควบคุมการสนทนาเปลี่ยนไปแล้ว โปรดรีเฟรช",

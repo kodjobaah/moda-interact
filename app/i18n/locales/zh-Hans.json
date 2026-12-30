@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "未发送",
   "recoveryDetail.sendStatus.UNKNOWN": "送达尚未确认",
   "recoveryDetail.windowClosedHelp": "只有在客户最后一条消息发出后的24小时内，才能发送自由格式的WhatsApp回复。请等待客户发送新消息，或在符合条件时使用已批准的跟进模板。",
+  "recoveryDetail.replyTooLong": "请缩短回复，使其符合 WhatsApp 消息长度限制。",
   "recoveryDetail.replyDisabledPlaceholder": "无法回复",
   "recoveryDetail.controlEntitlementUnavailable": "无法接管对话：此商店没有有效的结账挽回消息权限。",
   "recoveryDetail.controlAlreadySelected": "对话控制权已发生变化，请刷新页面。",

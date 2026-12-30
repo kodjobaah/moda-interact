@@ -46,6 +46,10 @@ export function MerchantReplyComposer({
   if (terminal) return null;
   const human = conversation.controlMode === "HUMAN";
   const canSend = human && !suspended && !busy;
+  const replyLimit = conversation.merchantReplyMaxLength ?? 4000;
+  const draftLength = body.trim().length;
+  const replyUnavailable = replyLimit === 0;
+  const draftTooLong = !replyUnavailable && draftLength > replyLimit;
   const safeTemplates = templates.filter(
     (template) =>
       !template.purpose || template.purpose === "FOLLOW_UP_NO_OFFER",
@@ -78,11 +82,20 @@ export function MerchantReplyComposer({
             id="human-reply"
             dir="auto"
             rows={3}
-            maxLength={4000}
             value={body}
-            disabled={busy}
+            disabled={busy || replyUnavailable}
+            aria-invalid={draftTooLong}
+            aria-describedby="human-reply-length"
             onChange={(event) => onBodyChange(event.target.value)}
           />
+          <p id="human-reply-length" className="recovery-detail__muted" role={draftTooLong || replyUnavailable ? "alert" : undefined}>
+            {replyUnavailable ? t("recoveryDetail.replyDisabledPlaceholder") : (
+              <>
+                {draftLength} / {replyLimit}
+                {draftTooLong && <> {t("recoveryDetail.replyTooLong")}</>}
+              </>
+            )}
+          </p>
           {translationAction && merchantLocale && (
             <MessageTranslation
               action={translationAction}
@@ -92,7 +105,7 @@ export function MerchantReplyComposer({
               }
               merchantLocale={merchantLocale}
               onUse={onBodyChange}
-              disabled={!canSend}
+              disabled={!canSend || replyUnavailable}
               t={t}
             />
           )}
@@ -102,7 +115,7 @@ export function MerchantReplyComposer({
             </p>
             <button
               type="button"
-              disabled={!canSend || !body.trim()}
+              disabled={!canSend || replyUnavailable || !draftLength || draftTooLong}
               onClick={() => onReply("HUMAN_TEXT")}
             >
               {t("recoveryDetail.sendReply")}

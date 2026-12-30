@@ -29,9 +29,11 @@ import {
 } from "./outreach-history-wire";
 
 import { contactNamesAndEmail, contactPhone } from "./recovery-contact.server";
+import { merchantReplyMaxLength } from "./merchant-reply-limit.server";
 
 export type RecoveryDetailDatabase = {
   $queryRaw<T>(query: Prisma.Sql): Promise<T>;
+  whatsAppConversationWrapperActiveSlot?: Pick<typeof prisma.whatsAppConversationWrapperActiveSlot, "findMany">;
 };
 type Identity = { shopId: string; recoveryId: string };
 type PageInput = Identity & { cursor?: unknown; window?: unknown };
@@ -49,6 +51,10 @@ type OwnedRecovery = {
   totalPrice: Prisma.Decimal | null;
   currency: string | null;
   lineItems?: unknown;
+  checkoutUrl?: string | null;
+  shopDomain?: string;
+  brandName?: string | null;
+  merchantLanguageTag?: string | null;
   controlMode?: string | null;
   controlRevision?: number | null;
   lastCustomerInboundAt?: Date | null;
@@ -108,6 +114,8 @@ async function ownedRecovery(
     SELECT r."id", c."id" AS "customerId", v."id" AS "conversationId",
       ${contactNamesAndEmail}, r."status", r."totalPrice", r."currency", r."lineItems",
       r.generation AS cycle, ${recoveryWasResumed} AS "checkoutResumed",
+      r."checkoutUrl", shop."domain" AS "shopDomain",
+      shop."defaultLanguageTag" AS "merchantLanguageTag", brand."brandName",
       ${contactPhone} AS phone,
       v."controlMode"::text AS "controlMode", v."controlRevision", v."languageTag" AS "conversationLanguageTag",
       v."languageSource"::text AS "conversationLanguageSource",
@@ -131,6 +139,8 @@ async function ownedRecovery(
         WHERE a."merchantSendCommandId"=recent."id" ORDER BY a."createdAt" DESC LIMIT 1) AS "latestCommandModeration",
       r."detectedAt", r."messageSentAt", r."engagedAt", r."completedAt", r."expiredAt"
     FROM "commerce"."CheckoutRecovery" r
+    JOIN "commerce"."Shop" shop ON shop."id" = r."shopId"
+    LEFT JOIN "commerce"."ShopBrand" brand ON brand."shopId" = r."shopId"
     LEFT JOIN "commerce"."Customer" c ON c."id" = r."customerId" AND c."shopId" = r."shopId"
     LEFT JOIN "whatsapp"."Conversation" v ON v."checkoutRecoveryId" = r."id"
       AND v."type"='RECOVERY' AND (v."shopId" IS NULL OR v."shopId"=r."shopId")
@@ -157,7 +167,35 @@ export async function readRecoveryDetail(
 ) {
   const now = new Date();
   const row = await ownedRecovery(db, input, now);
-  return row ? projectDetail(row, input.shopId, now) : null;
+  return row ? projectOwnedDetail(db, row, input.shopId, now) : null;
+}
+
+async function projectOwnedDetail(db: RecoveryDetailDatabase, row: OwnedRecovery, shopId: string, now: Date) {
+  const detail = projectDetail(row, shopId, now);
+  const conversation = detail.conversation;
+  const slots = db.whatsAppConversationWrapperActiveSlot;
+  if (!conversation || conversation.controlMode !== "HUMAN" ||
+      !conversation.windowExpiresAt || Date.parse(conversation.windowExpiresAt) <= now.getTime() ||
+      conversation.humanMessagingStatus === "SUSPENDED" || !row.shopDomain || !slots) {
+    return { ...detail, conversation: conversation
+      ? { ...conversation, merchantReplyMaxLength: undefined }
+      : null };
+  }
+  const limit = await slots.findMany({
+    where: { audience: "SHARED" },
+    include: { definition: { include: { locales: true } } },
+  }).then((published) => merchantReplyMaxLength({
+    shopId,
+    conversationId: conversation.id,
+    shopDomain: row.shopDomain!,
+    brandName: row.brandName ?? null,
+    checkoutUrl: row.checkoutUrl ?? null,
+    customerFirstName: row.firstName,
+    conversationLanguageTag: conversation.languageTag,
+    merchantLanguageTag: row.merchantLanguageTag ?? null,
+    slots: published,
+  })).catch(() => 0);
+  return { ...detail, conversation: { ...conversation, merchantReplyMaxLength: limit } };
 }
 
 function projectDetail(row: OwnedRecovery, shopId: string, now: Date) {
@@ -299,7 +337,7 @@ export async function createRecoveryDetailReader(
   const owned = await ownedRecovery(db, trusted, now);
   if (!owned) return null;
   return {
-    detail: projectDetail(owned, trusted.shopId, now),
+    detail: await projectOwnedDetail(db, owned, trusted.shopId, now),
     readMessages: async (navigation: SectionNavigation = {}) => {
       const scope = detailCursorScope([
         "messages",

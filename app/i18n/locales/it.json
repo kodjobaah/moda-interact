@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "Non inviato",
   "recoveryDetail.sendStatus.UNKNOWN": "Consegna non confermata",
   "recoveryDetail.windowClosedHelp": "Le risposte WhatsApp libere sono consentite solo entro 24 ore dall’ultimo messaggio del cliente. Attendi un nuovo messaggio o usa un modello approvato se disponibile.",
+  "recoveryDetail.replyTooLong": "Accorcia la risposta per farla rientrare nel messaggio WhatsApp.",
   "recoveryDetail.replyDisabledPlaceholder": "Risposta non disponibile",
   "recoveryDetail.controlEntitlementUnavailable": "Impossibile assumere il controllo: il negozio non ha un’autorizzazione attiva per i messaggi di recupero.",
   "recoveryDetail.controlAlreadySelected": "Il controllo della conversazione è già cambiato. Aggiorna la pagina.",

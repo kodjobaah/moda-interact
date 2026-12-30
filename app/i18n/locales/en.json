@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "Not sent",
   "recoveryDetail.sendStatus.UNKNOWN": "Delivery not confirmed",
   "recoveryDetail.windowClosedHelp": "Free-form WhatsApp replies are limited to 24 hours after the latest customer message. Wait for a new message, or use an approved follow-up if eligible.",
+  "recoveryDetail.replyTooLong": "Shorten the reply to fit in WhatsApp.",
   "recoveryDetail.replyDisabledPlaceholder": "Reply unavailable",
   "recoveryDetail.controlEntitlementUnavailable": "Takeover is unavailable because this shop does not have an active Checkout Recovery messaging entitlement.",
   "recoveryDetail.controlAlreadySelected": "Conversation control has already changed. Refresh to see the current mode.",

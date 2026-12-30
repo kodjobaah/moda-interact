@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "Ikke sendt",
   "recoveryDetail.sendStatus.UNKNOWN": "Levering er ikke bekræftet",
   "recoveryDetail.windowClosedHelp": "Frie WhatsApp-svar kan kun sendes i 24 timer efter kundens seneste besked. Vent på en ny besked, eller brug en godkendt opfølgning, hvis det er tilladt.",
+  "recoveryDetail.replyTooLong": "Forkort svaret, så det kan være i WhatsApp-beskeden.",
   "recoveryDetail.replyDisabledPlaceholder": "Svar ikke tilgængeligt",
   "recoveryDetail.controlEntitlementUnavailable": "Du kan ikke overtage samtalen, fordi butikken ikke har aktiv adgang til beskeder om gendannelse af checkout.",
   "recoveryDetail.controlAlreadySelected": "Styringen af samtalen er allerede ændret. Opdater siden.",

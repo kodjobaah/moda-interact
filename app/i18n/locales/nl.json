@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "Niet verzonden",
   "recoveryDetail.sendStatus.UNKNOWN": "Aflevering niet bevestigd",
   "recoveryDetail.windowClosedHelp": "Vrije WhatsApp-antwoorden zijn alleen mogelijk binnen 24 uur na het laatste klantbericht. Wacht op een nieuw bericht of gebruik indien toegestaan een goedgekeurd sjabloon.",
+  "recoveryDetail.replyTooLong": "Kort het antwoord in zodat het in het WhatsApp-bericht past.",
   "recoveryDetail.replyDisabledPlaceholder": "Antwoord niet beschikbaar",
   "recoveryDetail.controlEntitlementUnavailable": "Overnemen is niet mogelijk: deze winkel heeft geen actief recht op herstelberichten.",
   "recoveryDetail.controlAlreadySelected": "Het gespreksbeheer is gewijzigd. Vernieuw de pagina.",

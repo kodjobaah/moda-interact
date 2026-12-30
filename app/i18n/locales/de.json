@@ -752,6 +752,7 @@
   "recoveryDetail.sendStatus.CANCELLED": "Nicht gesendet",
   "recoveryDetail.sendStatus.UNKNOWN": "Zustellung nicht bestätigt",
   "recoveryDetail.windowClosedHelp": "Freie WhatsApp-Antworten sind nur innerhalb von 24 Stunden nach der letzten Kundennachricht möglich. Warten Sie auf eine neue Nachricht oder nutzen Sie, falls zulässig, eine genehmigte Vorlage.",
+  "recoveryDetail.replyTooLong": "Kürzen Sie die Antwort, damit sie in die WhatsApp-Nachricht passt.",
   "recoveryDetail.replyDisabledPlaceholder": "Antwort nicht verfügbar",
   "recoveryDetail.controlEntitlementUnavailable": "Übernahme nicht möglich: Für diesen Shop besteht keine aktive Berechtigung für Checkout-Recovery-Nachrichten.",
   "recoveryDetail.controlAlreadySelected": "Die Gesprächssteuerung hat sich bereits geändert. Aktualisieren Sie die Ansicht.",
