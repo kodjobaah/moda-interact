@@ -23,7 +23,7 @@ const logger = createLogger({
   environment: resolveDeploymentEnvironmentName(),
 });
 const TOP_UP_STATUS_REFRESH_MS = 15_000;
-const TOP_UP_STATUS_REFRESH_WINDOW_MS = 5 * 60_000;
+const TOP_UP_NEEDS_ATTENTION_REFRESH_MS = 30_000;
 
 function durableLifecycleState(
   subscription: import("@prisma/client").Subscription | null,
@@ -215,33 +215,37 @@ export default function BillingOptionsPage() {
   const data = useLoaderData<typeof loader>();
   const { state: navigationState } = useNavigation();
   const { state: revalidationState, revalidate } = useRevalidator();
-  const latestPendingPurchaseTime = Math.max(
-    0,
-    ...(data.topUp?.unresolvedPurchases ?? [])
-      .filter((purchase) => purchase.usageReportState !== "NEEDS_ATTENTION")
-      .map((purchase) => Date.parse(purchase.createdAt)),
-  );
+  const unresolvedPurchases = data.topUp?.unresolvedPurchases ?? [];
+  const hasUnresolvedPurchases = unresolvedPurchases.length > 0;
+  // An Admin retry can advance a purchase long after it first needed attention.
+  const refreshMs = unresolvedPurchases.some(
+    (purchase) => purchase.usageReportState !== "NEEDS_ATTENTION",
+  )
+    ? TOP_UP_STATUS_REFRESH_MS
+    : TOP_UP_NEEDS_ATTENTION_REFRESH_MS;
 
   useEffect(() => {
-    const refreshUntil =
-      latestPendingPurchaseTime + TOP_UP_STATUS_REFRESH_WINDOW_MS;
     if (
+      !hasUnresolvedPurchases ||
       navigationState !== "idle" ||
-      revalidationState !== "idle" ||
-      Date.now() >= refreshUntil
+      revalidationState !== "idle"
     ) {
       return;
     }
-    const timer = setInterval(() => {
-      if (Date.now() >= refreshUntil) {
-        clearInterval(timer);
-      } else if (document.visibilityState === "visible") {
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") {
         void revalidate();
       }
-    }, TOP_UP_STATUS_REFRESH_MS);
-    return () => clearInterval(timer);
+    };
+    const timer = setInterval(refreshWhenVisible, refreshMs);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, [
-    latestPendingPurchaseTime,
+    hasUnresolvedPurchases,
+    refreshMs,
     navigationState,
     revalidationState,
     revalidate,
