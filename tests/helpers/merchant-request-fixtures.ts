@@ -8,6 +8,7 @@ export function merchantRows(domain = "merchant.myshopify.com") {
     id: domain,
     domain,
     shopifyShopId: "gid://shopify/Shop/1",
+    manualRecoveryApproval: false,
     platform: "SHOPIFY",
     status: "ACTIVE",
     onboardingCompleted: true,

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 
 import {
   CATALOGUE_KEYS,
+  SHOPIFY_ADMIN_LOCALE_HEADER,
   SUPPORTED_ADMIN_LOCALES,
   catalogues,
   createMerchantI18n,
@@ -341,6 +342,17 @@ describe("merchant UI internationalisation", () => {
     );
     const ui = merchantUiContext({ defaultLanguageTag: "fr" }, undefined, request);
     expect(ui.locale).toBe("en");
+  });
+
+  it("uses the supported profile language ahead of the launch URL and store language", () => {
+    const url = "https://example.test/app/recoveries?locale=ja";
+    const shop = { defaultLanguageTag: "de" };
+    const request = new Request(url, {
+      headers: { [SHOPIFY_ADMIN_LOCALE_HEADER]: "en-gb" },
+    });
+    expect(merchantUiContext(shop, { locale: "ja" }, request).locale).toBe("en-GB");
+    request.headers.set(SHOPIFY_ADMIN_LOCALE_HEADER, "invalid_locale");
+    expect(merchantUiContext(shop, { locale: "ja" }, request).locale).toBe("ja");
   });
 
   it("requires the commerce currency for money formatting", () => {

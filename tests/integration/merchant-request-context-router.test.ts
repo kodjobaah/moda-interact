@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import {
   createMemoryRouter,
   createStaticHandler,
@@ -6,6 +8,9 @@ import {
   type LoaderFunctionArgs,
 } from "react-router";
 import { merchantFixture } from "../helpers/merchant-request-fixtures";
+import MerchantNavigation from "../../app/components/dashboard/MerchantNavigation";
+import { RecoveryPage } from "../../app/routes/app/recoveries/RecoveryPage";
+import { withShopifyProfileLocale } from "../../app/utils/shopify-admin-locale.client";
 
 const fixture = merchantFixture();
 const lifecycleDatabase = {
@@ -413,3 +418,97 @@ it.each(["settings", "recoveries"])(
     );
   },
 );
+
+it("changes the sidebar and recovery pages with the Shopify profile on clean links", async () => {
+  const layout = await import("../../app/routes/app/route");
+  const recoveries = await import("../../app/routes/app/recoveries/route");
+  const settings = await import("../../app/routes/app/recovery-settings/route");
+  const handler = createStaticHandler([
+    {
+      id: "layout",
+      path: "/app",
+      middleware: layout.middleware,
+      loader: layout.loader,
+      children: [
+        { id: "recoveries", path: "recoveries", loader: recoveries.loader },
+        { id: "settings", path: "recovery-settings", loader: settings.loader },
+      ],
+    },
+  ]);
+  const location = new URL("https://app.test/app/recoveries");
+  const profile = { locale: "ja" };
+  vi.stubGlobal("window", { location, shopify: { config: profile } });
+
+  const fetchPage = withShopifyProfileLocale(async (input, init) => {
+    const dataRequest = new Request(input, init);
+    const url = new URL(dataRequest.url);
+    expect(url.searchParams.has("locale")).toBe(false);
+    url.pathname = url.pathname.replace(/\.data$/, "");
+    const request = new Request(url, { headers: dataRequest.headers });
+    const result = await handler.query(request, {
+      requestContext: new RouterContextProvider(),
+      generateMiddlewareResponse: async (query) =>
+        Response.json(await query(request)),
+    });
+    expect(result).toBeInstanceOf(Response);
+    return result as Response;
+  });
+
+  async function openPage(path: string) {
+    const response = await fetchPage(new URL(`${path}.data`, location));
+    const body = await response.json();
+    expect(body.errors).toBeNull();
+    const { merchantUi, merchantExperienceState, unreadMessages } =
+      body.loaderData.layout;
+    const sidebar = renderToStaticMarkup(
+      createElement(MerchantNavigation, {
+        merchantUi,
+        state: merchantExperienceState,
+        unread: unreadMessages,
+      }),
+    );
+    expect(sidebar).not.toContain("locale=");
+    return { sidebar, data: body.loaderData };
+  }
+
+  function recoveryHeading(
+    merchantUi: Parameters<typeof RecoveryPage>[0]["merchantUi"],
+  ) {
+    return renderToStaticMarkup(
+      createElement(RecoveryPage, {
+        merchantUi,
+        busy: false,
+        onRefresh: () => {},
+        children: null,
+      }),
+    );
+  }
+
+  try {
+    const japanese = await openPage(location.pathname);
+    expect(japanese.sidebar).toContain('href="/app/recoveries">購入復旧');
+    expect(recoveryHeading(japanese.data.recoveries.history.merchantUi)).toContain(
+      'id="recoveries-title">購入復旧',
+    );
+
+    profile.locale = "fr-FR";
+    const french = await openPage(location.pathname);
+    expect(french.sidebar).toContain('href="/app/recoveries">Relances');
+    expect(recoveryHeading(french.data.recoveries.history.merchantUi)).toContain(
+      'id="recoveries-title">Relances',
+    );
+
+    const settingsLink = french.sidebar.match(
+      /href="(\/app\/recovery-settings)"/,
+    )?.[1];
+    expect(settingsLink).toBe("/app/recovery-settings");
+    const next = await openPage(settingsLink!);
+    expect(next.data.settings.merchantUi).toMatchObject({
+      locale: "fr-FR",
+      fallbackLocale: "en",
+    });
+    expect(next.sidebar).toContain('href="/app/recoveries">Relances');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

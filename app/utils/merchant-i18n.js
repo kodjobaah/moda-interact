@@ -15,6 +15,7 @@ import {
 
 const DEFAULT_LOCALE = "en-GB";
 const DEFAULT_TIME_ZONE = "UTC";
+export const SHOPIFY_ADMIN_LOCALE_HEADER = "x-moda-admin-locale";
 
 export {
   CATALOGUE_KEYS,
@@ -115,7 +116,7 @@ export function createMerchantI18n({ locale, timeZone, fallbackLocale } = {}) {
   };
 }
 
-function supportedUiLocale(hint) {
+export function supportedUiLocale(hint) {
   if (!isValidLocale(hint)) return undefined;
   const locale = resolveLocale(hint);
   return findCatalogueLocale(locale) ? locale : undefined;
@@ -130,7 +131,10 @@ export function merchantUiLocaleQuery(request) {
 }
 
 export function shopifyAdminUiLocale(request) {
-  return merchantUiLocaleQuery(request).locale;
+  return (
+    supportedUiLocale(request?.headers?.get(SHOPIFY_ADMIN_LOCALE_HEADER)) ??
+    merchantUiLocaleQuery(request).locale
+  );
 }
 
 export function merchantUiContext(shop, authenticatedLocale, request) {

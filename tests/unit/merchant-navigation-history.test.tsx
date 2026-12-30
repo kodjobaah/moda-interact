@@ -32,6 +32,7 @@ describe("merchant navigation and history links", () => {
         />,
       );
       expect(html).not.toContain("Messages");
+      expect(html).not.toContain("locale=");
       if (state === "SIGNED_OUT") expect(html).not.toContain("<s-link");
       else expect(html).toContain("Support (3)");
       if (state === "ONBOARDING") {
@@ -40,6 +41,7 @@ describe("merchant navigation and history links", () => {
         expect(html).not.toContain("/app/billing/options");
       }
       if (state === "ACTIVE") {
+        expect(html).toContain('href="/app/recoveries"');
         expect(html.indexOf(">Overview<")).toBeLessThan(
           html.indexOf(">Recoveries<"),
         );

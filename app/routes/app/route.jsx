@@ -1,9 +1,16 @@
-import { RouterContextProvider } from "react-router";
+import { useEffect, useRef } from "react";
+import {
+  Outlet,
+  RouterContextProvider,
+  useLoaderData,
+  useLocation,
+  useRevalidator,
+  useRouteError,
+} from "react-router";
 import {
   getMerchantRequestContext,
   merchantPageContextMiddleware,
 } from "@/services/shop/merchant-request-context.server";
-import { Outlet, useLoaderData, useRouteError } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
 import { apiKey } from "@/shopify.server";
@@ -16,8 +23,11 @@ import { readMerchantSupportUnreadCount } from "@/services/merchant-support/merc
 import {
   merchantUiContext,
   createMerchantI18n,
-  shopifyAdminUiLocale,
 } from "@/utils/merchant-i18n";
+import {
+  readShopifyProfileLocale,
+  withShopifyProfileLocale,
+} from "@/utils/shopify-admin-locale.client";
 import MerchantNavigation from "@/components/dashboard/MerchantNavigation";
 
 export const middleware = [merchantPageContextMiddleware];
@@ -66,7 +76,6 @@ export const loader = async ({
     apiKey,
     unreadMessages: support,
     merchantUi: merchantUiContext(shop, session, request),
-    adminLocale: shopifyAdminUiLocale(request),
     merchantExperienceState,
   };
 };
@@ -76,10 +85,38 @@ export default function App() {
     apiKey,
     unreadMessages,
     merchantUi,
-    adminLocale,
     merchantExperienceState,
   } = useLoaderData();
   const i18n = createMerchantI18n(merchantUi);
+  const { key: locationKey } = useLocation();
+  const { revalidate } = useRevalidator();
+  const attemptedLocale = useRef(/** @type {string | undefined} */ (undefined));
+
+  useEffect(() => {
+    const shopifyFetch = window.fetch;
+    const localizedFetch = withShopifyProfileLocale(shopifyFetch.bind(window));
+    window.fetch = localizedFetch;
+    return () => {
+      if (window.fetch === localizedFetch) window.fetch = shopifyFetch;
+    };
+  }, []);
+
+  useEffect(() => {
+    function refreshProfileLanguage() {
+      const locale = readShopifyProfileLocale();
+      if (!locale || locale === merchantUi.locale) {
+        attemptedLocale.current = undefined;
+      } else if (attemptedLocale.current !== locale) {
+        // The initial HTML, or a retained layout, may predate the current profile language.
+        attemptedLocale.current = locale;
+        void revalidate();
+      }
+    }
+
+    refreshProfileLanguage();
+    window.addEventListener("focus", refreshProfileLanguage);
+    return () => window.removeEventListener("focus", refreshProfileLanguage);
+  }, [locationKey, merchantUi.locale, revalidate]);
 
   return (
     <AppProvider embedded apiKey={apiKey}>
@@ -94,7 +131,6 @@ export default function App() {
         state={merchantExperienceState}
         unread={unreadMessages}
         merchantUi={merchantUi}
-        adminLocale={adminLocale}
       />
       <Outlet />
     </AppProvider>
