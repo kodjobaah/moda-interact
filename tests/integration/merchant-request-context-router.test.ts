@@ -1,14 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createElement } from "react";
+import React, { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   createMemoryRouter,
+  createRoutesStub,
   createStaticHandler,
   RouterContextProvider,
+  useLoaderData,
   type LoaderFunctionArgs,
 } from "react-router";
 import { merchantFixture } from "../helpers/merchant-request-fixtures";
-import MerchantNavigation from "../../app/components/dashboard/MerchantNavigation";
+import AppDocument from "../../app/root";
 import { RecoveryPage } from "../../app/routes/app/recoveries/RecoveryPage";
 import { withShopifyProfileLocale } from "../../app/utils/shopify-admin-locale.client";
 
@@ -35,6 +37,9 @@ const transaction = vi.fn(
 vi.mock("../../app/shopify.server", () => ({
   authenticate: { admin: fixture.authenticateAdmin },
   apiKey: "public-api-key",
+}));
+vi.mock("@shopify/shopify-app-react-router/react", () => ({
+  AppProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock("../../app/db.server", () => ({
   default: {
@@ -95,14 +100,34 @@ vi.mock(
   }),
 );
 vi.mock("../../app/services/recovery-policy/recovery-policy.server", () => ({
-  loadRecoveryPolicySnapshot: async () => ({ recoveryDelayMinutes: 30 }),
+  loadRecoveryPolicySnapshot: async () => {
+    const policy = {
+      recoveryDelayMinutes: 30,
+      recoveryOfferMode: "NONE",
+      followUpEnabled: false,
+    };
+    return {
+      recoveryDelayMinutes: 30,
+      revision: "fixture",
+      merchant: policy,
+      effective: policy,
+      selectedDiscountIds: [],
+      discounts: [],
+    };
+  },
   saveMerchantRecoveryPolicy: vi.fn(),
   RecoveryPolicyValidationError: class extends Error {},
 }));
 vi.mock(
   "../../app/services/merchant-knowledge/merchant-knowledge.server",
   () => ({
-    loadMerchantKnowledge: async () => ({ sources: [] }),
+    loadMerchantKnowledge: async () => ({
+      sources: [],
+      catalogue: [],
+      planEntitled: false,
+      configuredCount: 0,
+      maxKnowledgeSources: 5,
+    }),
   }),
 );
 const readRecoveryPage = vi.fn(async () => ({
@@ -419,24 +444,54 @@ it.each(["settings", "recoveries"])(
   },
 );
 
-it("changes the sidebar and recovery pages with the Shopify profile on clean links", async () => {
+it("switches the document, sidebar, and Recovery Settings from English to Finnish on clean links", async () => {
   const layout = await import("../../app/routes/app/route");
   const recoveries = await import("../../app/routes/app/recoveries/route");
   const settings = await import("../../app/routes/app/recovery-settings/route");
-  const handler = createStaticHandler([
+  function RecoveryHistory() {
+    const data = useLoaderData<typeof recoveries.loader>();
+    if (!data.history) throw new Error("Expected the recovery history.");
+    return createElement(RecoveryPage, {
+      merchantUi: data.history.merchantUi,
+      busy: false,
+      onRefresh: () => {},
+      children: null,
+    });
+  }
+  const routes = [
     {
-      id: "layout",
-      path: "/app",
-      middleware: layout.middleware,
-      loader: layout.loader,
+      id: "root",
+      Component: AppDocument,
       children: [
-        { id: "recoveries", path: "recoveries", loader: recoveries.loader },
-        { id: "settings", path: "recovery-settings", loader: settings.loader },
+        {
+          id: "routes/app/route",
+          path: "/app",
+          middleware: layout.middleware,
+          loader: layout.loader,
+          Component: layout.default,
+          children: [
+            {
+              id: "recoveries",
+              path: "recoveries",
+              loader: recoveries.loader,
+              Component: RecoveryHistory,
+            },
+            {
+              id: "settings",
+              path: "recovery-settings",
+              loader: settings.loader,
+              Component: settings.default,
+            },
+          ],
+        },
       ],
     },
-  ]);
+  ];
+  const handler = createStaticHandler(routes);
+  const AppStub = createRoutesStub(routes);
   const location = new URL("https://app.test/app/recoveries");
-  const profile = { locale: "ja" };
+  const profile = { locale: "en-GB" };
+  vi.stubGlobal("React", React);
   vi.stubGlobal("window", { location, shopify: { config: profile } });
 
   const fetchPage = withShopifyProfileLocale(async (input, init) => {
@@ -458,56 +513,44 @@ it("changes the sidebar and recovery pages with the Shopify profile on clean lin
     const response = await fetchPage(new URL(`${path}.data`, location));
     const body = await response.json();
     expect(body.errors).toBeNull();
-    const { merchantUi, merchantExperienceState, unreadMessages } =
-      body.loaderData.layout;
-    const sidebar = renderToStaticMarkup(
-      createElement(MerchantNavigation, {
-        merchantUi,
-        state: merchantExperienceState,
-        unread: unreadMessages,
-      }),
-    );
-    expect(sidebar).not.toContain("locale=");
-    return { sidebar, data: body.loaderData };
-  }
-
-  function recoveryHeading(
-    merchantUi: Parameters<typeof RecoveryPage>[0]["merchantUi"],
-  ) {
     return renderToStaticMarkup(
-      createElement(RecoveryPage, {
-        merchantUi,
-        busy: false,
-        onRefresh: () => {},
-        children: null,
+      createElement(AppStub, {
+        initialEntries: [path],
+        hydrationData: { loaderData: body.loaderData },
       }),
     );
   }
 
   try {
-    const japanese = await openPage(location.pathname);
-    expect(japanese.sidebar).toContain('href="/app/recoveries">購入復旧');
-    expect(recoveryHeading(japanese.data.recoveries.history.merchantUi)).toContain(
-      'id="recoveries-title">購入復旧',
+    const englishSettings = await openPage("/app/recovery-settings");
+    expect(englishSettings).toContain('<html lang="en-GB">');
+    expect(englishSettings).toContain(
+      'href="/app/recovery-settings">Recovery settings',
+    );
+    expect(englishSettings).toContain(
+      'id="recovery-offer-heading">Recovery offer',
     );
 
-    profile.locale = "fr-FR";
-    const french = await openPage(location.pathname);
-    expect(french.sidebar).toContain('href="/app/recoveries">Relances');
-    expect(recoveryHeading(french.data.recoveries.history.merchantUi)).toContain(
-      'id="recoveries-title">Relances',
-    );
+    profile.locale = "fi-FI";
+    const finnishHistory = await openPage(location.pathname);
+    expect(finnishHistory).toContain('<html lang="fi-FI">');
+    expect(finnishHistory).toContain('href="/app/recoveries">Palautukset');
+    expect(finnishHistory).toContain('id="recoveries-title">Palautukset');
 
-    const settingsLink = french.sidebar.match(
-      /href="(\/app\/recovery-settings)"/,
+    const settingsLink = finnishHistory.match(
+      /href="([^"]+)">Palautusasetukset<\/s-link>/,
     )?.[1];
     expect(settingsLink).toBe("/app/recovery-settings");
-    const next = await openPage(settingsLink!);
-    expect(next.data.settings.merchantUi).toMatchObject({
-      locale: "fr-FR",
-      fallbackLocale: "en",
-    });
-    expect(next.sidebar).toContain('href="/app/recoveries">Relances');
+    const finnishSettings = await openPage(settingsLink!);
+    expect(finnishSettings).toContain('<html lang="fi-FI">');
+    expect(finnishSettings).toContain(
+      'href="/app/recovery-settings">Palautusasetukset',
+    );
+    expect(finnishSettings).toContain('<h1>Palautusasetukset</h1>');
+    expect(finnishSettings).toContain(
+      'id="recovery-offer-heading">Palautustarjous',
+    );
+    expect(finnishSettings).not.toContain("?locale=");
   } finally {
     vi.unstubAllGlobals();
   }

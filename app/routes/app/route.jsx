@@ -23,6 +23,7 @@ import { readMerchantSupportUnreadCount } from "@/services/merchant-support/merc
 import {
   merchantUiContext,
   createMerchantI18n,
+  supportedUiLocale,
 } from "@/utils/merchant-i18n";
 import {
   readShopifyProfileLocale,
@@ -71,11 +72,16 @@ export const loader = async ({
     shop,
     subscription,
   });
+  const merchantUi = merchantUiContext(shop, session, request);
 
   return {
     apiKey,
     unreadMessages: support,
-    merchantUi: merchantUiContext(shop, session, request),
+    merchantUi,
+    documentLanguage:
+      supportedUiLocale(merchantUi.locale) ??
+      supportedUiLocale(merchantUi.fallbackLocale) ??
+      "en",
     merchantExperienceState,
   };
 };
