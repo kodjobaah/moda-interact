@@ -55,7 +55,9 @@ type Context = {
     id: string;
     controlMode: "AI" | "HUMAN";
     controlRevision: number;
+    controlChangedAt: Date | null;
     inboundVersion: number;
+    lastInboundAt: Date | null;
     languageTag: string | null;
   };
 };
@@ -84,16 +86,9 @@ async function lockedContext(
     SELECT "id", "status"::text, "platform"::text, "defaultLanguageTag" FROM "commerce"."Shop"
     WHERE "id"=${shopId} FOR UPDATE`);
   if (!shop.length) return refused("not_found", 404);
-  const matching = await tx.$queryRaw<
-    {
-      id: string;
-      controlMode: "AI" | "HUMAN";
-      controlRevision: number;
-      inboundVersion: number;
-      languageTag: string | null;
-    }[]
-  >(Prisma.sql`
-    SELECT "id", "controlMode"::text, "controlRevision", "inboundVersion", "languageTag" FROM "whatsapp"."Conversation"
+  const matching = await tx.$queryRaw<Context["conversation"][]>(Prisma.sql`
+    SELECT "id", "controlMode"::text, "controlRevision", "controlChangedAt",
+      "inboundVersion", "lastInboundAt", "languageTag" FROM "whatsapp"."Conversation"
     WHERE "checkoutRecoveryId"=${owned.id} AND "type"='RECOVERY'
       AND ("shopId" IS NULL OR "shopId"=${shopId}) FOR UPDATE`);
   const conversation = matching[0];
@@ -164,7 +159,7 @@ export async function changeRecoveryControl(
     !["AI", "HUMAN"].includes(input.targetMode)
   )
     return refused("invalid_request", 400);
-  const result = await db.$transaction(
+  const transition = () => db.$transaction(
     async (tx) => {
       const context = await lockedContext(tx, shopId, recoveryId);
       if (input.targetMode === "HUMAN") {
@@ -181,6 +176,20 @@ export async function changeRecoveryControl(
         });
       if (current.controlMode === input.targetMode)
         return refused("control_already_selected");
+      const occurredAt = new Date(Math.max(
+        Date.now(),
+        current.controlChangedAt ? current.controlChangedAt.getTime() + 1 : -Infinity,
+        current.lastInboundAt?.getTime() ?? -Infinity,
+      ));
+      const pendingAt = input.targetMode === "AI"
+        ? await unansweredMerchantInbound(tx, context)
+        : null;
+      const delayMinutes = pendingAt
+        ? (await tx.shopSettings.findUnique({
+            where: { shopId },
+            select: { aiResponseDelayMinutes: true },
+          }))?.aiResponseDelayMinutes ?? 0
+        : null;
       const update = await tx.conversation.updateMany({
         where: {
           id: current.id,
@@ -191,14 +200,18 @@ export async function changeRecoveryControl(
         data: {
           controlMode: input.targetMode,
           controlRevision: { increment: 1 },
-          controlChangedAt: new Date(),
-          pendingTurnStartedAt: null,
-          pendingAiNotBeforeAt: null,
-          pendingAiControlRevision: null,
-          pendingAiDelayMinutes: null,
+          controlChangedAt: occurredAt,
+          pendingTurnStartedAt: pendingAt,
+          pendingAiNotBeforeAt: pendingAt && delayMinutes !== null
+            ? new Date(pendingAt.getTime() + delayMinutes * 60_000)
+            : null,
+          pendingAiControlRevision: pendingAt ? current.controlRevision + 1 : null,
+          pendingAiDelayMinutes: delayMinutes,
           processingInboundVersion: null,
           processingStartedAt: null,
-          lastProcessedVersion: current.inboundVersion,
+          lastProcessedVersion: pendingAt
+            ? current.inboundVersion - 1
+            : current.inboundVersion,
         },
       });
       if (update.count !== 1) return refused("stale_control_revision");
@@ -209,6 +222,7 @@ export async function changeRecoveryControl(
           toMode: input.targetMode,
           fromRevision: current.controlRevision,
           toRevision: current.controlRevision + 1,
+          occurredAt,
         },
       });
       return {
@@ -218,11 +232,62 @@ export async function changeRecoveryControl(
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );
+  const result = await transition().catch((error: unknown) => {
+    // An inbound write that wins the row lock can invalidate this snapshot.
+    // Recheck ownership and the waiting message in a fresh transaction.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034")
+      return transition();
+    throw error;
+  });
   logger.info("shopify.recovery.human_control_changed", {
     recoveryId,
     mode: result.controlMode,
   });
   return result;
+}
+
+async function unansweredMerchantInbound(
+  tx: Prisma.TransactionClient,
+  { shopId, conversation }: Context,
+): Promise<Date | null> {
+  const { id, lastInboundAt, controlChangedAt, controlRevision, inboundVersion } = conversation;
+  if (!inboundVersion || !lastInboundAt || !controlChangedAt || lastInboundAt <= controlChangedAt)
+    return null;
+
+  // Compare when the merchant requested the reply, before any provider delay.
+  // An older reply being acknowledged now does not cover a newer inbound.
+  const reply = await tx.merchantConversationSendCommand.findFirst({
+    where: {
+      shopId,
+      conversationId: id,
+      expectedControlRevision: controlRevision,
+      acceptedAt: { gte: lastInboundAt },
+      OR: [
+        { state: "SENT" },
+        {
+          state: { in: ["DISPATCH_ADMITTED", "UNKNOWN"] },
+          OR: [
+            {
+              outboundMessage: {
+                deliveryParts: {
+                  some: {
+                    role: "ANSWER",
+                    state: { in: ["ADMITTED", "ACKNOWLEDGED", "DELIVERED", "READ", "UNKNOWN"] },
+                  },
+                },
+              },
+            },
+            {
+              providerDispatchKey: { not: null },
+              outboundMessage: { deliveryParts: { none: {} } },
+            },
+          ],
+        },
+      ],
+    },
+    select: { id: true },
+  });
+  return reply ? null : lastInboundAt;
 }
 
 export type SendInput =

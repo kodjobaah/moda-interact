@@ -165,6 +165,7 @@ describeWithDatabase(
         data: {
           id: shopId,
           domain: `${shopId}.myshopify.com`,
+          shopifyShopId: "81005400001",
           status: "ACTIVE",
         },
       });
@@ -236,6 +237,82 @@ describeWithDatabase(
           where: { conversationId },
         }),
       ).toBe(1);
+    }, 30_000);
+
+    it.each([
+      { label: "reply-lands-before-handback", merchantRequestOffset: null, pending: true },
+      { label: "merchant-already-responded", merchantRequestOffset: 1, pending: false },
+      { label: "earlier-merchant-reply-acknowledged-late", merchantRequestOffset: -1, pending: true },
+    ])("restores only unanswered inbound on $label", async (scenario) => {
+      const db = requireDatabase();
+      const { recoveryId, conversationId } = await createRecovery({
+        label: scenario.label,
+        inboundVersion: 12,
+      });
+      await changeRecoveryControl(
+        shopId, recoveryId, { targetMode: "HUMAN", expectedControlRevision: 0 }, db,
+      );
+      const owned = await db.conversation.findUniqueOrThrow({
+        where: { id: conversationId },
+      });
+      const readyAt = new Date(owned.controlChangedAt!.getTime() + 10);
+      await db.shopSettings.upsert({
+        where: { shopId },
+        create: { shopId, aiResponseDelayMinutes: 7 },
+        update: { aiResponseDelayMinutes: 7 },
+      });
+      await db.conversation.update({
+        where: { id: conversationId },
+        data: { inboundVersion: 13, lastProcessedVersion: 13, lastInboundAt: readyAt },
+      });
+      if (scenario.merchantRequestOffset !== null) {
+        const acceptedAt = new Date(readyAt.getTime() + scenario.merchantRequestOffset);
+        const sentAt = new Date(readyAt.getTime() + 25);
+        const outbound = await db.conversationMessage.create({
+          data: {
+            conversationId,
+            direction: "OUTBOUND",
+            senderType: "HUMAN",
+            status: "SENT",
+            content: "Merchant reply",
+            sentAt,
+          },
+        });
+        await db.merchantConversationSendCommand.create({
+          data: {
+            shopId,
+            conversationId,
+            idempotencyKey: randomUUID(),
+            payloadSha256: "a".repeat(64),
+            expectedControlRevision: 1,
+            kind: "HUMAN_TEXT",
+            textBody: "Merchant reply",
+            recipientSnapshot: "447400123456",
+            outboundMessageId: outbound.id,
+            state: "SENT",
+            providerDispatchKey: randomUUID(),
+            providerDispatchAdmittedAt: sentAt,
+            providerDispatchControlRevision: 1,
+            providerDispatchRestrictionRevision: 0,
+            acceptedAt,
+            completedAt: sentAt,
+          },
+        });
+      }
+
+      await expect(changeRecoveryControl(
+        shopId, recoveryId, { targetMode: "AI", expectedControlRevision: 1 }, db,
+      )).resolves.toEqual({ controlMode: "AI", controlRevision: 2 });
+      expect(await db.conversation.findUniqueOrThrow({
+        where: { id: conversationId },
+      })).toMatchObject({
+        inboundVersion: 13,
+        lastProcessedVersion: scenario.pending ? 12 : 13,
+        pendingTurnStartedAt: scenario.pending ? readyAt : null,
+        pendingAiNotBeforeAt: scenario.pending ? new Date(readyAt.getTime() + 7 * 60_000) : null,
+        pendingAiControlRevision: scenario.pending ? 2 : null,
+        pendingAiDelayMinutes: scenario.pending ? 7 : null,
+      });
     }, 30_000);
 
     it("rolls back invalidation when the control event cannot be persisted", async () => {
