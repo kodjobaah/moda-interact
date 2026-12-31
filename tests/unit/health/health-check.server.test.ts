@@ -183,7 +183,9 @@ describe("checkPostgresReadiness", () => {
 
     expect(mockPgClients).toHaveLength(1);
     expect(lastPgClient().connect).toHaveBeenCalledTimes(1);
-    expect(lastPgClient().query).toHaveBeenCalledWith("SELECT 1");
+    expect(lastPgClient().query).toHaveBeenCalledWith(
+      `BEGIN READ ONLY; SET LOCAL statement_timeout = ${HEALTH_CHECK_TIMEOUT_MS}; SELECT 1; COMMIT`,
+    );
     // The probe connection is released on the success path too.
     expect(lastPgClient().end).toHaveBeenCalledTimes(1);
   });
@@ -224,7 +226,9 @@ describe("checkPostgresReadiness", () => {
 
     await expect(checkPostgresReadiness()).resolves.toBe(false);
 
-    expect(lastPgClient().query).toHaveBeenCalledWith("SELECT 1");
+    expect(lastPgClient().query).toHaveBeenCalledWith(
+      expect.stringContaining("SELECT 1; COMMIT"),
+    );
     expect(lastPgClient().end).toHaveBeenCalledTimes(1);
   });
 
@@ -236,8 +240,8 @@ describe("checkPostgresReadiness", () => {
     expect(lastPgClient().options).toMatchObject({
       connectionTimeoutMillis: HEALTH_CHECK_TIMEOUT_MS,
       query_timeout: HEALTH_CHECK_TIMEOUT_MS,
-      statement_timeout: HEALTH_CHECK_TIMEOUT_MS,
     });
+    expect(lastPgClient().options).not.toHaveProperty("statement_timeout");
   });
 });
 

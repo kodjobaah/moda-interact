@@ -110,8 +110,9 @@ export async function checkRedisReadiness(
  *
  * - `connectionTimeoutMillis` bounds connection/handshake acquisition;
  * - `query_timeout` aborts a `SELECT 1` that does not answer in time
- *   (client side);
- * - `statement_timeout` makes PostgreSQL cancel the statement server-side.
+ *   (client side).
+ * The probe sets the server timeout inside a transaction so it can run through
+ * a transaction pooler.
  *
  * The short-lived probe always invokes `end()` in `finally` so the application
  * does not intentionally retain the readiness client after success or failure.
@@ -130,12 +131,22 @@ export type PostgresProbe = {
 export type PostgresProbeFactory = (connectionString: string) => PostgresProbe;
 
 export function createPostgresProbe(connectionString: string): PostgresProbe {
-  return new Client({
+  const client = new Client({
     connectionString,
     connectionTimeoutMillis: HEALTH_CHECK_TIMEOUT_MS,
     query_timeout: HEALTH_CHECK_TIMEOUT_MS,
-    statement_timeout: HEALTH_CHECK_TIMEOUT_MS,
   });
+  return {
+    connect: () => client.connect(),
+    query: (statement) =>
+      client.query(
+        `BEGIN READ ONLY; SET LOCAL statement_timeout = ${HEALTH_CHECK_TIMEOUT_MS}; ${statement}; COMMIT`,
+      ),
+    end: () => client.end(),
+    on: (event, listener) => {
+      client.on?.(event, listener);
+    },
+  };
 }
 
 /**
