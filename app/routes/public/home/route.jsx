@@ -55,7 +55,7 @@ export default function App() {
           <div className={styles.heroCopy}>
             <div className="brand-lockup text-forest-900">
               <img className="brand-mark" src="/images/moda-interact-logo.jpg" alt="Moda Interact logo" />
-              <span>Moda Interact</span>
+            
             </div>
 
             <p className={styles.eyebrow}>Shopify recovery, powered by Moda Interact</p>
